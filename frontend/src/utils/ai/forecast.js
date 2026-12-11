@@ -1,12 +1,13 @@
 import { postEventStream, toError } from './eventStream';
+import { PREVIEW_MODE } from '../previewMode';
 
 /**
  * Month-end forecast for one product. `onFigures` receives the exact projection straight away (with a rule-based
  * explanation); the promise resolves with the same figures plus the written explanation.
  */
 export async function streamForecast(body, { signal, onFigures } = {}) {
-  // Local mock mode only (never in production builds): no backend, so serve a sample forecast.
-  if (process.env.REACT_APP_MOCK === 'true' && process.env.NODE_ENV !== 'production') {
+  // Local mock mode (never in production builds) or preview mode: no backend, so serve a sample forecast.
+  if ((process.env.REACT_APP_MOCK === 'true' && process.env.NODE_ENV !== 'production') || PREVIEW_MODE) {
     const { mockForecast } = await import('../../mocks/forecastMock');
     const done = mockForecast(body?.product);
     onFigures?.(done.figures);

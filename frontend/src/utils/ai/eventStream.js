@@ -1,4 +1,5 @@
 import { getToken } from '../api';
+import { PREVIEW_MODE } from '../previewMode';
 import { reportTzHeaders } from '../reportTimezone';
 
 const API_BASE = process.env.REACT_APP_API_URL || '/api';
@@ -30,6 +31,8 @@ export function toError(message, status, code) {
  * Resolves when the stream ends; rejects on an HTTP error or an `error` event (Error has status and code).
  */
 export async function postEventStream(path, body, { signal, onEvent } = {}) {
+  // Preview mode is demo-only: never call the backend directly (this fetch bypasses the mock API).
+  if (PREVIEW_MODE) throw toError('AI features are not available in the demo preview.', 503, 'PREVIEW_MODE');
   const token = getToken();
   const res = await fetch(`${API_BASE}${path}`, {
     method: 'POST',

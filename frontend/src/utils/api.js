@@ -4,7 +4,7 @@ import { TOKEN_KEY } from './auth/authConstants';
 import { clearSessionSuperseded, isIntentionalLogout } from './auth/crossTabAuth';
 import { getUserFacingMessage, logErrorForDebug } from './auth/userFacingError';
 import { clearRecentFilters } from './filters/recentFilters';
-import { MOCK_ENABLED, installMockApi } from '../mocks/mockApi';
+import { MOCK_API_ENABLED, installMockApi } from '../mocks/mockApi';
 
 export { TOKEN_KEY } from './auth/authConstants';
 
@@ -53,8 +53,9 @@ function attachAuth(config) {
   return config;
 }
 
-// Local UI development only (REACT_APP_MOCK=true, never in production builds).
-if (MOCK_ENABLED) installMockApi(API, FAST_API);
+// Local UI development (REACT_APP_MOCK=true, never in production builds) or the temporary
+// dashboard preview mode (REACT_APP_PREVIEW_MODE=true): every call is answered locally, none reach the backend.
+if (MOCK_API_ENABLED) installMockApi(API, FAST_API);
 
 API.interceptors.request.use(attachAuth);
 FAST_API.interceptors.request.use(attachAuth);

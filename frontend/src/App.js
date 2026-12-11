@@ -32,6 +32,7 @@ import Apps from './pages/Apps';
 import AppDetail from './pages/AppDetail';
 import Websites from './pages/Websites';
 import { MOCK_ENABLED } from './mocks/mockApi';
+import { PREVIEW_MODE } from './utils/previewMode';
 import AppBuilding from './pages/AppBuilding';
 import ProtectedRoute from './components/routing/ProtectedRoute';
 import AdminRoute from './components/routing/AdminRoute';
@@ -74,6 +75,8 @@ import './styles/premium.css';
  */
 function RootEntry() {
   const { isAuthenticated, loading } = useAuth();
+  // Temporary preview mode: "/" always opens the Dashboard (signed in as the demo user).
+  if (PREVIEW_MODE) return <Navigate to="/dashboard" replace />;
   if (loading) return <SkeletonPage />;
   return isAuthenticated ? <HomeRedirect /> : <About />;
 }
@@ -154,8 +157,9 @@ function AppRoutes() {
       </SuccessModal>
       <Routes>
       {/* Public */}
-      <Route path="/login" element={<PublicOnlyRoute><Login /></PublicOnlyRoute>} />
-      <Route path="/onboard" element={<PublicOnlyRoute><Onboard /></PublicOnlyRoute>} />
+      {/* Temporary preview mode skips Sign In; the real routes are used whenever it is off. */}
+      <Route path="/login" element={PREVIEW_MODE ? <Navigate to="/dashboard" replace /> : <PublicOnlyRoute><Login /></PublicOnlyRoute>} />
+      <Route path="/onboard" element={PREVIEW_MODE ? <Navigate to="/dashboard" replace /> : <PublicOnlyRoute><Onboard /></PublicOnlyRoute>} />
       <Route path="/" element={<RootEntry />} />
       <Route path="/about" element={<About />} />
       <Route path="/privacy" element={<PrivacyPolicy />} />

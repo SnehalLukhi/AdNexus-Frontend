@@ -7,7 +7,8 @@ import {
   clearIntentionalLogout,
   userIdFromToken,
 } from '../../utils/crossTabAuth';
-import { MOCK_ENABLED, MOCK_USER } from '../../mocks/mockApi';
+import { MOCK_API_ENABLED, MOCK_USER } from '../../mocks/mockApi';
+import { PREVIEW_MODE } from '../../utils/previewMode';
 import { purgePersistedState } from '../persistorRef';
 import { clearReportPages } from '../slices/reportSlice';
 import { getUserFacingMessage, logErrorForDebug } from '../../utils/userFacingError';
@@ -29,8 +30,9 @@ export const authLogoutAction = () => ({ type: AUTH_LOGOUT });
 
 // Restore the session from a stored token (called once on app start).
 export const loadUser = () => async (dispatch) => {
-  // Local UI development only (REACT_APP_MOCK=true, never in production builds): skip sign-in.
-  if (MOCK_ENABLED) {
+  // Local UI development (REACT_APP_MOCK=true) or temporary preview mode (REACT_APP_PREVIEW_MODE=true):
+  // skip sign-in and use the built-in demo user. The real flow below is untouched.
+  if (MOCK_API_ENABLED) {
     dispatch(authSuccess(MOCK_USER));
     return;
   }
@@ -77,6 +79,8 @@ export const login = (username, password) => async (dispatch) => {
 
 // Log out, invalidate server session, and clear local state.
 export const logout = () => async (dispatch) => {
+  // Preview mode has no real session to end; stay signed in as the demo user.
+  if (PREVIEW_MODE) return;
   beginIntentionalLogout();
   clearSessionSuperseded();
   try {

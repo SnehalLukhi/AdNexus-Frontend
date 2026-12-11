@@ -1,18 +1,24 @@
 /**
- * Local-only mock API for frontend UI work. Active ONLY when REACT_APP_MOCK=true and NODE_ENV !== 'production'.
+ * Local-only mock API for frontend UI work. Active when REACT_APP_MOCK=true and NODE_ENV !== 'production',
+ * or in the temporary dashboard preview mode (REACT_APP_PREVIEW_MODE=true, see utils/previewMode.js).
  * Replaces the network layer of the two axios instances; the real login screen and Redux flow are untouched.
  * Unknown endpoints resolve with an empty success so pages render their empty states.
  */
 
+import { PREVIEW_MODE } from '../utils/previewMode';
 import { mockRoiSummary, mockPublisherRoi, mockPublisherAdsAccounts, ROI_ACCOUNTS, ROI_CAMPAIGNS, ROI_COUNTRIES } from './roiData';
-const MOCK_USERNAME = 'dashboard.mediamonetix';
-const MOCK_PASSWORD = 'Mdmtx@3563ye';
+// Production builds (incl. preview mode) get a neutral demo identity and NO mock password: the
+// `NODE_ENV === 'production'` checks are folded at build time, so the local-dev values are not
+// shipped in the deployed JS bundle at all.
+const IS_PROD_BUILD = process.env.NODE_ENV === 'production';
+const MOCK_USERNAME = IS_PROD_BUILD ? 'demo.user' : 'dashboard.mediamonetix';
+const MOCK_PASSWORD = IS_PROD_BUILD ? null : 'Mdmtx@3563ye';
 const CLIENT_ID = '00000000-0000-4000-8000-000000000001';
 
 export const MOCK_USER = {
   id: 'mock-admin-001',
   username: MOCK_USERNAME,
-  email: 'dashboard@mediamonetix.com',
+  email: IS_PROD_BUILD ? 'demo@example.com' : 'dashboard@mediamonetix.com',
   role: 'admin',
   clientId: CLIENT_ID,
   permissions: null,
@@ -69,10 +75,10 @@ const mockDomainUser = (n, username, password, perms) => ({
 /** Shape of GET /users: an array (the Users table maps over it). */
 const MOCK_USERS = [
   { ...MOCK_USER, networkName: MOCK_NETWORK.name, networkCode: MOCK_NETWORK.networkCode, createdAt: '2026-01-05T08:00:00.000Z' },
-  mockDomainUser(1, 'financespher.team', 'Fs@4821pq', {
+  mockDomainUser(1, 'financespher.team', IS_PROD_BUILD ? 'demo-password' : 'Fs@4821pq', {
     allowedDomains: ['financespher.com'], allowedSites: ['finance11.financespher.com'], canAccessRoi: true,
   }),
-  mockDomainUser(2, 'quizverse.ops', 'Qz@7710mn', { allowedDomains: ['quizverse.com'], canSeeECPM: false }),
+  mockDomainUser(2, 'quizverse.ops', IS_PROD_BUILD ? 'demo-password' : 'Qz@7710mn', { allowedDomains: ['quizverse.com'], canSeeECPM: false }),
 ];
 
 const b64 = (o) => btoa(JSON.stringify(o)).replace(/=+$/, '');
@@ -94,13 +100,14 @@ function route(config) {
   if (path === '/auth/login' && method === 'post') {
     let body = config.data;
     try { if (typeof body === 'string') body = JSON.parse(body); } catch { body = {}; }
-    if (body?.username === MOCK_USERNAME && body?.password === MOCK_PASSWORD) {
+    if (MOCK_PASSWORD && body?.username === MOCK_USERNAME && body?.password === MOCK_PASSWORD) {
       return { token: MOCK_TOKEN, user: MOCK_USER };
     }
     throw httpError(config, 401, { error: 'Invalid username or password.' });
   }
   if (path === '/auth/me' && method === 'get') {
-    if (!hasToken) throw httpError(config, 401, { code: 'NOT_AUTHENTICATED', error: 'Not authenticated' });
+    // Preview mode signs in without a token (see loadUser), so it is always "authenticated" here.
+    if (!hasToken && !PREVIEW_MODE) throw httpError(config, 401, { code: 'NOT_AUTHENTICATED', error: 'Not authenticated' });
     return MOCK_USER;
   }
   if (path === '/auth/me' && method === 'put') return MOCK_USER;
@@ -397,7 +404,13 @@ export function installMockApi(...instances) {
   };
   instances.forEach((inst) => { inst.defaults.adapter = adapter; });
   // eslint-disable-next-line no-console
-  console.info('[mock] REACT_APP_MOCK=true — API calls are served locally. Login:', MOCK_USERNAME);
+  console.info(PREVIEW_MODE
+    ? '[preview] Dashboard preview mode — demo data only, no backend calls.'
+    : `[mock] REACT_APP_MOCK=true — API calls are served locally. Login: ${MOCK_USERNAME}`);
 }
 
+/** Local dev mock mode: mock API + local-only modules (Apps, Sites, App Building). Never in production builds. */
 export const MOCK_ENABLED = process.env.REACT_APP_MOCK === 'true' && process.env.NODE_ENV !== 'production';
+
+/** Serve every API call from this file and sign in as MOCK_USER: local mock mode OR temporary preview mode. */
+export const MOCK_API_ENABLED = MOCK_ENABLED || PREVIEW_MODE;
