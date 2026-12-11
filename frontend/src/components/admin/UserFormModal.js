@@ -8,8 +8,7 @@ import PermissionsPanel from './PermissionsPanel';
 import { EMPTY_ADMOB_SCOPE, admobScopeFromUser } from './AdmobScopePanel';
 import { EMPTY_ADSENSE_SCOPE, adsenseScopeFromUser } from './AdsenseScopePanel';
 import { ADSENSE_ENABLED } from '../../utils/productWorkspace';
-import { validatePassword, PASSWORD_RULES_HINT_NO_SPECIAL } from '../../utils/passwordPolicy';
-import { validateUsername, USERNAME_RULES_HINT } from '../../utils/namePolicy';
+import { generatePassword } from '../../utils/passwordPolicy';
 import { readDateRestrictionFromUser, dateRestrictionPayload } from '../../utils/adminDateRestriction';
 import { PERMISSION_SECTIONS } from '../../utils/permissions';
 import { isAllSelection } from '../../utils/inventorySelection';
@@ -276,63 +275,37 @@ export default function UserFormModal({
     setFlags((prev) => ({ ...prev, [key]: checked }));
   };
 
-  const scrollToError = () => {
-    setTimeout(() => {
-      errorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 50);
-  };
-
+  // Simple form: whatever is filled in is saved. Nothing blocks Save; missing values get sensible defaults.
   const submit = () => {
     setLocalError(null);
-    const name = username.trim();
-    const nameCheck = validateUsername(name);
-    if (!nameCheck.valid) {
-      setLocalError(nameCheck.errors[0]);
-      scrollToError();
-      return;
-    }
-    if (!isEdit && !password) {
-      setLocalError('Password is required for new users.');
-      scrollToError();
-      return;
-    }
-    if (password || confirmPassword) {
-      if (password !== confirmPassword) {
-        setLocalError('Password and confirm password must match.');
-        scrollToError();
-        return;
-      }
-      // Add / Edit User: special characters are optional (letters + numbers are enough).
-      const check = validatePassword(password, { username: name, requireSpecial: false });
-      if (!check.valid) {
-        setLocalError(check.errors[0]);
-        scrollToError();
-        return;
-      }
-    }
+    const fallbackName = (displayName.trim() || email.trim().split('@')[0] || '').replace(/\s+/g, '.').toLowerCase();
+    const name = username.trim()
+      || (isEdit ? user.username : '')
+      || fallbackName
+      || `user${Date.now().toString(36).slice(-5)}`;
+    // New user with no password: generate one (shown in the "User Created" summary).
+    const finalPassword = password || confirmPassword || (isEdit ? '' : generatePassword(name));
 
     const effectiveRole = editingAdmin ? 'admin' : role;
 
     const payload = {
       username: name,
       email: email.trim() || `${name}@local`,
-      password: password || undefined,
+      password: finalPassword || undefined,
       role: effectiveRole,
     };
 
     if (effectiveRole !== 'admin') {
-      if (!allowedClientIds.length) {
-        setLocalError('Select at least one network for this domain user.');
-        scrollToError();
-        return;
-      }
-      if (dateRestrictionStart && dateRestrictionEnd && dateRestrictionStart > dateRestrictionEnd) {
-        setLocalError('Allowed date range: start date must be on or before end date.');
-        scrollToError();
-        return;
-      }
-      payload.allowedClientIds = allowedClientIds;
-      payload.clientId = allowedClientIds[0];
+      // No network picked: use the first available one instead of blocking.
+      const clientIds = allowedClientIds.length
+        ? allowedClientIds
+        : (linkedNetworks[0] ? [linkedNetworks[0].id] : []);
+      // Dates entered the wrong way round: swap them instead of blocking.
+      const [rangeStart, rangeEnd] = dateRestrictionStart && dateRestrictionEnd && dateRestrictionStart > dateRestrictionEnd
+        ? [dateRestrictionEnd, dateRestrictionStart]
+        : [dateRestrictionStart, dateRestrictionEnd];
+      payload.allowedClientIds = clientIds;
+      payload.clientId = clientIds[0];
       Object.assign(payload, flags, {
         allowedDomains,
         allowedSites,
@@ -342,7 +315,7 @@ export default function UserFormModal({
         ...(subAdmin ? {} : { canManageUsers }),
         admobScope,
         ...(ADSENSE_ENABLED ? { adsenseScope } : {}),
-        ...dateRestrictionPayload(dateRestrictionStart, dateRestrictionEnd),
+        ...dateRestrictionPayload(rangeStart, rangeEnd),
       });
     }
 
@@ -383,7 +356,7 @@ export default function UserFormModal({
       <header className="uf-section-head"><span className="uf-step">1</span><div><h4>Account details</h4><p>Who is this person and how do they sign in?</p></div></header>
       <TextField label="Name" value={displayName} onChange={setDisplayName} placeholder="Full name" autoFocus />
       <TextField label="Username" value={username} onChange={setUsername} placeholder="Enter username" />
-      <p className="form-note" style={{ marginTop: -8 }}>{USERNAME_RULES_HINT}</p>
+      <p className="form-note" style={{ marginTop: -8 }}>Optional — taken from the name or email if left blank.</p>
       <TextField label="Email" type="email" value={email} onChange={setEmail} placeholder="user@example.com" />
       </section>
       <section className="uf-section">
@@ -469,7 +442,7 @@ export default function UserFormModal({
         placeholder={isEdit ? 'Confirm new password' : 'Re-enter password'}
         autoComplete="new-password"
       />
-      <p className="form-note" style={{ marginTop: -8 }}>{PASSWORD_RULES_HINT_NO_SPECIAL}</p>
+      <p className="form-note" style={{ marginTop: -8 }}>{isEdit ? 'Any password is accepted.' : 'Any password is accepted. Leave blank to generate one.'}</p>
       </section>
       <section className="uf-section">
       <header className="uf-section-head"><span className="uf-step">4</span><div><h4>Role &amp; permissions</h4><p>Decide what this user is allowed to open.</p></div></header>
