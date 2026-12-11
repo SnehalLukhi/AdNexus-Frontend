@@ -8,7 +8,7 @@ import PermissionsPanel from './PermissionsPanel';
 import { EMPTY_ADMOB_SCOPE, admobScopeFromUser } from './AdmobScopePanel';
 import { EMPTY_ADSENSE_SCOPE, adsenseScopeFromUser } from './AdsenseScopePanel';
 import { ADSENSE_ENABLED } from '../../utils/productWorkspace';
-import { validatePassword, PASSWORD_RULES_HINT } from '../../utils/passwordPolicy';
+import { validatePassword, PASSWORD_RULES_HINT_NO_SPECIAL } from '../../utils/passwordPolicy';
 import { validateUsername, USERNAME_RULES_HINT } from '../../utils/namePolicy';
 import { readDateRestrictionFromUser, dateRestrictionPayload } from '../../utils/adminDateRestriction';
 import { PERMISSION_SECTIONS } from '../../utils/permissions';
@@ -302,7 +302,8 @@ export default function UserFormModal({
         scrollToError();
         return;
       }
-      const check = validatePassword(password, { username: name });
+      // Add / Edit User: special characters are optional (letters + numbers are enough).
+      const check = validatePassword(password, { username: name, requireSpecial: false });
       if (!check.valid) {
         setLocalError(check.errors[0]);
         scrollToError();
@@ -468,7 +469,7 @@ export default function UserFormModal({
         placeholder={isEdit ? 'Confirm new password' : 'Re-enter password'}
         autoComplete="new-password"
       />
-      <p className="form-note" style={{ marginTop: -8 }}>{PASSWORD_RULES_HINT}</p>
+      <p className="form-note" style={{ marginTop: -8 }}>{PASSWORD_RULES_HINT_NO_SPECIAL}</p>
       </section>
       <section className="uf-section">
       <header className="uf-section-head"><span className="uf-step">4</span><div><h4>Role &amp; permissions</h4><p>Decide what this user is allowed to open.</p></div></header>

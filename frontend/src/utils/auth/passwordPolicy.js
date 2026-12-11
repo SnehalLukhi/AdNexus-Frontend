@@ -4,7 +4,11 @@ const COMMON_PASSWORDS = new Set([
   'admin123', 'letmein', 'welcome1', 'changeme', 'iloveyou', 'monkey123',
 ]);
 
-export function validatePassword(password, { username = '' } = {}) {
+/**
+ * `requireSpecial` (default true) can be turned off for forms that accept letters + numbers only
+ * (Admin → Add / Edit User). All other rules always apply.
+ */
+export function validatePassword(password, { username = '', requireSpecial = true } = {}) {
   const errors = [];
   const p = String(password || '');
 
@@ -13,7 +17,7 @@ export function validatePassword(password, { username = '' } = {}) {
   if (!/[A-Z]/.test(p)) errors.push('Include at least one uppercase letter (A–Z).');
   if (!/[a-z]/.test(p)) errors.push('Include at least one lowercase letter (a–z).');
   if (!/[0-9]/.test(p)) errors.push('Include at least one number (0–9).');
-  if (!SPECIAL_RE.test(p)) errors.push('Include at least one special character (!@#$%^&*).');
+  if (requireSpecial && !SPECIAL_RE.test(p)) errors.push('Include at least one special character (!@#$%^&*).');
   if (/(.)\1{2,}/.test(p)) errors.push('Avoid repeated characters (e.g. aaa).');
   if (COMMON_PASSWORDS.has(p.toLowerCase())) errors.push('This password is too common.');
   const u = username.trim().toLowerCase();
@@ -24,6 +28,10 @@ export function validatePassword(password, { username = '' } = {}) {
 
 export const PASSWORD_RULES_HINT =
   'Min 8, max 32 · 1 uppercase · 1 lowercase · 1 number · 1 special (!@#$%^&*)';
+
+/** Hint for forms that call validatePassword with { requireSpecial: false }. */
+export const PASSWORD_RULES_HINT_NO_SPECIAL =
+  'Min 8, max 32 · 1 uppercase · 1 lowercase · 1 number · special characters optional';
 
 /** Generate a policy-compliant temporary password for domain-user reset/view. */
 export function generatePassword(username = '') {
