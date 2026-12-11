@@ -21,11 +21,13 @@ const mmyyyy = (key) => `${key.slice(5, 7)}-${key.slice(0, 4)}`;
 const PARTNERS = ['Hp Kp', 'Rohan Studio', 'Nexa Labs', 'Blue Orbit', 'Kiran Media', 'Zed Partners'];
 const DEVELOPERS = ['Paragbhai', 'Ankit Soft', 'Mehul Apps', 'Orbit Devs', 'Pixel Forge', 'Dev Team A'];
 const DESIGNERS = ['Paragbhai', 'Riya Designs', 'Studio Nine', 'Kavya Art', 'Mono Labs'];
+// Deployed builds (incl. preview mode) show placeholder contact emails; local dev keeps the originals.
+const DEMO_EMAILS = process.env.NODE_ENV === 'production';
 const ADX_ACCOUNTS = [
-  ['Appsaga Technologies LLC', 'info@appsagatechnologiesllc.com'],
-  ['Nova Mobile Pvt Ltd', 'accounts@novamobile.in'],
-  ['Pixel Harbor LLC', 'finance@pixelharbor.io'],
-  ['Zenith Apps Inc', 'billing@zenithapps.co'],
+  ['Appsaga Technologies LLC', DEMO_EMAILS ? 'adx-account-1@example.com' : 'info@appsagatechnologiesllc.com'],
+  ['Nova Mobile Pvt Ltd', DEMO_EMAILS ? 'adx-account-2@example.com' : 'accounts@novamobile.in'],
+  ['Pixel Harbor LLC', DEMO_EMAILS ? 'adx-account-3@example.com' : 'finance@pixelharbor.io'],
+  ['Zenith Apps Inc', DEMO_EMAILS ? 'adx-account-4@example.com' : 'billing@zenithapps.co'],
 ];
 const WEB_WORDS = ['finance', 'quiz', 'news', 'games', 'health', 'tools', 'recipes', 'sports', 'horoscope', 'learn'];
 const WEB_BRANDS = ['financespher', 'quizverse', 'dailynestly', 'playcrate', 'gadgetnest', 'mediahubpro'];

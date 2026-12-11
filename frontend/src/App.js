@@ -31,7 +31,7 @@ import PublisherPresets from './pages/PublisherPresets';
 import Apps from './pages/Apps';
 import AppDetail from './pages/AppDetail';
 import Websites from './pages/Websites';
-import { MOCK_ENABLED } from './mocks/mockApi';
+import { MOCK_MODULES_ENABLED } from './mocks/mockApi';
 import { PREVIEW_MODE } from './utils/previewMode';
 import AppBuilding from './pages/AppBuilding';
 import ProtectedRoute from './components/routing/ProtectedRoute';
@@ -176,18 +176,18 @@ function AppRoutes() {
         <Route path="/roi" element={<PermissionRoute page="roi"><Roi /></PermissionRoute>} />
         <Route path="/roi/sheet/:sheetId" element={<PermissionRoute page="roi"><RoiSheet /></PermissionRoute>} />
         <Route path="/presets" element={<PermissionRoute page="presets"><Presets /></PermissionRoute>} />
-        {/* Apps module: local mock mode only (REACT_APP_MOCK=true, never in production builds) */}
-        {MOCK_ENABLED && (
+        {/* Apps module: local mock mode (REACT_APP_MOCK=true) or temporary preview mode only */}
+        {MOCK_MODULES_ENABLED && (
           <>
             <Route path="/apps" element={<PermissionRoute page="apps"><Apps /></PermissionRoute>} />
             <Route path="/apps/:appId" element={<PermissionRoute page="apps"><AppDetail /></PermissionRoute>} />
           </>
         )}
-        {MOCK_ENABLED && (
+        {MOCK_MODULES_ENABLED && (
           <Route path="/app-building/*" element={<AdminRoute><AppBuilding /></AdminRoute>} />
         )}
-        {/* Sites module: local mock mode only (REACT_APP_MOCK=true, never in production builds) */}
-        {MOCK_ENABLED && (
+        {/* Sites module: local mock mode (REACT_APP_MOCK=true) or temporary preview mode only */}
+        {MOCK_MODULES_ENABLED && (
           <Route path="/websites" element={<PermissionRoute page="websites"><Websites /></PermissionRoute>} />
         )}
         <Route path="/admin" element={<AdminRoute><Admin /></AdminRoute>} />

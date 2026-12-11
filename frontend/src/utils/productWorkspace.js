@@ -1,6 +1,6 @@
 /** Multi-product workspace: GAM | AdMob | AdSense */
 
-import { MOCK_ENABLED } from '../mocks/mockApi';
+import { MOCK_MODULES_ENABLED } from '../mocks/mockApi';
 
 export const PRODUCTS = {
   gam: {
@@ -89,8 +89,8 @@ export const GAM_NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', page: 'dashboard' },
   { to: '/reporting', label: 'Reporting', page: 'reporting' },
   { to: '/roi', label: 'ROI', page: 'roi' },
-  // Local mock mode only (REACT_APP_MOCK=true, never in production builds).
-  ...(MOCK_ENABLED ? [
+  // Local mock mode (REACT_APP_MOCK=true) or temporary preview mode only.
+  ...(MOCK_MODULES_ENABLED ? [
     { to: '/apps', label: 'Apps', page: 'apps' },
     { to: '/websites', label: 'Sites', page: 'websites' },
     { to: '/app-building', label: 'App Building', page: 'app-building', adminOnly: true },

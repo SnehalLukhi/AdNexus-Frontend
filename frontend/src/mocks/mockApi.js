@@ -414,3 +414,6 @@ export const MOCK_ENABLED = process.env.REACT_APP_MOCK === 'true' && process.env
 
 /** Serve every API call from this file and sign in as MOCK_USER: local mock mode OR temporary preview mode. */
 export const MOCK_API_ENABLED = MOCK_ENABLED || PREVIEW_MODE;
+
+/** Show the mock-data modules (Apps, Sites, App Building): local mock mode OR temporary preview mode. */
+export const MOCK_MODULES_ENABLED = MOCK_ENABLED || PREVIEW_MODE;
