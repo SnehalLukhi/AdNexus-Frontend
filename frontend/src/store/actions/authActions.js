@@ -33,6 +33,13 @@ export const loadUser = () => async (dispatch) => {
   // Local UI development (REACT_APP_MOCK=true) or temporary preview mode (REACT_APP_PREVIEW_MODE=true):
   // skip sign-in and use the built-in demo user. The real flow below is untouched.
   if (MOCK_API_ENABLED) {
+    if (PREVIEW_MODE) {
+      // Drop leftovers from a real session on this domain (before preview mode) so they can't
+      // trigger sign-out flows. Nothing is sent anywhere; the mock API never uses a token.
+      setToken(null);
+      clearSessionSuperseded();
+      clearIntentionalLogout();
+    }
     dispatch(authSuccess(MOCK_USER));
     return;
   }

@@ -90,6 +90,8 @@ function AppRoutes() {
   useCrossTabAuthSync();
 
   useEffect(() => {
+    // Preview mode has no real session, so the session popups below never apply.
+    if (PREVIEW_MODE) return undefined;
     const handler = () => {
       logout();
       setShowExpiredPopup(true);
@@ -99,6 +101,7 @@ function AppRoutes() {
   }, [logout]);
 
   useEffect(() => {
+    if (PREVIEW_MODE) return undefined;
     const handler = () => {
       if (isIntentionalLogout()) return;
       logout();
@@ -109,6 +112,7 @@ function AppRoutes() {
   }, [logout]);
 
   useEffect(() => {
+    if (PREVIEW_MODE) return undefined;
     const handler = (e) => {
       const reason = e.detail?.reason;
       setSupersededPopup(reason || CROSS_TAB_ACCOUNT_SWITCH);

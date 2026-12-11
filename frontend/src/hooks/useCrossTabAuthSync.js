@@ -17,6 +17,7 @@ import {
 import { purgePersistedState } from '../store/persistorRef';
 import { clearRecentFilters } from '../utils/recentFilters';
 import store from '../store/store';
+import { PREVIEW_MODE } from '../utils/previewMode';
 
 /**
  * When another tab changes gam_token in localStorage, sync this tab:
@@ -28,6 +29,8 @@ export function useCrossTabAuthSync() {
   const dispatch = useDispatch();
 
   useEffect(() => {
+    // Preview mode has no real session: ignore token changes from other tabs (e.g. an old open tab).
+    if (PREVIEW_MODE) return undefined;
     const onStorage = (e) => {
       if (e.key !== TOKEN_KEY) return;
 
