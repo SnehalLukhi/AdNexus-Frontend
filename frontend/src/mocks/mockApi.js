@@ -81,6 +81,61 @@ const MOCK_USERS = [
   mockDomainUser(2, 'quizverse.ops', IS_PROD_BUILD ? 'demo-password' : 'Qz@7710mn', { allowedDomains: ['quizverse.com'], canSeeECPM: false }),
 ];
 
+// ─── Users store: Admin → Add / Edit / Delete user changes are kept (in this browser) ──────────
+const DEMO_USERS_KEY = 'adnexus.demoUsers';
+const PERM_KEYS = Object.keys(FULL_PERMS);
+let usersStore = null;
+
+function getUsers() {
+  if (!usersStore) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(DEMO_USERS_KEY));
+      if (Array.isArray(saved)) usersStore = saved;
+    } catch { /* ignore bad data */ }
+    if (!usersStore) usersStore = MOCK_USERS.map((u) => ({ ...u }));
+  }
+  return usersStore;
+}
+
+function saveUsers() {
+  try { localStorage.setItem(DEMO_USERS_KEY, JSON.stringify(usersStore)); } catch { /* storage full/blocked */ }
+}
+
+function readBody(config) {
+  let body = config.data;
+  try { if (typeof body === 'string') body = JSON.parse(body); } catch { body = {}; }
+  return body && typeof body === 'object' ? body : {};
+}
+
+/** Build/merge a user row (shape of GET /users) from an Add / Edit User or permissions payload. */
+function userFromPayload(body, existing) {
+  const base = existing || {
+    id: `demo-user-${Date.now().toString(36)}`,
+    isActive: true,
+    createdBy: MOCK_USER.username,
+    createdAt: new Date().toISOString(),
+    lastLogin: null,
+  };
+  const role = body.role || base.role || 'child';
+  const perms = {};
+  PERM_KEYS.forEach((k) => { if (k in body) perms[k] = body[k]; });
+  const user = {
+    ...base,
+    username: body.username || base.username,
+    email: body.email || base.email,
+    role,
+    password: body.password || base.password,
+    clientId: body.clientId || base.clientId || CLIENT_ID,
+    networkName: MOCK_NETWORK.name,
+    networkCode: MOCK_NETWORK.networkCode,
+    permissions: role === 'admin' ? null : { ...(base.permissions || FULL_PERMS), ...perms },
+  };
+  ['allowedClientIds', 'allowedAdsAccountIds', 'admobScope', 'adsenseScope', 'canManageUsers'].forEach((k) => {
+    if (k in body) user[k] = body[k];
+  });
+  return user;
+}
+
 const b64 = (o) => btoa(JSON.stringify(o)).replace(/=+$/, '');
 // JWT-shaped so utils/auth/crossTabAuth can decode { id, sid } from it.
 const MOCK_TOKEN = `${b64({ alg: 'none' })}.${b64({ id: MOCK_USER.id, sid: 'mock-session' })}.mock`;
@@ -158,7 +213,30 @@ function route(config) {
   if (path === '/ads/campaign-maps' && method === 'get') return { maps: [] };
 
   // Admin → Users list: array of users (admin + sample domain users / one sub-admin).
-  if (path === '/users' && method === 'get') return MOCK_USERS;
+  // Fresh copies, so React sees a new list after add / edit / delete.
+  if (path === '/users' && method === 'get') return getUsers().map((u) => ({ ...u }));
+  if (path === '/users' && method === 'post') {
+    const user = userFromPayload(readBody(config));
+    getUsers().push(user);
+    saveUsers();
+    return user;
+  }
+  {
+    const m = path.match(/^\/users\/([^/]+)(\/permissions)?$/);
+    if (m && m[1] !== 'inventory-picker' && (method === 'put' || method === 'delete')) {
+      const users = getUsers();
+      const idx = users.findIndex((u) => String(u.id) === decodeURIComponent(m[1]));
+      if (idx < 0) throw httpError(config, 404, { error: 'User not found.' });
+      if (method === 'delete') {
+        users.splice(idx, 1);
+        saveUsers();
+        return { ok: true };
+      }
+      users[idx] = userFromPayload(readBody(config), users[idx]);
+      saveUsers();
+      return users[idx];
+    }
+  }
 
   // Dashboard report fixture (UI testing only): deterministic, never used outside REACT_APP_MOCK dev mode.
   if (path === '/reports/dashboard/overview' || path === '/reports/dashboard') {
