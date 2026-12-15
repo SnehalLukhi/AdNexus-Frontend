@@ -5,21 +5,22 @@
 import { isDarkTheme } from '../theme';
 import './chartMotion';
 
+/* Design-system series: indigo first, then sky, amber, slate. Green/red stay reserved for gains and losses. */
 export const CHART_COLORS = [
-  '#3978F6',
-  '#5B9A8B',
-  '#D4A24C',
-  '#C26D5C',
-  '#5B9AFF',
-  '#7A8794',
+  '#6366F1',
+  '#0EA5E9',
+  '#F59E0B',
+  '#94A3B8',
+  '#8B5CF6',
+  '#64748B',
 ];
 
 export const CHART_SERIES = {
-  primary: '#3978F6',
-  secondary: '#5B9A8B',
-  accent: '#D4A24C',
-  danger: '#C26D5C',
-  muted: '#7A8794',
+  primary: '#6366F1',
+  secondary: '#0EA5E9',
+  accent: '#F59E0B',
+  danger: '#E11D48',
+  muted: '#94A3B8',
 };
 
 function cssVar(name, fallback) {
@@ -37,7 +38,7 @@ function readThemeTokens() {
     tipBg: cssVar('--chart-tip-bg', dark ? '#1A1D24' : '#FFFFFF'),
     tipShadow: dark
       ? '0 8px 24px rgba(0, 0, 0, 0.4)'
-      : '0 8px 24px rgba(57, 120, 246, 0.10)',
+      : '0 8px 24px rgba(15, 23, 42, 0.10)',
     tipColor: cssVar('--chart-tip-text', dark ? '#F0F1F4' : '#202938'),
   };
 }

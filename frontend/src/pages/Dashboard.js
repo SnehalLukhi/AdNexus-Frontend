@@ -10,7 +10,8 @@ import { reportsAPI, roiAPI } from '../utils/api';
 import DashboardFinanceKpis from '../components/dashboard/DashboardFinanceKpis';
 import RevenueVsSpendChart from '../components/dashboard/RevenueVsSpendChart';
 import TopDomainsByRevenue from '../components/dashboard/TopDomainsByRevenue';
-import DashboardPerformanceKpis from '../components/dashboard/DashboardPerformanceKpis';
+import DashboardAlerts from '../components/dashboard/DashboardAlerts';
+import '../components/dashboard/DashboardOverview.css';
 import TopAppsByProfit from '../components/dashboard/TopAppsByProfit';
 import { useAuth } from '../store/useAuth';
 import TimezoneSwitcher from '../components/ui/TimezoneSwitcher';
@@ -19,7 +20,9 @@ import {
   mergeOverviewResponses,
 } from '../utils/report/mergeNetworkReports';
 import { APP_TIMEZONE, nowTimeInTZ, todayInTZ, getActiveTimezone } from '../utils/datetime';
-import DashboardDateFilter from '../components/dashboard/DashboardDateFilter';
+import DateRangeBar from '../components/ax/DateRangeBar';
+import { formatShort as formatShortDate } from '../components/ax/RangeCalendar';
+import { PageBar } from '../components/ax/PageBar';
 import useReportTimezone from '../hooks/useReportTimezone';
 import {
   getDateRestriction,
@@ -39,8 +42,6 @@ import AccessRestricted from '../components/ui/AccessRestricted';
 import MultiSelect from '../components/ui/MultiSelect';
 import FilterChips from '../components/ui/FilterChips';
 import FilterHint from '../components/ui/FilterHint';
-import InsightsStrip from '../components/ui/InsightsStrip';
-import PageHeader from '../components/ui/PageHeader';
 import { EmptyIcon, FilterFieldIcon } from '../components/ui/Icon';
 import ChartHeader from '../components/ui/ChartHeader';
 import ChartExportButton from '../components/ui/ChartExportButton';
@@ -476,7 +477,7 @@ function formatMetricValue(key, value, currency = 'USD') {
   return `${Number(value || 0).toLocaleString()}`;
 }
 
-function DashboardView() {
+function DashboardView({ timezoneControl = null }) {
   const outlet = useOutletContext() || {};
   const networks = Array.isArray(outlet.accountNetworks) ? outlet.accountNetworks : [];
   const viewClientId = outlet.viewClientId || null;
@@ -486,11 +487,14 @@ function DashboardView() {
       networks={networks}
       viewClientId={viewClientId}
       mergeNetworkIds={mergeNetworkIds}
+      timezoneControl={timezoneControl}
     />
   );
 }
 
-function DashboardSingle({ networks = [], viewClientId = null, mergeNetworkIds = null }) {
+function DashboardSingle({
+  networks = [], viewClientId = null, mergeNetworkIds = null, timezoneControl = null,
+}) {
   const dispatch = useDispatch();
   const { has, visibility: clientVis, user } = usePermissions();
   const canGenerate = has('canGenerateReports');
@@ -2251,9 +2255,11 @@ function DashboardSingle({ networks = [], viewClientId = null, mergeNetworkIds =
     ) {
       return [];
     }
+    // eCPM is a secondary metric and is deliberately kept out of the Dashboard alerts.
+    const priorSummaryRaw = priorDetail?.summary || priorOverview?.summary || null;
     return buildInsights({
-      currentSummary: overviewSummary,
-      priorSummary: priorDetail?.summary || priorOverview?.summary || null,
+      currentSummary: overviewSummary ? { ...overviewSummary, ecpm: 0 } : overviewSummary,
+      priorSummary: priorSummaryRaw ? { ...priorSummaryRaw, ecpm: 0 } : null,
       currentShare,
       priorShare,
       currentCountry,
@@ -2269,6 +2275,42 @@ function DashboardSingle({ networks = [], viewClientId = null, mergeNetworkIds =
     siteShareSeries,
     priorSiteShareSeries,
   ]);
+
+  // Important Alerts & Insights: the existing period-compare insights (revenue / site / country swings)
+  // plus ROI from the existing /roi/summary figures. De-duplicated, drops first, capped.
+  const alertItems = useMemo(() => {
+    const out = [];
+    const seen = new Set();
+    const push = (item) => {
+      const textKey = String(item.text).toLowerCase();
+      if (seen.has(item.id) || seen.has(textKey)) return;
+      seen.add(item.id);
+      seen.add(textKey);
+      out.push(item);
+    };
+    const roiNow = roiUnavailable || !roiSummary ? null : Number(roiSummary.roiPercent);
+    const roiPrev = roiUnavailable || !roiPrevSummary || roiPrevSummary.roiPercent == null ? null : Number(roiPrevSummary.roiPercent);
+    const hasSpend = !roiUnavailable && roiSummary && Number(roiSummary.totalCost) > 0;
+    if (hasSpend && roiNow != null && Number.isFinite(roiNow)) {
+      if (roiNow < 0) {
+        push({ id: 'roi-negative', tone: 'down', text: `ROI is negative (${roiNow.toFixed(1)}%) for this period` });
+      }
+      if (roiPrev != null && Number.isFinite(roiPrev)) {
+        const pts = +(roiNow - roiPrev).toFixed(1);
+        if (Math.abs(pts) >= 5) {
+          push({
+            id: 'roi-change',
+            tone: pts < 0 ? 'down' : 'up',
+            text: `ROI ${pts > 0 ? '+' : '-'}${Math.abs(pts)} pts ${compareLabel}`,
+          });
+        }
+      }
+    }
+    insightItems.forEach(push);
+    return out
+      .sort((a, b) => (a.tone === 'down' ? 0 : 1) - (b.tone === 'down' ? 0 : 1))
+      .slice(0, 5);
+  }, [insightItems, roiSummary, roiPrevSummary, roiUnavailable, compareLabel]);
 
   const stickyKpis = useMemo(() => ([
     { key: 'imps', label: 'Imps', value: overviewSummary?.impressions, change: overviewSummary?.impressionsChange },
@@ -2510,284 +2552,217 @@ function DashboardSingle({ networks = [], viewClientId = null, mergeNetworkIds =
     }
   };
 
+  // Custom range from the calendar: switch to "custom", set both dates, then run the existing applyFilter
+  // once the new dates are in state (applyFilter reads startDate / endDate from state).
+  const pendingCustomRef = useRef(null);
+  const applyCustomRange = (sd, ed) => {
+    if (dateFilterLocked || !canFilter) return;
+    setPreset('custom');
+    setStartDate(sd);
+    setEndDate(ed);
+    pendingCustomRef.current = { sd, ed };
+  };
+  useEffect(() => {
+    const p = pendingCustomRef.current;
+    if (!p || preset !== 'custom' || startDate !== p.sd || endDate !== p.ed) return;
+    pendingCustomRef.current = null;
+    applyFilter();
+  }, [preset, startDate, endDate]);
+
+  const appliedRangeText = applied?.startDate && applied?.endDate
+    ? (applied.startDate === applied.endDate
+      ? formatShortDate(applied.startDate)
+      : `${formatShortDate(applied.startDate)} – ${formatShortDate(applied.endDate)}`)
+    : '';
+  const headerMeta = [
+    preset === 'custom' ? null : appliedRangeText, // a custom range is already shown in the date bar
+    mergeIds?.length ? `${mergeIds.length} networks` : null,
+  ].filter(Boolean).join(' · ');
+
+  const skeletonCard = (cls = '') => (
+    <div className={`ax-card ${cls}`.trim()}>
+      <span className="ax-skel ax-skel-title" />
+      <span className={`ax-skel ${cls.includes('ax-chart-card') ? 'ax-skel-chart' : 'ax-skel-block'}`} />
+    </div>
+  );
+
   return (
-    <div className="dashboard-page">
-      <PageHeader
-        title="Dashboard"
-        subtitle={mergeIds?.length
-          ? `Combined view across ${mergeIds.length} networks — your assigned inventory only`
-          : 'See how much your network earned and how it is trending. Pick dates, then press Apply Filter.'}
-      >
+    <div className="ax-page ax-dash">
+      <PageBar title="Dashboard" meta={headerMeta}>
         <DataFreshness
           coverage={overviewData?.coverage}
           networkInfo={networkInfo}
           status={overviewData?.status}
-          className="dash-freshness"
+          onlyIssues
+          className="ax-fresh-issue"
         />
-      </PageHeader>
-      {!dateFilterLocked && canGenerate && (
-        <DashboardDateFilter
-          presets={visiblePresets}
-          draftPreset={draftPreset}
-          onDraftPresetChange={(p) => {
-            setDraftPreset(p);
-            // Custom range: open the From/To pickers (clears the draft dates; applied data is untouched).
-            if (p === 'custom' && preset !== 'custom') applyPreset('custom');
-          }}
-          startDate={startDate}
-          endDate={endDate}
-          onStartDateChange={setStartDate}
-          onEndDateChange={setEndDate}
-          minDate={dateRestriction?.startDate}
-          maxDate={dateRestriction?.endDate}
-          onApply={() => {
-            if (draftPreset === 'custom') {
-              if (preset !== 'custom') applyPreset('custom');
-              else applyFilter();
-            } else {
-              applyPreset(draftPreset);
-            }
-          }}
-          appliedLabel={DATE_PRESETS.find((x) => x.id === preset)?.label || 'Custom Date Range'}
-          appliedRange={applied?.startDate && applied?.endDate
-            ? (applied.startDate === applied.endDate ? applied.startDate : `${applied.startDate} → ${applied.endDate}`)
-            : ''}
-          timezone={getActiveTimezone()}
-          disabled={!canFilter}
-          loading={detailLoading}
-        />
-      )}
+        {timezoneControl}
+        {!dateFilterLocked && canGenerate && (
+          <DateRangeBar
+            presets={visiblePresets}
+            value={preset}
+            startDate={applied?.startDate}
+            endDate={applied?.endDate}
+            onSelect={(p) => { if (p !== 'custom') applyPreset(p); }}
+            onCustomApply={applyCustomRange}
+            minDate={dateRestriction?.startDate}
+            maxDate={dateRestriction?.endDate || todayInTZ()}
+            disabled={!canFilter}
+          />
+        )}
+      </PageBar>
+
       {dateRestriction && (
-        <p className="form-note page-restriction-note">
+        <p className="ax-note">
           {dateFilterLocked
-            ? `Data locked to: ${formatDateRestrictionLabel(dateRestriction)}`
-            : `Allowed filter window: ${formatDateRestrictionLabel(dateRestriction)}`}
+            ? `Data locked to ${formatDateRestrictionLabel(dateRestriction)}`
+            : `Available dates: ${formatDateRestrictionLabel(dateRestriction)}`}
         </p>
       )}
 
       {error && (
-        <div className="error-box dash-error-box" role="alert">
-          <div className="dash-error-copy">
+        <div className="ax-notice is-error" role="alert">
+          <div className="ax-notice-body">
             <strong>Couldn’t load live metrics</strong>
             <span>{error}</span>
           </div>
-          <button type="button" onClick={() => { loadOverview(); if (canGenerate) loadDetail(); }} className="btn-retry">Retry</button>
+          <button type="button" className="ax-btn" onClick={() => { loadOverview(); if (canGenerate) loadDetail(); }}>Retry</button>
         </div>
       )}
 
       {!(hasInventoryFilter && !detailLoading && !hasFilteredReportData) && (
-        <>
-          <section className="dash-group" aria-label="Overview">
-            <h3 className="dash-group-label">Overview</h3>
-          <div className="dash-overview-row">
-            <DashboardFinanceKpis
-              summary={overviewSummary}
-              currency={currency}
-              loading={overviewCardLoading}
-              compareLabel={compareLabel}
-              roiSummary={roiSummary}
-              roiPrevSummary={roiPrevSummary}
-              roiLoading={roiLoading}
-              roiUnavailable={roiUnavailable}
-              roiUnavailableReason={roiUnavailableReason}
-            />
-          </div>
-          <div className="dash-overview-row">
-            <DashboardPerformanceKpis
-              summary={overviewSummary}
-              currency={currency}
-              loading={overviewCardLoading}
-              compareLabel={compareLabel}
-            />
-          </div>
-          {!overviewCardLoading && insightItems.length > 0 && (
-            <InsightsStrip items={insightItems} compareLabel={compareLabel} />
-          )}
-          </section>
-        </>
+        <DashboardFinanceKpis
+          summary={overviewSummary}
+          currency={currency}
+          loading={overviewCardLoading}
+          compareLabel={compareLabel}
+          roiSummary={roiSummary}
+          roiPrevSummary={roiPrevSummary}
+          roiLoading={roiLoading}
+          roiUnavailable={roiUnavailable}
+          roiUnavailableReason={roiUnavailableReason}
+          revenueSeries={revenueSpendSeries.map((d) => d.revenue)}
+          spendSeries={revenueSpendUnavailable ? null : revenueSpendSeries.map((d) => d.spend)}
+        />
       )}
 
       {!canGenerate ? (
         <AccessRestricted title={NO_VIEW_REPORTS_TITLE} message={NO_VIEW_REPORTS_MSG} />
       ) : (
         <>
-      {detailLoading && (
-        <div className="dash-skeleton-grid" aria-busy="true" aria-label="Loading charts">
-          <div className="chart-card wide dash-skeleton-card">
-            <div className="skeleton dash-skeleton-title" />
-            <div className="skeleton dash-skeleton-chart" />
-          </div>
-          <div className="charts-grid">
-            <div className="chart-card dash-skeleton-card">
-              <div className="skeleton dash-skeleton-title" />
-              <div className="skeleton dash-skeleton-chart sm" />
-            </div>
-            <div className="chart-card dash-skeleton-card">
-              <div className="skeleton dash-skeleton-title" />
-              <div className="skeleton dash-skeleton-chart sm" />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {detailLoading && slowDetail && (
-        <div className="gam-report-warning" role="status">
-          <span className="gam-report-warning-icon" aria-hidden>…</span>
-          Reports are taking longer than usual to respond. Please wait…
-        </div>
-      )}
-
-      {!detailLoading && dataStillBuilding && (
-        <div className="chart-annotation" role="status">
-          {hasChartReportData
-            ? 'Data is still filling in for this range. Totals may change when the sync finishes.'
-            : 'Fetching live metrics for this account. This can take a minute on first login…'}
-        </div>
-      )}
-
-      {showPartialCompatWarning && (
-        <div className="warn-card warn-card-partial" role="status" style={{ marginTop: 16 }}>
-          <div className="warn-card-main">
-            <div className="warn-card-left">
-              <div className="warn-card-icon-wrap">
-                <span aria-hidden>i</span>
+          {detailLoading && (
+            <div className="ax-dash-stack" aria-busy="true" aria-label="Loading charts">
+              <div className="ax-grid-84">
+                {skeletonCard('ax-chart-card')}
+                {skeletonCard()}
               </div>
-              <div className="warn-card-body">
-                <div className="warn-card-title">Showing compatible data</div>
-                <div className="warn-card-desc">
-                  Some selected filters can&apos;t be combined in one result set.
-                  Results below use the compatible subset. Remove the unavailable items for a complete selection.
-                </div>
-                {canFilter && skippedFilterChips.length > 0 && (
-                  <div className="warn-card-btns">
-                    <button type="button" className="warn-btn-primary" onClick={clearIncompatibleFilters}>
-                      Remove these and apply
-                    </button>
-                  </div>
+              <div className="ax-grid-66">
+                {skeletonCard()}
+                {skeletonCard()}
+              </div>
+            </div>
+          )}
+
+          {detailLoading && slowDetail && (
+            <div className="ax-notice" role="status">Reports are taking longer than usual. Still loading…</div>
+          )}
+
+          {!detailLoading && dataStillBuilding && (
+            <div className="ax-notice" role="status">
+              {hasChartReportData
+                ? 'Data is still filling in for this range. Totals may change when the sync finishes.'
+                : 'Fetching live metrics for this account. This can take a minute on first sign-in.'}
+            </div>
+          )}
+
+          {showPartialCompatWarning && (
+            <div className="ax-notice is-warn" role="status">
+              <div className="ax-notice-body">
+                <strong>Showing compatible data</strong>
+                <span>Some filters can’t be combined, so results use the compatible ones.</span>
+                {skippedFilterChips.length > 0 && (
+                  <span className="ax-chips">
+                    {skippedFilterChips.map((name) => <span key={name} className="ax-chip is-off">{name}</span>)}
+                  </span>
                 )}
               </div>
+              {canFilter && skippedFilterChips.length > 0 && (
+                <button type="button" className="ax-btn" onClick={clearIncompatibleFilters}>Remove and apply</button>
+              )}
             </div>
-            <div className="warn-card-right">
-              <div className="warn-card-section-label">Skipped (incompatible)</div>
-              <div className="warn-chip-row">
-                {skippedFilterChips.map((name) => (
-                  <span key={name} className="warn-chip warn-chip-unavail">{name}</span>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+          )}
 
-      {showNoReportCard && (
-        <div className="warn-card" role="status" style={{ marginTop: 16 }}>
-          <div className="warn-card-main">
-            <div className="warn-card-left">
-              <div className="warn-card-icon-wrap">
-                <span aria-hidden>i</span>
+          {showNoReportCard && (
+            <div className="ax-notice is-warn" role="status">
+              <div className="ax-notice-body">
+                <strong>No data for these filters</strong>
+                <span>These filters can’t be combined for the selected dates.</span>
+                {unavailableFilterChips.length > 0 && (
+                  <span className="ax-chips">
+                    {unavailableFilterChips.map((name) => <span key={name} className="ax-chip is-off">{name}</span>)}
+                  </span>
+                )}
               </div>
-              <div className="warn-card-body">
-                <div className="warn-card-title">No report data found</div>
-                <div className="warn-card-desc">
-                  The highlighted filters on the right could not return any data for your selected combination and date range.
-                  These filters are not supported together — remove them or adjust your selection to view complete data.
+              {canFilter && (
+                <div className="ax-notice-actions">
+                  <button type="button" className="ax-btn" onClick={clearIncompatibleFilters}>Remove and apply</button>
+                  <button type="button" className="ax-btn is-ghost" onClick={reset}>Clear all</button>
                 </div>
-                <div className="warn-card-btns">
-                  {canFilter && (
-                    <>
-                      <button type="button" className="warn-btn-primary" onClick={clearIncompatibleFilters}>
-                        Remove these and apply
-                      </button>
-                      <button type="button" className="warn-btn-secondary" onClick={reset}>↺ Clear all filters</button>
-                    </>
-                  )}
+              )}
+            </div>
+          )}
+
+          {!detailLoading && hasChartReportData && (
+            <div className="ax-grid-84">
+              <RevenueVsSpendChart
+                data={revenueSpendSeries}
+                currency={currency}
+                isNarrow={isNarrow}
+                loading={revenueSpendLoading && !revenueSpendSeries.length}
+                unavailable={revenueSpendUnavailable}
+                unavailableReason={roiUnavailable ? roiUnavailableReason : 'Daily ad spend data is not available for this selection.'}
+              />
+              <DashboardAlerts
+                items={alertItems}
+                compareLabel={compareLabel}
+                loading={overviewCardLoading}
+                hasComparison={Boolean(priorDetail?.summary || priorOverview?.summary || roiPrevSummary)}
+              />
+            </div>
+          )}
+
+          {!detailLoading && !hasChartReportData && detailData && (
+            <div className="ax-empty" role="status">
+              <EmptyIcon size={32} />
+              <h2 className="ax-empty-title">No data for this range</h2>
+              {canFilter && (
+                <div className="ax-empty-actions">
+                  <button type="button" className="ax-btn" onClick={() => applyPreset('yesterday')}>Yesterday</button>
+                  <button type="button" className="ax-btn" onClick={() => applyPreset('last7')}>Last 7 days</button>
+                  <button type="button" className="ax-btn is-ghost" onClick={reset}>Clear all filters</button>
                 </div>
-              </div>
+              )}
             </div>
-            <div className="warn-card-right">
-              <div className="warn-card-section-label">Unavailable filters for current selection</div>
-              <div className="warn-chip-row">
-                {unavailableFilterChips.map((name) => (
-                  <span key={name} className="warn-chip warn-chip-unavail">{name}</span>
-                ))}
-              </div>
+          )}
+
+          {!detailLoading && (hasChartReportData || roiAppRows.length > 0) && (
+            <div className="ax-grid-66">
+              <TopDomainsByRevenue
+                rows={shareSeries.revenue}
+                currency={currency}
+                loading={detailLoading}
+                limit={5}
+              />
+              <TopAppsByProfit
+                rows={roiAppRows}
+                currency={roiCurrency || currency}
+                loading={roiBreakdownLoading && !roiAppRows.length}
+                unavailable={roiUnavailable}
+                unavailableReason={roiUnavailableReason}
+                limit={5}
+              />
             </div>
-          </div>
-          <div className="warn-card-hint-bar">
-            <span className="warn-card-hint-icon" aria-hidden>i</span>
-            <span>Some selected filters can&apos;t be combined in the same report. Remove incompatible filters to view complete data.</span>
-          </div>
-        </div>
-      )}
-
-
-      {!detailLoading && hasChartReportData && (
-        <section className="dash-group" aria-label="Trend">
-          <h3 className="dash-group-label">Trend</h3>
-          <RevenueVsSpendChart
-            data={revenueSpendSeries}
-            currency={currency}
-            isNarrow={isNarrow}
-            loading={revenueSpendLoading && !revenueSpendSeries.length}
-            unavailable={revenueSpendUnavailable}
-            unavailableReason={roiUnavailable ? roiUnavailableReason : 'Daily ad spend data is not available for this selection.'}
-          />
-        </section>
-      )}
-
-      {!detailLoading && !hasChartReportData && detailData && (
-        <div className="dash-empty-state" role="status">
-          <div className="dash-empty-icon" aria-hidden>
-            <EmptyIcon size={40} />
-          </div>
-          <h3 className="dash-empty-title">No data for this range</h3>
-          <p className="dash-empty-desc">
-            Nothing matched this range. Try yesterday, last 7 days, or reset filters.
-          </p>
-          <div className="dash-empty-actions">
-            {canFilter && (
-              <button type="button" className="btn-generate" onClick={() => applyPreset('yesterday')}>Try yesterday</button>
-            )}
-            {canFilter && (
-              <button type="button" className="btn-reset" onClick={() => applyPreset('last7')}>Try last 7 days</button>
-            )}
-            {canFilter && (
-              <button type="button" className="btn-reset" title="Clear every filter and return to the default dates" onClick={reset}>Clear all filters</button>
-            )}
-          </div>
-        </div>
-      )}
-
-      {!detailLoading && canGenerate && (hasChartReportData || roiAppRows.length > 0) && (
-        <section className="dash-group" aria-label="Top performers">
-        <h3 className="dash-group-label">Top performers</h3>
-        <div className="dash-top-performers">
-          <TopDomainsByRevenue
-            rows={shareSeries.revenue}
-            currency={currency}
-            loading={detailLoading}
-            limit={5}
-          />
-          <TopDomainsByRevenue
-            rows={shareSeries.country}
-            currency={currency}
-            loading={detailLoading}
-            limit={5}
-            title="Top Countries by Revenue"
-            hint="Where your revenue comes from"
-            emptyText="No country revenue recorded for this range."
-          />
-          <TopAppsByProfit
-            rows={roiAppRows}
-            currency={roiCurrency || currency}
-            loading={roiBreakdownLoading && !roiAppRows.length}
-            unavailable={roiUnavailable}
-            unavailableReason={roiUnavailableReason}
-            limit={5}
-          />
-        </div>
-        </section>
-      )}
+          )}
         </>
       )}
     </div>
@@ -2797,19 +2772,21 @@ function DashboardSingle({ networks = [], viewClientId = null, mergeNetworkIds =
 /** Dashboard with a timezone picker (admins and domain users); each zone remounts the view so no numbers carry over. */
 export default function Dashboard() {
   const { tz, options, change } = useReportTimezone();
+  const timezoneControl = options.options.length > 1 ? (
+    <TimezoneSwitcher
+      networkTz={options.networkTz}
+      options={options.options}
+      value={tz}
+      hourlyFrom={options.hourlyFrom}
+      stale={Boolean(options.stale)}
+      onChange={change}
+      compact
+    />
+  ) : null;
   return (
-    <>
-      {options.options.length > 1 && (
-        <TimezoneSwitcher
-          networkTz={options.networkTz}
-          options={options.options}
-          value={tz}
-          hourlyFrom={options.hourlyFrom}
-          stale={Boolean(options.stale)}
-          onChange={change}
-        />
-      )}
-      <DashboardView key={tz || (options.networkTz && options.networkTz !== APP_TIMEZONE ? options.networkTz : 'network')} />
-    </>
+    <DashboardView
+      key={tz || (options.networkTz && options.networkTz !== APP_TIMEZONE ? options.networkTz : 'network')}
+      timezoneControl={timezoneControl}
+    />
   );
 }

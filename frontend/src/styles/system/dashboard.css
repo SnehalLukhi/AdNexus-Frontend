@@ -1,0 +1,65 @@
+/* AdNexus design system — Dashboard layout: 4 KPIs, then 8+4 (chart | alerts), then 6+6 (top lists). */
+
+.ax-dash-stack { display: grid; gap: 16px; }
+.ax-grid-84 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.ax-grid-66 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+
+.ax-chart-card { min-height: 360px; }
+.ax-chart-card .recharts-wrapper,
+.ax-chart-card .recharts-surface { overflow: visible; }
+
+/* alerts */
+.ax-alerts { max-height: 420px; }
+.ax-alert-list { list-style: none; margin: 0; padding: 0; display: grid; overflow-y: auto; }
+.ax-alert {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 0;
+  border-top: 1px solid var(--ax-line);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ax-ink);
+}
+.ax-alert:first-child { border-top: 0; padding-top: 2px; }
+.ax-alert-icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--ax-r-tag);
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  background: var(--ax-surface-2);
+  color: var(--ax-muted);
+}
+.ax-alert.is-down .ax-alert-icon { background: var(--ax-neg-soft); color: var(--ax-neg); }
+.ax-alert.is-up .ax-alert-icon { background: var(--ax-pos-soft); color: var(--ax-pos); }
+.ax-alert-text { min-width: 0; padding-top: 1px; }
+
+/* ranked lists */
+.ax-rank { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.ax-rank-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  align-items: baseline;
+  font-size: 13px;
+}
+.ax-rank-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ax-ink); }
+.ax-rank-sub { display: block; font-size: 12px; color: var(--ax-muted); overflow: hidden; text-overflow: ellipsis; }
+.ax-rank-val { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ax-ink); }
+.ax-rank-row.is-negative .ax-rank-val { color: var(--ax-neg); }
+.ax-rank-bar { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--ax-surface-2); overflow: hidden; }
+.ax-rank-bar i { display: block; height: 100%; border-radius: 3px; background: var(--ax-s1); }
+.ax-rank.is-alt .ax-rank-bar i { background: var(--ax-s2); }
+.ax-rank-row.is-negative .ax-rank-bar i { background: var(--ax-neg); }
+
+@media (max-width: 1080px) {
+  .ax-grid-84 { grid-template-columns: minmax(0, 1fr); }
+  .ax-alerts { max-height: none; }
+}
+@media (max-width: 760px) {
+  .ax-grid-66 { grid-template-columns: minmax(0, 1fr); }
+  .ax-chart-card { min-height: 0; }
+}

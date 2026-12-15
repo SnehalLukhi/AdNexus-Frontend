@@ -1,7 +1,12 @@
 import React from 'react';
+import { PageBar } from '../ax/PageBar';
+
+/** Longest subtitle still shown (as short meta next to the title); longer explanatory sentences are dropped. */
+const META_MAX = 60;
 
 /**
- * Shared analytics page chrome: title, subtitle, optional filter summary, optional actions.
+ * Legacy page header API, rendered as the design system's single header row (PageBar):
+ * title + short meta on the left, the page's controls on the right. No explanatory subtitles.
  */
 export default function PageHeader({
   title,
@@ -10,14 +15,11 @@ export default function PageHeader({
   children,
   className = '',
 }) {
+  const sub = typeof subtitle === 'string' && subtitle.length <= META_MAX ? subtitle : null;
+  const meta = summary || sub;
   return (
-    <div className={`page-head ${className}`.trim()}>
-      <div className="page-head-main">
-        <h2 className="page-title">{title}</h2>
-        {subtitle ? <p className="page-sub">{subtitle}</p> : null}
-        {summary ? <p className="page-filter-summary">{summary}</p> : null}
-      </div>
-      {children ? <div className="page-head-actions">{children}</div> : null}
-    </div>
+    <PageBar title={title} meta={meta} className={`page-head ${className}`.trim()}>
+      {children}
+    </PageBar>
   );
 }

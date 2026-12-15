@@ -99,8 +99,7 @@ export default function PermissionsPanel({
       <div className="ui-field perm-section">
         <div className="perm-section-head">
           <div className="perm-section-titles">
-            <span className="ui-field-label perm-section-title">{title}</span>
-            {SECTION_HELP[title] ? <span className="perm-section-help">{SECTION_HELP[title]}</span> : null}
+            <span className="ui-field-label perm-section-title" title={SECTION_HELP[title] || undefined}>{title}</span>
           </div>
           <div className="perm-section-tools">
             <span className="perm-section-count">{onCount} of {items.length} on</span>
@@ -120,7 +119,6 @@ export default function PermissionsPanel({
                 />
                 <span className="perm-toggle-text">
                   <span className="perm-toggle-label">{item.label}</span>
-                  {item.hint ? <span className="perm-toggle-hint">{item.hint}</span> : null}
                 </span>
               </label>
             );

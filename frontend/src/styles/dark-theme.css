@@ -1,22 +1,3 @@
-/* ══════════════════════════════════════════════════════════════════
-   Midnight Blue + Electric Blue — dark-mode readability pass.
-   Loaded last. Only tokens + a few contrast fixes; layout is untouched.
-   --accent-fill is the background for filled accent controls (white text
-   on it must stay ≥ 4.5:1). --accent stays the brighter electric blue used
-   for rings, borders and icons on dark surfaces.
-   ══════════════════════════════════════════════════════════════════ */
-:root { --accent-fill: #2563EB; --muted: #586579; }
-html[data-theme="dark"] {
-  --accent-fill: #2B6BE6;
-  --accent-grad: #2B6BE6;
-  --tab-active-bg: #2B6BE6;
-  --tab-active-text: #FFFFFF;
-  --muted: #8A9AB8;
-  --text-secondary: #B4C0D6;
-  --border-strong: #35476A;
-  --chart-axis: #8A9AB8;
-}
-
 html[data-theme="dark"] .product-switcher-badge,
 html[data-theme="dark"] .user-avatar,
 html[data-theme="dark"] .pag-btn.active,
@@ -31,9 +12,7 @@ html[data-theme="dark"] .btn-primary {
 }
 html[data-theme="dark"] .btn-generate:hover:not(:disabled),
 html[data-theme="dark"] .rp-btn--primary:hover:not(:disabled),
-html[data-theme="dark"] .ui-btn-primary:hover:not(:disabled) { background: #3B7BF2; }
-
-/* Active tabs: electric-blue fill needs white text, not the pale link tone. */
+html[data-theme="dark"] .ui-btn-primary:hover:not(:disabled) { background: var(--accent-fill-hover); }
 html[data-theme="dark"] .app-main .admin-tab.active,
 html[data-theme="dark"] .app-main .presets-page-tab.active,
 html[data-theme="dark"] .app-main .presets-page-tab.is-active,
@@ -57,7 +36,7 @@ html[data-theme="dark"] .ab-btn--primary { background: var(--accent-fill); color
 html[data-theme="dark"] .ab-final { background: var(--accent-fill); color: #fff; }
 html[data-theme="dark"] .ab-tabs button.is-active { background: var(--accent-fill); color: #fff; }
 html[data-theme="dark"] .ab a.ab-btn--light,
-html[data-theme="dark"] .ab-btn--light { background: #fff; color: #1D4ED8; }
+html[data-theme="dark"] .ab-btn--light { background: #fff; color: var(--accent-hover); }
 
 html[data-theme="dark"] .reporting-page-v2 .rp-density-btn.active,
 html[data-theme="dark"] .reporting-page-v2 .rp-table-section .rp-density-btn.active { background: var(--accent-fill); color: #fff; }

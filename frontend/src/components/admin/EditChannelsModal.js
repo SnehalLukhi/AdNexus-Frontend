@@ -79,12 +79,11 @@ export default function EditChannelsModal({
       title={`Edit Permissions — ${user?.username || ''}`}
       footer={footer}
       width={720}
-      className="ui-modal--user-form"
+      className="ax-modal--form"
     >
-      <div className="modal-user-line">User: <strong>{user?.username}</strong></div>
       {error && <div className="login-error">{error}</div>}
       {isAdmin ? (
-        <div className="form-note">This is an admin user with full access to all domains.</div>
+        <p className="ax-hint">Admins have full access to every domain.</p>
       ) : (
         <PermissionsPanel
           flags={flags}

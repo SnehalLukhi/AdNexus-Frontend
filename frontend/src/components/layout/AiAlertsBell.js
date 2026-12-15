@@ -42,7 +42,8 @@ function BellIcon() {
  * Sidebar bell: problems found in last week's numbers across GAM, AdMob and AdSense.
  * Shown to admins when AI is turned on. Opening the list marks everything in it as seen.
  */
-export default function AiAlertsBell({ isAdmin, collapsed = false }) {
+export default function AiAlertsBell({ isAdmin, collapsed = false, variant = 'sidebar' }) {
+  const top = variant === 'top';
   const [enabled, setEnabled] = useState(false);
   const [alerts, setAlerts] = useState([]);
   const [open, setOpen] = useState(false);
@@ -123,24 +124,25 @@ export default function AiAlertsBell({ isAdmin, collapsed = false }) {
   };
 
   return (
-    <div className="aib" ref={wrapRef}>
+    <div className={`aib${top ? ' aib--top' : ''}`} ref={wrapRef}>
       <button
         type="button"
-        className="sidebar-focus-toggle aib-btn"
+        className={top ? 'ax-iconbtn aib-btn' : 'sidebar-focus-toggle aib-btn'}
         onClick={toggle}
         aria-expanded={open}
         aria-haspopup="dialog"
         title="AI alerts"
+        aria-label={`Alerts${unread ? ` (${unread} new)` : ''}`}
       >
         <span className="sidebar-toggle-icon" aria-hidden="true">
           <BellIcon />
           {unread ? <span className="aib-badge">{unread > 9 ? '9+' : unread}</span> : null}
         </span>
-        <span className="sidebar-focus-label">Alerts{unread ? ` (${unread})` : ''}</span>
+        {!top && <span className="sidebar-focus-label">Alerts{unread ? ` (${unread})` : ''}</span>}
       </button>
 
       {open ? (
-        <div className={`aib-pop${collapsed ? ' is-collapsed' : ''}`} role="dialog" aria-label="AI alerts">
+        <div className={`aib-pop${collapsed ? ' is-collapsed' : ''}${top ? ' ax-pop aib-pop--top' : ''}`} role="dialog" aria-label="AI alerts">
           <div className="aib-head">
             <b>Alerts</b>
             <span>Last 7 days</span>

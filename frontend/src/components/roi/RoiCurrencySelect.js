@@ -5,14 +5,13 @@ import { ROI_CURRENCIES, useRoiDisplayCurrency } from '../../utils/report/roiCur
 export default function RoiCurrencySelect() {
   const { code, setCode, ready } = useRoiDisplayCurrency();
   return (
-    <label className="roi-currency-select" title="Show ROI amounts in another currency (converted at the latest exchange rate)">
-      Currency
-      <select value={code} onChange={(e) => setCode(e.target.value)}>
+    <label className="ax-select-wrap" title="Show amounts in another currency (latest exchange rate)">
+      <span className="ax-sr">Currency</span>
+      <select className="ax-select" value={code} onChange={(e) => setCode(e.target.value)} aria-busy={Boolean(code && !ready)}>
         {ROI_CURRENCIES.map(([c, name]) => (
-          <option key={c || 'default'} value={c}>{c ? `${c} — ${name}` : name}</option>
+          <option key={c || 'default'} value={c}>{c ? `${c} · ${name}` : 'Account currency'}</option>
         ))}
       </select>
-      {code && !ready ? <span className="form-note">loading rates…</span> : null}
     </label>
   );
 }

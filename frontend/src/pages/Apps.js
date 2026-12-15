@@ -1,6 +1,7 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import PageHeader from '../components/ui/PageHeader';
+import { PageBar, ActionsMenu, FiltersMenu, FilterGroup } from '../components/ax/PageBar';
+import { Rows3, Rows4 } from 'lucide-react';
 import TableSearchBar from '../components/ui/TableSearchBar';
 import Button from '../components/ui/Button';
 import Modal from '../components/ui/Modal';
@@ -71,6 +72,7 @@ export default function Apps() {
   const theadRef = useRef(null);
   const tableRef = useRef(null);
 
+  const filterCount = [status, signal, profitFilter, roasBand, category].filter((v) => v !== 'all').length;
   const filtersActive = search || status !== 'all' || signal !== 'all'
     || profitFilter !== 'all' || roasBand !== 'all' || category !== 'all';
 
@@ -122,10 +124,10 @@ export default function Apps() {
   }, [rows]);
 
   const kpis = [
-    { key: 'revenueInr', label: 'Total earnings (₹)', value: totals.revenueInr, format: 'money', currency: 'INR', change: totals.dRevenue },
-    { key: 'expense', label: 'Total ad spend (₹)', value: totals.expense, format: 'money', currency: 'INR', change: totals.dExpense },
-    { key: 'profit', label: 'Profit (₹)', value: totals.profit, format: 'money', currency: 'INR', change: totals.dProfit },
-    { key: 'roas', label: 'Overall return (ROAS)', value: totals.roas, format: 'ratio', change: totals.dRoas },
+    { key: 'revenueInr', label: 'Earnings', term: 'Total earnings (₹)', value: totals.revenueInr, format: 'money', currency: 'INR', change: totals.dRevenue },
+    { key: 'expense', label: 'Ad spend', term: 'Total ad spend (₹)', value: totals.expense, format: 'money', currency: 'INR', change: totals.dExpense },
+    { key: 'profit', label: 'Profit', term: 'Profit (₹)', value: totals.profit, format: 'money', currency: 'INR', change: totals.dProfit },
+    { key: 'roas', label: 'ROAS', term: 'Overall return (ROAS)', value: totals.roas, format: 'ratio', change: totals.dRoas },
   ];
 
   // The Total row sticks right under the (sticky) header, so measure the header's height.
@@ -150,11 +152,52 @@ export default function Apps() {
   const openApp = (r) => navigate(appDetailPath(r.slug, range));
 
   return (
-    <div className="apps-page">
-      <PageHeader
-        title="Apps"
-        subtitle={`See what each app earned, what you spent on ads and what you kept as profit. Click an app for the full report. Showing ${rangeInfo.label} (${rangeInfo.spanLabel}) · ${all.length} apps`}
-      />
+    <div className="apps-page ax-page">
+      <PageBar title="Apps" meta={rangeInfo.spanLabel}>
+        <AppsDateBar value={range} onChange={(r) => { setRange(r); setPage(1); }} />
+        <FiltersMenu count={filterCount} onClear={filterCount ? clearFilters : undefined}>
+          <FilterGroup title="Status">
+            <select className="ax-select is-block" value={status} onChange={(e) => { setStatus(e.target.value); resetPage(); }}>
+              <option value="all">Any</option>
+              {APP_STATUSES.map((v) => <option key={v} value={v}>{v}</option>)}
+            </select>
+          </FilterGroup>
+          <FilterGroup title="Suggested action">
+            <select className="ax-select is-block" value={signal} onChange={(e) => { setSignal(e.target.value); resetPage(); }}>
+              <option value="all">Any</option>
+              {APP_SIGNALS.map((v) => <option key={v} value={v}>{v}</option>)}
+            </select>
+          </FilterGroup>
+          <FilterGroup title="Profit">
+            <select className="ax-select is-block" value={profitFilter} onChange={(e) => { setProfitFilter(e.target.value); resetPage(); }}>
+              <option value="all">Profit or loss</option>
+              <option value="profit">Profit only</option>
+              <option value="loss">Loss only</option>
+            </select>
+          </FilterGroup>
+          <FilterGroup title="ROAS">
+            <select className="ax-select is-block" value={roasBand} onChange={(e) => { setRoasBand(e.target.value); resetPage(); }}>
+              <option value="all">Any</option>
+              <option value="lt1">Below 1x</option>
+              <option value="1to2">1x – 2x</option>
+              <option value="gte2">2x or more</option>
+            </select>
+          </FilterGroup>
+          <FilterGroup title="Category">
+            <select className="ax-select is-block" value={category} onChange={(e) => { setCategory(e.target.value); resetPage(); }}>
+              <option value="all">Any</option>
+              {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </FilterGroup>
+        </FiltersMenu>
+        <ActionsMenu
+          items={[
+            density === 'comfortable'
+              ? { label: 'Compact rows', icon: Rows4, onSelect: () => setDensity('compact') }
+              : { label: 'Comfortable rows', icon: Rows3, onSelect: () => setDensity('comfortable') },
+          ]}
+        />
+      </PageBar>
 
       <Modal
         open={addOpen}
@@ -193,72 +236,20 @@ export default function Apps() {
         </form>
       </Modal>
 
-      <section className="apps-filters-card" aria-label="Period and filters">
-      <div className="apps-filter-row">
-        <span className="apps-filter-label">Time period</span>
-        <AppsDateBar value={range} onChange={(r) => { setRange(r); setPage(1); }} />
-      </div>
-
-      <div className="apps-filter-row">
-        <span className="apps-filter-label">Find apps</span>
-      <div className="apps-toolbar">
-        <TableSearchBar
-          value={search}
-          onChange={setSearch}
-          onPageReset={resetPage}
-          placeholder="Search app name, ID or package…"
-        />
-        <select value={status} onChange={(e) => { setStatus(e.target.value); resetPage(); }} aria-label="Filter by status">
-          <option value="all">Any status</option>
-          {APP_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-        </select>
-        <select value={signal} onChange={(e) => { setSignal(e.target.value); resetPage(); }} aria-label="Filter by suggested action">
-          <option value="all">Any suggested action</option>
-          {APP_SIGNALS.map((s) => <option key={s} value={s}>{s}</option>)}
-        </select>
-        <select value={profitFilter} onChange={(e) => { setProfitFilter(e.target.value); resetPage(); }} aria-label="Filter by profit">
-          <option value="all">Profit or loss</option>
-          <option value="profit">Making profit only</option>
-          <option value="loss">Losing money only</option>
-        </select>
-        <select value={roasBand} onChange={(e) => { setRoasBand(e.target.value); resetPage(); }} aria-label="Filter by ROAS">
-          <option value="all">Any return (ROAS)</option>
-          <option value="lt1">Below 1x (losing)</option>
-          <option value="1to2">1x to 2x</option>
-          <option value="gte2">2x or more</option>
-        </select>
-        <select value={category} onChange={(e) => { setCategory(e.target.value); resetPage(); }} aria-label="Filter by category">
-          <option value="all">Any category</option>
-          {categories.map((c) => <option key={c} value={c}>{c}</option>)}
-        </select>
-        {filtersActive ? <Button variant="ghost" onClick={clearFilters}>Clear filters</Button> : null}
-        <div className="table-density-toggle" role="group" aria-label="Table density">
-          <button
-            type="button"
-            className={`table-density-btn${density === 'compact' ? ' active' : ''}`}
-            onClick={() => setDensity('compact')}
-          >
-            Compact
-          </button>
-          <button
-            type="button"
-            className={`table-density-btn${density === 'comfortable' ? ' active' : ''}`}
-            onClick={() => setDensity('comfortable')}
-          >
-            Comfortable
-          </button>
-        </div>
-      </div>
-      </div>
-      </section>
-
       <section className="pg-group" aria-label="Summary">
-        <h3 className="pg-group-label">Summary</h3>
         <AppKpiStrip kpis={kpis} idPrefix="apps-all" compareLabel={rangeInfo.compareLabel} />
       </section>
 
       <section className="pg-group" aria-label="All apps">
-      <h3 className="pg-group-label">All apps</h3>
+      <div className="ax-tablebar">
+        <TableSearchBar
+          value={search}
+          onChange={setSearch}
+          onPageReset={resetPage}
+          placeholder="Search apps"
+        />
+        <span className="ax-tablebar-count">{rows.length} {rows.length === 1 ? 'app' : 'apps'}</span>
+      </div>
       <div className="table-wrap apps-table-wrap">
         <table className={`data-table apps-table apps-table--${density}`} ref={tableRef}>
           <thead ref={theadRef}>

@@ -16,3 +16,14 @@ export default function GoogleSheetsButton() {
     </>
   );
 }
+
+/** Same popup, opened from anywhere (e.g. a page's ⋯ menu): returns [open, dialogElement]. */
+export function useGoogleSheetsDialog() {
+  const [open, setOpen] = useState(false);
+  const dialog = (
+    <Modal open={open} title="Google Sheets" onClose={() => setOpen(false)} width={720}>
+      <GoogleSheetsPanel />
+    </Modal>
+  );
+  return [() => setOpen(true), dialog];
+}

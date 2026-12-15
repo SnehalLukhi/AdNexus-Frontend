@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import PageHeader from '../components/ui/PageHeader';
+import { PageBar, ActionsMenu, FiltersMenu, FilterGroup } from '../components/ax/PageBar';
+import { Rows3, Rows4 } from 'lucide-react';
 import Button from '../components/ui/Button';
 import Modal from '../components/ui/Modal';
 import TableSearchBar from '../components/ui/TableSearchBar';
@@ -101,11 +102,31 @@ export default function Websites() {
   };
 
   return (
-    <div className="apps-page websites-page">
-      <PageHeader
-        title="Sites"
-        subtitle={`Ad revenue, Google Ads spend and profit for every site, by partner and ad exchange. Showing ${rangeInfo.label} (${rangeInfo.spanLabel}) · ${all.length} sites.`}
-      />
+    <div className="apps-page websites-page ax-page">
+      <PageBar title="Sites" meta={rangeInfo.spanLabel}>
+        <AppsDateBar value={range} onChange={(r) => { setRange(r); resetPage(); }} />
+        <FiltersMenu count={(adx !== 'all' ? 1 : 0) + (listFilter !== 'all' ? 1 : 0)} onClear={adx !== 'all' || listFilter !== 'all' ? clearFilters : undefined}>
+          <FilterGroup title="AdX">
+            <select className="ax-select is-block" value={adx} onChange={(e) => { setAdx(e.target.value); resetPage(); }}>
+              <option value="all">Any</option>
+              {ADX_NETWORKS.map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </FilterGroup>
+          <FilterGroup title="App List">
+            <select className="ax-select is-block" value={listFilter} onChange={(e) => { setListFilter(e.target.value); resetPage(); }}>
+              <option value="all">All sites</option>
+              <option value="notInAppList">Not in App List ({notInAppListCount})</option>
+            </select>
+          </FilterGroup>
+        </FiltersMenu>
+        <ActionsMenu
+          items={[
+            density === 'comfortable'
+              ? { label: 'Compact rows', icon: Rows4, onSelect: () => setDensity('compact') }
+              : { label: 'Comfortable rows', icon: Rows3, onSelect: () => setDensity('comfortable') },
+          ]}
+        />
+      </PageBar>
 
       <Modal
         open={addOpen}
@@ -138,10 +159,7 @@ export default function Websites() {
         </form>
       </Modal>
 
-      <AppsDateBar value={range} onChange={(r) => { setRange(r); resetPage(); }} />
-
       <section className="pg-group" aria-label="Summary">
-      <h3 className="pg-group-label">Summary</h3>
       <div className="gam-overview-card product-kpi-overview apps-kpi-strip" style={{ marginTop: 14 }}>
         <div className="gam-overview-metrics">
           <div className="gam-overview-metric kpi-tile">
@@ -170,70 +188,28 @@ export default function Websites() {
       </section>
 
       {quietSites.length > 0 && (
-        <section className="chart-card sites-needs-attention" aria-label="Needs attention">
-          <span className="sites-needs-attention-icon" aria-hidden>OK</span>
-          <div className="sites-needs-attention-body">
-            <div className="sites-needs-attention-head">
-              <p className="sites-needs-attention-title">{quietSites.length} sites went quiet (earned in the last 30 days, nothing in the last 7)</p>
-              <span className="sites-needs-attention-range">{rangeInfo.label}</span>
-            </div>
-            <p className="sites-needs-attention-list">
-              {quietSites.slice(0, 6).map((s, i) => (
-                <React.Fragment key={s.id}>
-                  {i > 0 ? ' · ' : ''}<b>{s.domain}</b> <span>last {s.lastRevenueDate}</span>
-                </React.Fragment>
-              ))}
-            </p>
-          </div>
-        </section>
+        <div className="ax-notice is-warn sites-quiet" role="status" aria-label="Needs attention">
+          <span>
+            <strong>{quietSites.length} {quietSites.length === 1 ? 'site' : 'sites'} went quiet</strong>
+            <span className="ax-notice-sub"> · no revenue in the last 7 days: </span>
+            {quietSites.slice(0, 4).map((x, i) => (
+              <React.Fragment key={x.id}>{i > 0 ? ', ' : ''}{x.domain}</React.Fragment>
+            ))}
+            {quietSites.length > 4 ? ` +${quietSites.length - 4}` : ''}
+          </span>
+        </div>
       )}
 
       <section className="pg-group" aria-label="All sites">
-      <h3 className="pg-group-label">All sites</h3>
-      <section className="apps-filters-card" aria-label="Filters">
-        <div className="apps-filter-row">
-          <span className="apps-filter-label">Find sites</span>
-          <div className="apps-toolbar">
-            <TableSearchBar
-              value={search}
-              onChange={setSearch}
-              onPageReset={resetPage}
-              placeholder="Site, app, partner…"
-            />
-          </div>
-        </div>
-        <div className="apps-filter-row">
-          <span className="apps-filter-label">Filter by</span>
-          <div className="sites-filter-pills">
-            <button type="button" className={`sites-pill${adx === 'all' ? ' is-active' : ''}`} onClick={() => { setAdx('all'); resetPage(); }}>All AdX</button>
-            {ADX_NETWORKS.map((n) => (
-              <button key={n} type="button" className={`sites-pill${adx === n ? ' is-active' : ''}`} onClick={() => { setAdx(n); resetPage(); }}>{n}</button>
-            ))}
-            <button type="button" className={`sites-pill${listFilter === 'all' ? ' is-active' : ''}`} onClick={() => { setListFilter('all'); resetPage(); }}>All sites</button>
-            <button type="button" className={`sites-pill${listFilter === 'notInAppList' ? ' is-active' : ''}`} onClick={() => { setListFilter('notInAppList'); resetPage(); }}>
-              Not in App List <span className="sites-pill-count">{notInAppListCount}</span>
-            </button>
-            {filtersActive ? <button type="button" className="sites-pill" onClick={clearFilters}>Clear filters</button> : null}
-            <span className="apps-count">{rows.length} sites</span>
-            <div className="table-density-toggle" role="group" aria-label="Table density">
-              <button
-                type="button"
-                className={`table-density-btn${density === 'compact' ? ' active' : ''}`}
-                onClick={() => setDensity('compact')}
-              >
-                Compact
-              </button>
-              <button
-                type="button"
-                className={`table-density-btn${density === 'comfortable' ? ' active' : ''}`}
-                onClick={() => setDensity('comfortable')}
-              >
-                Comfortable
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
+      <div className="ax-tablebar">
+        <TableSearchBar
+          value={search}
+          onChange={setSearch}
+          onPageReset={resetPage}
+          placeholder="Search sites"
+        />
+        <span className="ax-tablebar-count">{rows.length} sites</span>
+      </div>
 
       <div className="table-wrap apps-table-wrap">
         <table className={`data-table apps-table apps-table--${density}`}>

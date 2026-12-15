@@ -48,7 +48,7 @@ html[data-theme="dark"] .skeleton { background: linear-gradient(100deg, var(--sk
 /* KPI tiles while the real request is in flight */
 .gam-overview-card.is-loading .gam-overview-metric-value {
   color: transparent !important; width: 64%; min-height: 30px; border-radius: var(--radius-card); user-select: none;
-  background: linear-gradient(100deg, var(--skeleton-base) 30%, var(--skeleton-hi) 50%, var(--skeleton-base) 70%);
+  background: var(--surface);
   background-size: 220% 100%; animation: mx-shimmer 1.4s linear infinite;
 }
 .gam-overview-card.is-loading .gam-overview-metric-label { opacity: 0.7; }
@@ -77,14 +77,12 @@ html[data-theme="dark"] .skeleton { background: linear-gradient(100deg, var(--sk
 .chart-card, .gam-overview-metric.kpi-tile, .dash-card, .rep-card, .metric-card, .ar-kpi, .roi-kpi-board {
   transition: transform var(--mx-base) var(--mx-ease), box-shadow var(--mx-base) var(--mx-ease), border-color var(--mx-base) var(--mx-ease);
 }
-.chart-card:hover, .rep-card:hover, .roi-kpi-board:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.chart-card:hover, .rep-card:hover, .roi-kpi-board:hover { box-shadow: var(--shadow-md); }
 button, .btn-generate, .btn-reset, .link-action, .preset-pill, .apps-datebar-btn, .admin-tab, .nav-btn {
   transition-property: background-color, color, border-color, box-shadow, transform, opacity;
   transition-duration: var(--mx-fast); transition-timing-function: var(--mx-ease);
 }
-button:active:not(:disabled), .btn-generate:active, .preset-pill:active, .apps-datebar-btn:active { transform: scale(0.97); }
 .nav-btn { transition-duration: 180ms; }
-.nav-btn:hover:not(.active) { transform: translateX(2px); }
 .app-sidebar { transition: width 240ms var(--mx-ease), padding 240ms var(--mx-ease), transform 260ms var(--mx-ease); }
 .app-shell-body { transition: grid-template-columns 240ms var(--mx-ease); }
 
@@ -133,7 +131,6 @@ button:active:not(:disabled), .btn-generate:active, .preset-pill:active, .apps-d
 
 /* ── Elegant tooltips + hover cursor ── */
 .recharts-tooltip-cursor { fill: color-mix(in srgb, var(--accent) 12%, transparent); stroke: color-mix(in srgb, var(--accent) 45%, transparent); stroke-dasharray: 3 3; }
-.recharts-default-tooltip { backdrop-filter: blur(6px); }
 .recharts-tooltip-label { font-weight: 650; margin-bottom: 6px !important; color: var(--text); }
 .recharts-tooltip-item { padding-top: 2px !important; padding-bottom: 2px !important; font-variant-numeric: tabular-nums; }
 .recharts-active-dot circle { transition: r var(--mx-fast) var(--mx-ease); }

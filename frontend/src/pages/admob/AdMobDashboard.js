@@ -16,7 +16,9 @@ import PageHeader from '../../components/ui/PageHeader';
 import '../Reporting.css'; // Google Ad Manager's own page styles (.reporting-page-v2) — shared design system
 import { ProductSection, ProductChartCard, ProductErrorBox } from '../../components/ui/ProductLayout';
 import { formatAxisMoney } from '../../utils/charts/chartAxis';
-import GoogleSheetsButton from '../../components/ui/GoogleSheetsButton';
+import { useGoogleSheetsDialog } from '../../components/ui/GoogleSheetsButton';
+import { ActionsMenu } from '../../components/ax/PageBar';
+import { Link2, Sheet } from 'lucide-react';
 import DataFreshness from '../../components/ui/DataFreshness';
 import SavePresetButton from '../../components/ui/SavePresetButton';
 import ProductKpiStrip from '../../components/ui/ProductKpiStrip';
@@ -127,75 +129,67 @@ export default function AdMobDashboard() {
   const allowedFilterKeys = useMemo(() => admobFilterKeysForUser(user), [user]);
   const canFilter = visibility.filters !== false && (!allowedFilterKeys || allowedFilterKeys.length > 0);
 
+  const [openSheets, sheetsDialog] = useGoogleSheetsDialog();
   const handleCopyLink = async () => {
     await copyReportLink(report.getSharePayload());
     showToast({ message: 'Link copied — opens this exact report' });
   };
 
   return (
-    <div className="dashboard-page page reporting-page reporting-page-v2 product-page product-page--admob">
-      <PageHeader
-        title="AdMob Dashboard"
-        subtitle="See how your apps earn from ads and how that is trending. Pick dates, then press Apply Filter."
-      >
-        <GoogleSheetsButton />
+    <div className="dashboard-page ax-page page reporting-page reporting-page-v2 product-page product-page--admob">
+      <PageHeader title="AdMob Dashboard" summary={accountLabel}>
+        <ProductReportFilters
+          product="admob"
+          range={report.range}
+          onRangeChange={report.setRange}
+          datePreset={report.datePreset}
+          onDatePresetChange={report.setDatePreset}
+          filters={report.filters}
+          filterOptions={report.filterOptions}
+          onFilterChange={report.setFilter}
+          onFiltersApply={report.applyDimensionFilters}
+          onClear={report.clearFilters}
+          canUseFilters={canFilter}
+          disabled={report.loading}
+          compareMode={compare.compareMode}
+          onCompareModeChange={compare.setCompareMode}
+          compareStart={compare.compareStart}
+          compareEnd={compare.compareEnd}
+          onCompareStart={compare.setCompareStart}
+          onCompareEnd={compare.setCompareEnd}
+          userId={user?.id}
+          savedPage={SAVED_FILTERS_PAGES.admob}
+          presetPage={PRESET_PAGES.admob}
+          getSavedFilterSnapshot={report.getSavedFilterSnapshot}
+          getPresetSnapshot={report.getPresetSnapshot}
+          getSharePayload={report.getSharePayload}
+          onApplySavedFilter={report.applySavedSnapshot}
+          onApplyRecentFilter={report.applyRecentSnapshot}
+          timeZone={report.reportingTimeZone}
+          enableExtraFilters={false}
+          allowedFilterKeys={allowedFilterKeys}
+        />
         {canFilter && (
-          <>
-            <button type="button" className="btn-outline-action" onClick={handleCopyLink} title="Shareable link — opens this exact report">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-              Copy link
-            </button>
-            <SavePresetButton
-              page={PRESET_PAGES.admob}
-              userId={user?.id}
-              getSnapshot={report.getPresetSnapshot}
-              disabled={!canFilter}
-              variant="primary"
-            />
-          </>
+          <SavePresetButton
+            page={PRESET_PAGES.admob}
+            userId={user?.id}
+            getSnapshot={report.getPresetSnapshot}
+            disabled={!canFilter}
+            variant="ax"
+          />
         )}
-        
-        <span className="product-sample-badge" style={{ color: 'var(--muted)', background: 'var(--bg-soft)', borderColor: 'var(--border)', visibility: report.loading ? 'visible' : 'hidden' }} aria-hidden={!report.loading}>
-          Loading…
-        </span>
+        <ActionsMenu
+          items={[
+            { label: 'Google Sheets', icon: Sheet, onSelect: openSheets },
+            canFilter ? { label: 'Copy link', icon: Link2, onSelect: handleCopyLink } : null,
+          ]}
+        />
       </PageHeader>
-      <DataFreshness lastSyncAt={lastSyncAt} productLabel="AdMob" className="dash-freshness" />
+      {sheetsDialog}
+      <DataFreshness lastSyncAt={lastSyncAt} productLabel="AdMob" className="dash-freshness" onlyIssues />
 
       <ProductErrorBox message={report.error} />
 
-      <p className="product-account-chip" title="Active AdMob account">{accountLabel}</p>
-
-      <ProductReportFilters
-        product="admob"
-        range={report.range}
-        onRangeChange={report.setRange}
-        datePreset={report.datePreset}
-        onDatePresetChange={report.setDatePreset}
-        filters={report.filters}
-        filterOptions={report.filterOptions}
-        onFilterChange={report.setFilter}
-        onFiltersApply={report.applyDimensionFilters}
-        onClear={report.clearFilters}
-        canUseFilters={canFilter}
-        disabled={report.loading}
-        compareMode={compare.compareMode}
-        onCompareModeChange={compare.setCompareMode}
-        compareStart={compare.compareStart}
-        compareEnd={compare.compareEnd}
-        onCompareStart={compare.setCompareStart}
-        onCompareEnd={compare.setCompareEnd}
-        userId={user?.id}
-        savedPage={SAVED_FILTERS_PAGES.admob}
-        presetPage={PRESET_PAGES.admob}
-        getSavedFilterSnapshot={report.getSavedFilterSnapshot}
-        getPresetSnapshot={report.getPresetSnapshot}
-        getSharePayload={report.getSharePayload}
-        onApplySavedFilter={report.applySavedSnapshot}
-        onApplyRecentFilter={report.applyRecentSnapshot}
-        timeZone={report.reportingTimeZone}
-        enableExtraFilters={false}
-        allowedFilterKeys={allowedFilterKeys}
-      />
 
       <ProductSection label="Overview">
 

@@ -1,39 +1,19 @@
-/* ═══════════════════════════════════════════════════════════════
-   ROI Page — Filter Section Redesign
-   Scoped to .roi-page--gam so AdMob/AdSense ROI pages (which share
-   .roi-page, RoiFilterRow.js, RoiFilterSection.js) are unaffected.
-   Only the filter card is restyled here — tokens mirror Reporting.css
-   for a consistent premium look across pages.
-
-   NOTE: the shared stylesheet src/styles/pages/roi-apps.css already
-   restyles `.roi-page .roi-filter-row` etc. (boxed rows, hidden icon,
-   2-col grid) for the generic ROI UX used by AdMob/AdSense too, and
-   src/styles/design-refresh.css sets `.roi-filter-row-label` to
-   uppercase. Both match this page as well (it carries `.roi-page`
-   alongside `.roi-page--gam`) at equal or lower specificity, so every
-   selector below is written as the compound `.roi-page--gam.roi-page`
-   (one extra class) to win deterministically regardless of CSS load
-   order, and every contested property (display, grid-template-columns,
-   border, text-transform, etc.) is re-declared explicitly rather than
-   left to fall through to those shared rules.
-   ═══════════════════════════════════════════════════════════════ */
-
 .roi-page--gam.roi-page {
-  --rp-bg: #F7F8FC;
-  --rp-surface: #ffffff;
-  --rp-surface-hover: #EEF2FF;
-  --rp-surface-sunken: #FAFBFD;
-  --rp-border: #E6E9F0;
-  --rp-border-light: #EEF1F7;
-  --rp-text: #171B26;
-  --rp-text-secondary: #4A5267;
-  --rp-text-muted: #5F677B;
-  --rp-accent: #2563EB;
-  --rp-accent-hover: #1D4ED8;
-  --rp-accent-light: #DBEAFE;
-  --rp-accent-text: #ffffff;
-  --rp-accent-grad: #2563EB;
-  --rp-accent-ring: rgba(37,99,235,0.16);
+  --rp-bg: var(--bg);
+  --rp-surface: var(--surface);
+  --rp-surface-hover: var(--row-hover);
+  --rp-surface-sunken: var(--surface-2);
+  --rp-border: var(--border);
+  --rp-border-light: var(--border);
+  --rp-text: var(--text);
+  --rp-text-secondary: var(--text-secondary);
+  --rp-text-muted: var(--muted);
+  --rp-accent: var(--accent);
+  --rp-accent-hover: var(--accent-hover);
+  --rp-accent-light: var(--accent-soft);
+  --rp-accent-text: var(--on-accent);
+  --rp-accent-grad: var(--accent-fill);
+  --rp-accent-ring: color-mix(in srgb, var(--accent) 22%, transparent);
   --rp-amber: #d97706;
   --rp-amber-bg: #fffbeb;
   --rp-amber-text: #92400e;
@@ -51,13 +31,13 @@ html[data-theme="dark"] .roi-page--gam.roi-page {
   --rp-border-light: var(--border);
   --rp-text: var(--text);
   --rp-text-secondary: var(--text-secondary);
-  --rp-text-muted: #8FA0BF;
+  --rp-text-muted: var(--muted);
   --rp-accent: var(--accent);
   --rp-accent-hover: var(--accent-hover);
   --rp-accent-light: var(--accent-soft);
   --rp-accent-text: var(--on-accent);
   --rp-accent-grad: var(--accent-fill);
-  --rp-accent-ring: rgba(59,130,246,0.28);
+  --rp-accent-ring: color-mix(in srgb, var(--accent) 22%, transparent);
   --rp-amber: #fbbf24;
   --rp-amber-bg: rgba(251,191,36,0.1);
   --rp-amber-text: #fcd34d;

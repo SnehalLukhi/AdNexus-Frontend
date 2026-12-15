@@ -37,6 +37,49 @@ export const PRODUCTS = {
 /** Set to false to hide AdSense routes and its switcher entry. */
 export const ADSENSE_ENABLED = true;
 
+/**
+ * TEMPORARY: Reporting (GAM, AdMob and AdSense) is hidden from the dashboard UI.
+ * Set to true to bring it back — pages, routes, components and APIs are all untouched.
+ * While false: sidebar / mobile bar / command palette / Help / Presets entries are hidden,
+ * and direct visits to the Reporting URLs redirect to the user's home page.
+ */
+export const REPORTING_ENABLED = false;
+
+/** Page keys that belong to the Reporting section (see REPORTING_ENABLED). */
+export const REPORTING_PAGES = ['reporting', 'admob-reporting', 'adsense-reporting'];
+
+export function isReportingPage(page) {
+  return REPORTING_PAGES.includes(page);
+}
+
+/**
+ * TEMPORARY: Forecast is hidden from the dashboard UI.
+ * Set to true to bring it back — the page, route, components and APIs are all untouched.
+ * While false: the sidebar entry is hidden and /ai-forecast redirects to the user's home page.
+ */
+export const FORECAST_ENABLED = false;
+
+/** Page keys that belong to the Forecast section (see FORECAST_ENABLED). */
+export const FORECAST_PAGES = ['ai-forecast'];
+
+/**
+ * TEMPORARY: Presets (GAM, AdMob and AdSense) is hidden from the dashboard UI.
+ * Set to true to bring it back — the pages, routes, components, APIs and saved presets are all untouched.
+ * While false: the sidebar / command palette / Help entries are hidden and direct visits to the
+ * Presets URLs redirect to the user's home page. Saving presets and server sync keep working.
+ */
+export const PRESETS_ENABLED = false;
+
+/** Page keys that belong to the Presets section (see PRESETS_ENABLED). */
+export const PRESETS_PAGES = ['presets', 'admob-presets', 'adsense-presets'];
+
+/** True when a page belongs to a section that is temporarily switched off above. */
+export function isTemporarilyHiddenPage(page) {
+  return (!REPORTING_ENABLED && isReportingPage(page))
+    || (!FORECAST_ENABLED && FORECAST_PAGES.includes(page))
+    || (!PRESETS_ENABLED && PRESETS_PAGES.includes(page));
+}
+
 export const PRODUCT_LIST = ADSENSE_ENABLED
   ? [PRODUCTS.gam, PRODUCTS.admob, PRODUCTS.adsense]
   : [PRODUCTS.gam, PRODUCTS.admob];
@@ -127,8 +170,13 @@ export const ADSENSE_NAV_ITEMS = [
   { to: '/help', label: 'Help', page: 'help', always: true },
 ];
 
-export function navItemsForProduct(productId) {
+function navItemsForProductAll(productId) {
   if (productId === 'admob') return ADMOB_NAV_ITEMS;
   if (productId === 'adsense') return ADSENSE_NAV_ITEMS;
   return GAM_NAV_ITEMS;
+}
+
+export function navItemsForProduct(productId) {
+  // Leave out sections that are temporarily switched off (REPORTING_ENABLED / FORECAST_ENABLED).
+  return navItemsForProductAll(productId).filter((i) => !isTemporarilyHiddenPage(i.page));
 }

@@ -377,6 +377,14 @@ export default function UserManagement({
   };
 
   const handleDelete = async (u) => {
+    const ok = await confirmDialog({
+      title: 'Delete user?',
+      message: `“${u.username}” will lose access and be removed from the list. This cannot be undone.`,
+      yesLabel: 'Delete',
+      noLabel: 'Cancel',
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await onDelete(u.id);
       showToast({ message: `User “${u.username}” deleted` });

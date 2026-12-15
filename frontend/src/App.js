@@ -40,7 +40,7 @@ import PermissionRoute from './components/routing/PermissionRoute';
 import HomeRedirect from './components/routing/HomeRedirect';
 import PublicOnlyRoute from './components/routing/PublicOnlyRoute';
 import { useAuth } from './store/useAuth';
-import { ADSENSE_ENABLED } from './utils/productWorkspace';
+import { ADSENSE_ENABLED, FORECAST_ENABLED } from './utils/productWorkspace';
 import { useCrossTabAuthSync } from './hooks/useCrossTabAuthSync';
 import {
   CROSS_TAB_ACCOUNT_SWITCH,
@@ -64,10 +64,18 @@ import './styles/dashboard-overview.css';
 import './styles/data-presentation.css';
 import './styles/filters-nav.css';
 import './styles/ux-polish.css';
-import './styles/glass-dashboard.css';
 import './styles/select-dropdown.css';
 import './styles/product-ui.css';
-import './styles/premium.css';
+import './styles/flat-theme.css';
+import './styles/app-shell.css';
+// New design system — loaded last; scoped to .ax-* classes (legacy variables re-pointed in tokens.css).
+import './styles/system/tokens.css';
+import './styles/system/shell.css';
+import './styles/system/components.css';
+import './styles/system/dashboard.css';
+import './styles/system/bridge.css';
+import './styles/system/table.css';
+import './styles/system/modal.css';
 
 /**
  * Public homepage. Logged-out visitors (and Google's OAuth verification crawler) see the About page,
@@ -197,14 +205,15 @@ function AppRoutes() {
         <Route path="/help" element={<Help />} />
         <Route path="/google-sheets" element={<GoogleSheets />} />
         <Route path="/ai-report" element={<AdminRoute><AiReport /></AdminRoute>} />
-        <Route path="/ai-forecast" element={<AiForecast />} />
+        {/* Forecast is temporarily hidden (FORECAST_ENABLED in utils/productWorkspace.js); "/" sends users home. */}
+        <Route path="/ai-forecast" element={FORECAST_ENABLED ? <AiForecast /> : <Navigate to="/" replace />} />
 
         <Route path="/admob" element={<PermissionRoute page="admob-dashboard"><Navigate to="/admob/dashboard" replace /></PermissionRoute>} />
         <Route path="/admob/dashboard" element={<PermissionRoute page="admob-dashboard"><AdMobDashboard /></PermissionRoute>} />
         <Route path="/admob/apps" element={<PermissionRoute page="admob-reporting"><Navigate to="/admob/reporting" replace /></PermissionRoute>} />
         <Route path="/admob/ad-units" element={<PermissionRoute page="admob-reporting"><Navigate to="/admob/reporting" replace /></PermissionRoute>} />
         <Route path="/admob/reporting" element={<PermissionRoute page="admob-reporting"><AdMobReporting /></PermissionRoute>} />
-        <Route path="/admob/presets" element={<PublisherPresets product="admob" />} />
+        <Route path="/admob/presets" element={<PermissionRoute page="admob-presets"><PublisherPresets product="admob" /></PermissionRoute>} />
         <Route path="/admob/roi" element={<AdminRoute><AdMobRoi /></AdminRoute>} />
 
         {ADSENSE_ENABLED && (
@@ -215,7 +224,7 @@ function AppRoutes() {
             <Route path="/adsense/ad-units" element={<Navigate to="/adsense/dashboard" replace />} />
             <Route path="/adsense/reporting" element={<PermissionRoute page="adsense-reporting"><AdSenseReporting /></PermissionRoute>} />
             <Route path="/adsense/roi" element={<AdminRoute><AdSenseRoi /></AdminRoute>} />
-            <Route path="/adsense/presets" element={<PublisherPresets product="adsense" />} />
+            <Route path="/adsense/presets" element={<PermissionRoute page="adsense-presets"><PublisherPresets product="adsense" /></PermissionRoute>} />
           </>
         )}
       </Route>

@@ -1,0 +1,436 @@
+/* AdNexus design system — bridge for pages still built on legacy markup.
+ * Restyles the shared legacy pieces (cards, tables, buttons, inputs, notices, modals) inside the new shell,
+ * so every page reads as one flat system while pages move to .ax-* components one by one.
+ * Remove a rule here once no page uses that legacy class. Legacy sheets use !important heavily, so some rules must too. */
+
+/* ── Helpers used by new markup ─────────────────────────── */
+.ax-sr {
+  position: absolute !important;
+  width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.ax-select-wrap { display: inline-flex; align-items: center; margin: 0; }
+.ax-select,
+.ax-main .ax-select {
+  height: 34px;
+  max-width: 200px;
+  padding: 0 28px 0 10px;
+  border: 1px solid var(--ax-line-2) !important;
+  border-radius: var(--ax-r-ctl) !important;
+  background: var(--ax-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 10px center !important;
+  color: var(--ax-ink) !important;
+  font: 500 13px var(--ax-font) !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+.ax-select:hover { background-color: var(--ax-hover) !important; }
+.ax-select:focus-visible { outline: none; box-shadow: var(--ax-focus) !important; }
+
+.ax-compare-btn { color: var(--ax-ink-2); }
+.ax-compare-vs { color: var(--ax-muted); font-weight: 450; }
+
+.ax-filters-pop { width: min(380px, calc(100vw - 24px)); }
+.ax-filters-pop .ax-filter-group + .ax-filter-group { margin-top: 10px; }
+.ax-filters-pop .ms-wrap,
+.ax-filters-pop .multi-select { width: 100%; }
+.ax-filter-note {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: var(--ax-r-ctl);
+  background: var(--ax-surface-2);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ax-ink-2);
+}
+.ax-filter-note.is-warn { background: var(--ax-warn-soft); color: var(--ax-ink); }
+
+/* ── Flat everywhere: no blur, no glow, no decorative gradients ── */
+.ax-app *,
+.ax-pop,
+.ms-menu-portal,
+.save-preset-modal,
+.ax-modal-overlay {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  text-shadow: none !important;
+}
+
+/* ── Page containers ─────────────────────────────────────── */
+.ax-main .dashboard-page,
+.ax-main .reporting-page {
+  background: transparent !important;
+  font-family: var(--ax-font);
+  color: var(--ax-ink);
+}
+.ax-main .dashboard-page:not(.ax-page) { max-width: 1440px; margin: 0 auto; }
+.ax-main .pg-group { display: grid; gap: 12px; margin: 0; }
+.ax-main :is(.pg-group, .dash-group) > * { min-width: 0; }
+/* page sections never grow past the page: wide strips (Admin tabs) scroll inside themselves */
+.ax-main .admin-page > * { min-width: 0; max-width: 100%; }
+.ax-main .pg-group-label {
+  margin: 8px 0 0 !important;
+  font: 600 14px var(--ax-font) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--ax-ink) !important;
+}
+
+/* ── Cards / panels ──────────────────────────────────────── */
+.ax-main :is(.filter-card, .rs-card, .ar-card, .aia-card, .ads-form-card, .chart-card, .gs-card, .fb-card,
+  .aic-card, .ads-section-card, .apps-filters-card, .profile-panel, .kpi-tile, .roi-kpi-board,
+  .gam-overview, .table-card, .report-card, .card) {
+  background: var(--ax-surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--ax-line) !important;
+  border-radius: var(--ax-r-card) !important;
+  box-shadow: none !important;
+}
+.ax-main :is(.filter-card-title, .rs-card-head, .admin-panel-title, .profile-panel-title, .ar-card h3, .chart-card h3) {
+  font-family: var(--ax-font) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--ax-ink) !important;
+}
+.ax-main :is(.form-note, .ab-muted, .ar-muted, .muted) { color: var(--ax-muted) !important; }
+.ax-main :is(.ab-eyebrow, .ar-eyebrow) {
+  font-size: 12px !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--ax-muted) !important;
+}
+
+/* ── ROI summary tiles: one flat tile per number, small group label above ── */
+.ax-main .roi-kpi-boards-grid { gap: 14px !important; }
+.ax-main .roi-kpi-board {
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.ax-main .roi-kpi-board-head { margin: 0 0 8px !important; padding: 0 !important; border: 0 !important; }
+.ax-main .roi-kpi-board-title {
+  margin: 0 !important;
+  font: 500 12px var(--ax-font) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--ax-muted) !important;
+}
+.ax-main .roi-kpi-metrics { gap: 12px !important; }
+.ax-main .roi-kpi-metric {
+  display: flex !important;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px !important;
+  background: var(--ax-surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--ax-line) !important;
+  border-radius: var(--ax-r-card) !important;
+  box-shadow: none !important;
+}
+.ax-main .roi-kpi-label { font: 500 12px var(--ax-font) !important; color: var(--ax-muted) !important; }
+.ax-main .roi-kpi-value {
+  font: 650 22px/1.25 var(--ax-font) !important;
+  letter-spacing: -0.01em !important;
+  font-variant-numeric: tabular-nums;
+  color: var(--ax-ink) !important;
+}
+.ax-main .roi-kpi-value.is-pos, .ax-main .roi-kpi-value.is-good, .ax-main .roi-kpi-value.is-up { color: var(--ax-pos) !important; }
+.ax-main .roi-kpi-value.is-neg, .ax-main .roi-kpi-value.is-bad, .ax-main .roi-kpi-value.is-down { color: var(--ax-neg) !important; }
+.ax-main .gam-overview-delta { font-size: 12px !important; }
+.ax-main .gam-overview-delta.up { color: var(--ax-pos) !important; }
+.ax-main .gam-overview-delta.down { color: var(--ax-neg) !important; }
+.ax-main .gam-overview-delta.is-flat, .ax-main .gam-overview-delta-vs { color: var(--ax-muted) !important; }
+
+/* ── Tables: styles/system/table.css ── */
+
+/* ── Buttons ─────────────────────────────────────────────── */
+.ax-main :is(.btn-outline-action, .btn-reset, .rp-btn, .table-tool-btn, .pag-btn, .btn-copy-link, .link-action-btn),
+.save-preset-modal :is(.btn-reset),
+.ax-main .table-density-toggle button {
+  height: 32px;
+  padding: 0 12px !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--ax-line-2) !important;
+  border-radius: var(--ax-r-ctl) !important;
+  background: var(--ax-surface) !important;
+  background-image: none !important;
+  color: var(--ax-ink) !important;
+  font: 500 13px var(--ax-font) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+.ax-main :is(.btn-outline-action, .btn-reset, .rp-btn, .table-tool-btn, .pag-btn):hover:not(:disabled) {
+  background: var(--ax-hover) !important;
+}
+.ax-main .pag-btn.active, .ax-main .pag-btn[aria-current="page"] {
+  background: var(--ax-pri-soft) !important;
+  border-color: transparent !important;
+  color: var(--ax-pri-text) !important;
+}
+.ax-main :is(.btn-generate, .rp-btn--primary, .ab-btn-primary, .warn-btn-primary),
+.save-preset-modal .btn-generate,
+.ui-modal-overlay .btn-generate {
+  height: 34px;
+  padding: 0 14px !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--ax-pri-fill) !important;
+  border-radius: var(--ax-r-ctl) !important;
+  background: var(--ax-pri-fill) !important;
+  background-image: none !important;
+  color: var(--ax-on-pri) !important;
+  font: 600 13px var(--ax-font) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  text-decoration: none !important;
+}
+.ax-main :is(.btn-generate, .rp-btn--primary, .ab-btn-primary, .warn-btn-primary):hover:not(:disabled) {
+  background: var(--ax-pri-fill-hover) !important;
+  border-color: var(--ax-pri-fill-hover) !important;
+}
+.ax-main .rp-btn--ghost { border-color: transparent !important; background: transparent !important; }
+
+/* ── Inputs ──────────────────────────────────────────────── */
+.ax-main :is(.filter-field input, .filter-field select, .ui-field-input, .ab-select, .ab-search, .rp-filter-field input, .rp-filter-field select),
+.ax-main input:is([type="text"], [type="search"], [type="date"], [type="number"], [type="email"], [type="password"]),
+.ax-main textarea,
+.ax-main select:not(.ax-select),
+.save-preset-modal input,
+.ui-modal-overlay :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  min-height: 34px;
+  border: 1px solid var(--ax-line-2) !important;
+  border-radius: var(--ax-r-ctl) !important;
+  background-color: var(--ax-surface) !important;
+  color: var(--ax-ink) !important;
+  font-family: var(--ax-font) !important;
+  font-size: 13px !important;
+  box-shadow: none !important;
+}
+.ax-main :is(input, select, textarea):focus-visible,
+.save-preset-modal input:focus-visible,
+.ui-modal-overlay :is(input, select, textarea):focus-visible {
+  outline: none !important;
+  border-color: var(--ax-pri) !important;
+  box-shadow: var(--ax-focus) !important;
+}
+.ax-main :is(.filter-field label, .ui-field-label, .rp-filter-field label) {
+  font: 500 12px var(--ax-font) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--ax-ink-2) !important;
+}
+
+/* ── Pills / chips / tabs ────────────────────────────────── */
+.ax-main :is(.preset-pills, .ab-tabs, .rs-tabs, .presets-page-tabs, .gs-tabs-list) {
+  background: var(--ax-surface-2) !important;
+  border: 1px solid var(--ax-line) !important;
+  border-radius: var(--ax-r-ctl) !important;
+  box-shadow: none !important;
+  padding: 2px !important;
+  gap: 2px !important;
+}
+.ax-main :is(.preset-pill, .ab-tabs button, .rs-tabs button, .presets-page-tabs button, .gs-tabs-list button) {
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  color: var(--ax-ink-2) !important;
+  font: 500 13px var(--ax-font) !important;
+  box-shadow: none !important;
+}
+.ax-main :is(.preset-pill.active, .ab-tabs button[aria-selected="true"], .ab-tabs button.active, .rs-tabs button.active,
+  .rs-tabs button[aria-selected="true"], .presets-page-tabs button.active, .presets-page-tabs button[aria-selected="true"],
+  .gs-tabs-list button[aria-selected="true"], .gs-tabs-list button[data-state="active"]) {
+  background: var(--ax-surface) !important;
+  color: var(--ax-ink) !important;
+  box-shadow: 0 0 0 1px var(--ax-line) !important;
+}
+.ax-main :is(.ab-chip, .filter-chip) {
+  border: 1px solid var(--ax-line) !important;
+  border-radius: var(--ax-r-tag) !important;
+  background: var(--ax-surface-2) !important;
+  color: var(--ax-ink-2) !important;
+  font: 500 12px var(--ax-font) !important;
+  box-shadow: none !important;
+}
+
+/* ── Notices ─────────────────────────────────────────────── */
+.ax-main .warn-card {
+  background: var(--ax-warn-soft) !important;
+  background-image: none !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--ax-r-card) !important;
+  box-shadow: none !important;
+}
+.ax-main .warn-card-icon-wrap { display: none !important; }
+.ax-main .warn-card-left { border: 0 !important; padding: 12px 14px !important; }
+.ax-main .warn-card-title { font: 600 13px var(--ax-font) !important; color: var(--ax-ink) !important; }
+.ax-main .warn-card-desc { font-size: 13px !important; color: var(--ax-ink-2) !important; }
+.ax-main .login-error {
+  padding: 10px 14px !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--ax-r-card) !important;
+  background: var(--ax-neg-soft) !important;
+  color: var(--ax-neg) !important;
+  font: 500 13px var(--ax-font) !important;
+  box-shadow: none !important;
+}
+.ax-main :is(.page-restriction-note, .tz-report-note) {
+  margin: -6px 0 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  font-size: 12px !important;
+  color: var(--ax-muted) !important;
+}
+
+/* ── Floating forms (dialogs themselves: styles/system/modal.css) ── */
+.save-preset-modal {
+  background: var(--ax-surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--ax-line) !important;
+  border-radius: var(--ax-r-pop) !important;
+  box-shadow: 0 16px 40px -12px rgba(15, 23, 42, 0.25) !important;
+  color: var(--ax-ink) !important;
+  font-family: var(--ax-font) !important;
+}
+.save-preset-modal-title {
+  font: 600 16px var(--ax-font) !important;
+  letter-spacing: -0.005em !important;
+  color: var(--ax-ink) !important;
+}
+.save-preset-modal-hint { font-size: 12px !important; color: var(--ax-muted) !important; }
+.save-preset-modal .save-preset-name-rules { display: none; }
+
+/* ── Table toolbar (search left, count right) and block selects in filter panels ── */
+.ax-tablebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ax-tablebar > :first-child { flex: 1 1 260px; max-width: 360px; }
+.ax-tablebar-count { font-size: 12px; color: var(--ax-muted); font-variant-numeric: tabular-nums; }
+.ax-select.is-block, .ax-main .ax-select.is-block { width: 100%; max-width: none; }
+.ax-filters-pop .ax-select { width: 100%; max-width: none; }
+
+/* ── Legacy KPI strips (gam-overview-*): same look as the Dashboard tiles — label, value, change ── */
+.ax-main .gam-overview-card {
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.ax-main .gam-overview-metrics {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important;
+  gap: 12px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+.ax-main .gam-overview-metric {
+  display: flex !important;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px 16px !important;
+  background: var(--ax-surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--ax-line) !important;
+  border-radius: var(--ax-r-card) !important;
+  box-shadow: none !important;
+}
+.ax-main .gam-overview-metric::before, .ax-main .gam-overview-metric::after { display: none !important; }
+.ax-main .gam-overview-metric-label { order: -1; font: 500 12px var(--ax-font) !important; color: var(--ax-muted) !important; text-transform: none !important; letter-spacing: 0 !important; }
+.ax-main .gam-overview-metric-value {
+  font: 650 22px/1.25 var(--ax-font) !important;
+  letter-spacing: -0.01em !important;
+  font-variant-numeric: tabular-nums;
+  color: var(--ax-ink) !important;
+}
+.ax-main .gam-overview-metric-value.is-negative { color: var(--ax-neg) !important; }
+.ax-main .gam-overview-metric-hint { font-size: 12px !important; color: var(--ax-muted) !important; }
+.ax-main .gam-overview-spark { height: 32px; margin-top: 2px; }
+.ax-main .gam-overview-spark-empty { display: none; }
+/* the older flat theme painted the first tile as a coloured "hero"; the new system keeps every tile equal */
+.ax-main .product-kpi-overview .gam-overview-metrics > :first-child :is(.gam-overview-metric-label, .gam-overview-metric-hint),
+.ax-main .dash-kpi-row--primary > :first-child :is(.gam-overview-metric-label, .gam-overview-metric-hint) { color: var(--ax-muted) !important; }
+.ax-main .product-kpi-overview .gam-overview-metrics > :first-child .gam-overview-metric-value,
+.ax-main .dash-kpi-row--primary > :first-child .gam-overview-metric-value { color: var(--ax-ink) !important; }
+.ax-main .gam-overview-delta,
+html[data-theme] .ax-main .gam-overview-delta {
+  padding: 0 !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  font: 500 12px var(--ax-font) !important;
+  transform: none !important;
+}
+html[data-theme] .ax-main .gam-overview-delta.up { color: var(--ax-pos) !important; }
+html[data-theme] .ax-main .gam-overview-delta.down { color: var(--ax-neg) !important; }
+html[data-theme] .ax-main .gam-overview-delta.is-flat { color: var(--ax-muted) !important; }
+.ax-notice-sub { color: var(--ax-ink-2); }
+
+/* PageHeader now renders .ax-pagebar.page-head; keep legacy .page-head rules from adding boxes or margins */
+.ax-main .ax-pagebar.page-head {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.ax-main .ax-pagebar.page-head .ax-pagebar-controls > * { margin: 0 !important; }
+.ax-subbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+/* ── Shared filter toolbar (AdMob / AdSense) and small chips in filter panels ── */
+.ax-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.ax-chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.ax-chip.is-action { display: inline-flex; align-items: center; padding: 0; overflow: hidden; }
+.ax-chip-main, .ax-chip-x {
+  border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; padding: 3px 8px;
+}
+.ax-chip-main { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ax-chip-main:hover, .ax-chip-x:hover { background: var(--ax-hover); }
+.ax-chip-x { padding: 3px 7px; color: var(--ax-muted); border-left: 1px solid var(--ax-line); }
+.ax-chip.is-add { cursor: pointer; border-style: dashed; background: transparent; }
+.ax-chip.is-add:hover { background: var(--ax-hover); color: var(--ax-ink); }
+.ax-link-btn { margin-top: 4px; padding: 0; border: 0; background: none; color: var(--ax-muted); font: 500 12px var(--ax-font); cursor: pointer; }
+.ax-link-btn:hover { color: var(--ax-neg); }
+
+/* Toolbars that live inside the header row flow with the other controls */
+.ax-pagebar-controls > .ax-toolbar { display: contents !important; }
+/* decorative icon badges on legacy KPI tiles are not part of the system */
+.ax-main .kpi-icon-badge, .ax-main .kpi-tile-top .kpi-icon-badge { display: none !important; }
+.ax-main .kpi-tile-top:empty { display: none !important; }
+.ax-main .dash-group { display: grid; gap: 12px; margin: 0 !important; }
+/* saved-filter buttons inside the Filters panel */
+.ax-filters-pop .saved-filters-bar { display: flex; flex-wrap: wrap; gap: 6px; position: relative; }
+.ax-filters-pop .btn-saved-filter {
+  height: 30px; padding: 0 10px !important;
+  border: 1px solid var(--ax-line-2) !important; border-radius: var(--ax-r-ctl) !important;
+  background: var(--ax-surface) !important; color: var(--ax-ink) !important;
+  font: 500 12px var(--ax-font) !important; box-shadow: none !important;
+}
+.ax-filters-pop .btn-saved-filter:hover, .ax-filters-pop .btn-saved-filter.active { background: var(--ax-hover) !important; }
+.ax-filters-pop .saved-filters-popover {
+  position: static !important; width: 100% !important; margin-top: 8px;
+  border: 1px solid var(--ax-line) !important; border-radius: var(--ax-r-ctl) !important;
+  background: var(--ax-surface-2) !important; box-shadow: none !important;
+}
+.ax-main .gam-overview-metrics { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important; }
+.ax-main .gam-overview-metric { position: relative; }
+.ax-main .kpi-tile-top { position: absolute !important; top: 10px; right: 10px; margin: 0 !important; }
+@media (max-width: 640px) {
+  .ax-main .gam-overview-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .ax-main .gam-overview-metric { padding: 12px !important; }
+  .ax-main :is(.gam-overview-metric-value, .roi-kpi-value) { font-size: 18px !important; }
+  .ax-main .gam-overview-delta-vs { display: none; }
+}

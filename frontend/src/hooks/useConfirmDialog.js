@@ -14,6 +14,7 @@ export function confirmDialog({
   message = '',
   yesLabel = 'Yes',
   noLabel = 'No',
+  danger = false,
 } = {}) {
   return new Promise((resolve) => {
     window.dispatchEvent(new CustomEvent(CONFIRM_EVENT, {
@@ -23,6 +24,7 @@ export function confirmDialog({
         message,
         yesLabel,
         noLabel,
+        danger,
         resolve,
       },
     }));
@@ -61,6 +63,7 @@ export function ConfirmDialogHost() {
       message={state?.message}
       yesLabel={state?.yesLabel}
       noLabel={state?.noLabel}
+      danger={!!state?.danger}
       onYes={() => finish(true)}
       onNo={() => finish(false)}
     />

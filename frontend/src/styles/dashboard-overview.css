@@ -9,12 +9,12 @@
 
 /* Alerts first and unmistakable */
 .dashboard-page .threshold-alerts { gap: 10px; }
-.dashboard-page .threshold-alert { border-left-width: 4px; border-radius: 14px; padding: 14px 18px; }
+.dashboard-page .threshold-alert { border-left-width: 4px; border-radius: var(--radius-card); padding: 14px 18px; }
 .dashboard-page .threshold-alert-title { font-size: 15px; font-weight: 700; }
 .dashboard-page .threshold-alert-msg { font-size: 13.5px; line-height: 1.5; }
 
 /* "What changed" sits right under the KPIs as part of the same overview block */
-.dashboard-page .insights-strip { border-radius: 14px; padding: 14px 18px; }
+.dashboard-page .insights-strip { border-radius: var(--radius-card); padding: 14px 18px; }
 .dashboard-page .insights-strip-item { font-size: 13.5px; line-height: 1.5; }
 
 /* Top performers: two equal columns on desktop, stacked on tablet/mobile */

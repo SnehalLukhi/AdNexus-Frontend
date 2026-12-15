@@ -1,5 +1,4 @@
 import React from 'react';
-import ChartHeader from '../ui/ChartHeader';
 
 function money(v, currency = 'USD') {
   const sym = currency === 'INR' ? '₹' : '$';
@@ -8,14 +7,7 @@ function money(v, currency = 'USD') {
   return `${sign}${sym}${Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-/**
- * Top Apps by Profit — ranks apps by (earn - ad spend), aggregated client-side from the
- * existing /roi/summary breakdown's real per-app rows (countryTargetBreakdown, targetType
- * 'app', summed across countries). Not the mock-data /apps flow — this is live ROI data.
- * "Profit" here is earn minus ad spend only: other/general expenses are typically not
- * attributed to one app in this data, so they are not subtracted at this row level —
- * the Net Profit KPI card (which does include them) is the whole-account figure.
- */
+
 export default function TopAppsByProfit({
   rows = [],
   currency = 'USD',
@@ -28,38 +20,39 @@ export default function TopAppsByProfit({
     .filter((r) => r && r.targetKey)
     .sort((a, b) => (Number(b.profit) || 0) - (Number(a.profit) || 0))
     .slice(0, limit);
+  const max = Math.max(...ranked.map((r) => Math.abs(Number(r.profit) || 0)), 0);
 
   return (
-    <div className="chart-card">
-      <ChartHeader
-        title="Top Apps by Profit"
-        hint="Earn minus ad spend, by app — from your ROI data"
-      />
+    <section className="ax-card" aria-label="Top apps by profit">
+      <header className="ax-card-head">
+        <h2 className="ax-card-title">Top apps</h2>
+        <span className="ax-card-meta">by profit</span>
+      </header>
       {loading ? (
-        <div className="skeleton dash-skeleton-chart sm" />
+        <div className="ax-skel ax-skel-block" />
       ) : unavailable ? (
-        <p className="dash-chart-unavailable" role="status">{unavailableReason}</p>
+        <p className="ax-empty-note" role="status">{unavailableReason}</p>
       ) : !ranked.length ? (
-        <p className="dash-chart-unavailable" role="status">No app spend or earnings recorded for this range.</p>
+        <p className="ax-empty-note" role="status">No app spend or earnings recorded for this range.</p>
       ) : (
-        <ol className="dash-top-list">
-          {ranked.map((row, idx) => {
+        <ol className="ax-rank is-alt">
+          {ranked.map((row) => {
             const negative = Number(row.profit) < 0;
             return (
-              <li key={row.targetKey} className="dash-top-list-item">
-                <span className="dash-top-list-rank">{idx + 1}</span>
-                <span className="dash-top-list-name" title={row.targetKey}>{row.targetKey}</span>
-                <span className="dash-top-list-sub">
-                  {money(row.earn, currency)} earned &middot; {money(row.adsSpend, currency)} spent
+              <li key={row.targetKey} className={`ax-rank-row${negative ? ' is-negative' : ''}`}>
+                <span className="ax-rank-name" title={`${row.targetKey} — ${money(row.earn, currency)} earned · ${money(row.adsSpend, currency)} spent`}>
+                  {row.targetKey}
+                  <span className="ax-rank-sub">{money(row.earn, currency)} earned · {money(row.adsSpend, currency)} spent</span>
                 </span>
-                <span className={`dash-top-list-value${negative ? ' is-negative' : ''}`}>
-                  {money(row.profit, currency)}
+                <span className="ax-rank-val">{money(row.profit, currency)}</span>
+                <span className="ax-rank-bar" aria-hidden>
+                  <i style={{ width: `${max > 0 ? Math.round((Math.abs(Number(row.profit) || 0) / max) * 100) : 0}%` }} />
                 </span>
               </li>
             );
           })}
         </ol>
       )}
-    </div>
+    </section>
   );
 }

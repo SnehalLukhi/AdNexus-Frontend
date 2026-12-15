@@ -1,4 +1,5 @@
 import React from 'react';
+import { Search } from 'lucide-react';
 
 /**
  * Search input for data tables (icon + consistent styling).
@@ -12,7 +13,7 @@ export default function TableSearchBar({
 }) {
   return (
     <div className={`table-search ${className}`.trim()}>
-      <span className="table-search-icon" aria-hidden>⌕</span>
+      <span className="table-search-icon" aria-hidden><Search size={14} strokeWidth={2} /></span>
       <input
         type="search"
         className="search-input table-search-input"

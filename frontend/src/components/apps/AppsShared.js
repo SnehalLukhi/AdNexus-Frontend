@@ -50,7 +50,7 @@ export function AppKpiStrip({ kpis = [], idPrefix = 'apps', compareLabel = 'vs p
           return (
             <div key={kpi.key} className="gam-overview-metric kpi-tile">
               <span className="gam-overview-metric-value"><CountUp>{kpiValue(kpi)}</CountUp></span>
-              <span className="gam-overview-metric-label">{kpi.label}<InfoTip term={kpi.label} /></span>
+              <span className="gam-overview-metric-label">{kpi.label}<InfoTip term={kpi.term || kpi.label} /></span>
               {kpi.change === undefined ? null : kpi.change === null ? (
                 <span className="gam-overview-delta is-flat">No prior period</span>
               ) : Math.abs(n) < 0.05 ? (

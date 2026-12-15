@@ -129,7 +129,6 @@
 .roi-page .roi-date-table .table-wrap { overflow-x: auto; }
 .roi-page .roi-date-table th, .roi-page .roi-date-table td { padding-left: 6px; padding-right: 6px; }
 
-.roi-page .roi-country-tree-table td.roi-tree-label { min-width: 230px; }
 
 /* App detail ledger tables: tighter, sticky first column, text cue for profit / loss */
 .ar-page .ar-ledger .ar-table { font-size: 12.5px; }

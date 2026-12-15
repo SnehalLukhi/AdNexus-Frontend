@@ -1,0 +1,161 @@
+/* AdNexus design system — tokens (indigo on slate, flat).
+ * Loaded last, so it also re-points the legacy variables (--accent, --bg, …) used by pages that
+ * have not moved to the new components yet: they pick up the new palette without other changes.
+ * Green and red are reserved for gains and losses. No blur, glass, glow or gradients. */
+
+:root,
+html[data-theme="light"] {
+  color-scheme: light;
+  --ax-font: 'Geist', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --ax-canvas: #F5F6F8;
+  --ax-surface: #FFFFFF;
+  --ax-surface-2: #F0F2F5;
+  --ax-hover: #F3F4F7;
+  --ax-line: #E3E6EB;
+  --ax-line-2: #CDD2DA;
+
+  --ax-ink: #0F172A;
+  --ax-ink-2: #475467;
+  --ax-muted: #667085;
+  --ax-faint: #98A2B3;
+
+  --ax-pri: #4F46E5;
+  --ax-pri-fill: #4F46E5;
+  --ax-pri-fill-hover: #4338CA;
+  --ax-pri-soft: #EEF0FF;
+  --ax-pri-text: #3730A3;
+  --ax-on-pri: #FFFFFF;
+  --ax-focus: 0 0 0 3px rgba(79, 70, 229, 0.22);
+
+  --ax-pos: #067647;
+  --ax-pos-soft: #E7F6EE;
+  --ax-neg: #B42318;
+  --ax-neg-soft: #FDECEA;
+  --ax-warn: #B54708;
+  --ax-warn-soft: #FEF4E6;
+
+  --ax-s1: #4F46E5;
+  --ax-s2: #0EA5E9;
+  --ax-s3: #94A3B8;
+  --ax-s4: #D97706;
+
+  --ax-pop: 0 8px 24px rgba(15, 23, 42, 0.10), 0 1px 2px rgba(15, 23, 42, 0.06);
+  --ax-r-tag: 6px;
+  --ax-r-ctl: 8px;
+  --ax-r-card: 10px;
+  --ax-r-pop: 12px;
+  --ax-ease: 140ms cubic-bezier(0.2, 0, 0, 1);
+
+}
+
+/* Legacy variables (App.css and older sheets) point at the new palette, in both themes. */
+:root,
+html[data-theme] {
+  /* legacy variables → new palette */
+  --font: var(--ax-font);
+  --bg: var(--ax-canvas);
+  --bg-soft: var(--ax-canvas);
+  --surface: var(--ax-surface);
+  --surface-2: var(--ax-surface-2);
+  --border: var(--ax-line);
+  --border-strong: var(--ax-line-2);
+  --sidebar-bg: var(--ax-surface);
+  --row-hover: var(--ax-hover);
+  --text: var(--ax-ink);
+  --text-secondary: var(--ax-ink-2);
+  --muted: var(--ax-muted);
+  --accent: var(--ax-pri);
+  --accent-2: #6366F1;
+  --accent-grad: var(--ax-pri);
+  --accent-hover: var(--ax-pri-fill-hover);
+  --accent-soft: var(--ax-pri-soft);
+  --accent-text: var(--ax-pri-text);
+  --accent-fill: var(--ax-pri-fill);
+  --accent-fill-hover: var(--ax-pri-fill-hover);
+  --on-accent: var(--ax-on-pri);
+  --tab-active-bg: var(--ax-pri-fill);
+  --tab-active-text: var(--ax-on-pri);
+  --success: #12B76A;
+  --success-soft: var(--ax-pos-soft);
+  --success-text: var(--ax-pos);
+  --warning: #F79009;
+  --warning-soft: var(--ax-warn-soft);
+  --warning-text: var(--ax-warn);
+  --danger: #D92D20;
+  --danger-soft: var(--ax-neg-soft);
+  --danger-text: var(--ax-neg);
+  --chart-grid: #EDEFF3;
+  --chart-axis: var(--ax-muted);
+  --chart-tip-bg: var(--ax-surface);
+  --chart-tip-border: var(--ax-line);
+  --chart-tip-text: var(--ax-ink);
+  --product-gam: #4F46E5;
+  --product-admob: #0EA5E9;
+  --product-adsense: #D97706;
+  --skeleton-base: #E9ECF1;
+  --skeleton-hi: #F3F4F7;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: var(--ax-pop);
+  --shadow-xl: var(--ax-pop);
+  --focus-ring: var(--ax-focus);
+  --ring: var(--ax-focus);
+  --sidebar-width: 232px;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ax-canvas: #0B0D12;
+  --ax-surface: #12151C;
+  --ax-surface-2: #181C25;
+  --ax-hover: #1A1F29;
+  --ax-line: #242A35;
+  --ax-line-2: #323A48;
+
+  --ax-ink: #E8EBF1;
+  --ax-ink-2: #A9B1BF;
+  --ax-muted: #7C8596;
+  --ax-faint: #5B6475;
+
+  --ax-pri: #818CF8;
+  --ax-pri-fill: #6366F1;
+  --ax-pri-fill-hover: #4F46E5;
+  --ax-pri-soft: #1E2140;
+  --ax-pri-text: #A5B4FC;
+  --ax-on-pri: #FFFFFF;
+  --ax-focus: 0 0 0 3px rgba(129, 140, 248, 0.30);
+
+  --ax-pos: #34D399;
+  --ax-pos-soft: #0F2A20;
+  --ax-neg: #F87171;
+  --ax-neg-soft: #2E1517;
+  --ax-warn: #FBBF24;
+  --ax-warn-soft: #2B2110;
+
+  --ax-s1: #818CF8;
+  --ax-s2: #38BDF8;
+  --ax-s3: #64748B;
+  --ax-s4: #FBBF24;
+
+  --ax-pop: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.02);
+
+  --accent-2: #A5B4FC;
+  --success: #34D399;
+  --warning: #FBBF24;
+  --danger: #F87171;
+  --chart-grid: #1F2530;
+  --product-gam: #818CF8;
+  --product-admob: #38BDF8;
+  --product-adsense: #FBBF24;
+  --skeleton-base: #1A1F29;
+  --skeleton-hi: #232937;
+}
+
+body {
+  font-family: var(--ax-font);
+  background: var(--ax-canvas);
+  color: var(--ax-ink);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+}

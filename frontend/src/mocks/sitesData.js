@@ -136,7 +136,9 @@ function lastRevenueDateFor(daysAgo) {
 }
 
 export function getAllSites(rangeId = DEFAULT_RANGE) {
-  const scale = RANGE_SCALE[normalizeRange(rangeId)] ?? 1;
+  const id = normalizeRange(rangeId);
+  // a custom range scales by its length (presets: 1/28 of the 30-day base per day, like Today / 7D)
+  const scale = RANGE_SCALE[id] ?? getRangeInfo(id).days / 28;
   return allBaseSites().map((s) => {
     const revenueUsd = Math.round(s.base30dUsd * scale * 100) / 100;
     const revenueInr = Math.round(revenueUsd * USD_TO_INR);

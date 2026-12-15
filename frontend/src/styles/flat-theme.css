@@ -1,0 +1,618 @@
+/* ==========================================================================
+   AdNexus flat theme — shared component skin (cards, KPI tiles, charts, buttons, filters,
+   tables, menus, dialogs, ROI/Reporting tables). Solid surfaces, 1px borders, 8–12px radii,
+   subtle shadows. Colours come from the tokens in App.css (Light + Dark); nothing is
+   defined here that changes markup, data, routes or behaviour.
+   ========================================================================== */
+
+/* ── 2. Canvas ─────────────────────────────────────────────────────────────── */
+body { font-feature-settings: 'cv11', 'ss01', 'tnum'; -webkit-font-smoothing: antialiased; }
+.app-main { letter-spacing: -.003em; }
+
+/* section labels */
+.dashboard-page .dash-group-label, .pg-group-label {
+  display: flex; align-items: center; gap: 10px; letter-spacing: .12em; font-size: 11px; font-weight: 700;
+  text-transform: uppercase; color: var(--muted);
+}
+
+/* ── 4. Top bar ────────────────────────────────────────────────────────────── */
+.product-switcher-trigger {
+  border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm); transition: box-shadow .2s var(--ease), border-color .2s;
+}
+.product-switcher-trigger:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); box-shadow: var(--shadow-sm); }
+
+/* ── 6. KPI cards — bento hierarchy ───────────────────────────────────────── */
+.gam-overview-card {
+  border-radius: var(--radius-card) !important; border: 1px solid var(--border) !important;
+  background: var(--surface) !important; box-shadow: var(--shadow-sm) !important;
+}
+.gam-overview-title { font-weight: 750; letter-spacing: -.015em; }
+
+.gam-overview-metric, .kpi-tile {
+  position: relative; overflow: hidden; border-radius: var(--radius-card) !important;
+  background: var(--surface) !important; border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-sm) !important;
+  transition: transform .28s var(--ease), box-shadow .28s var(--ease), border-color .28s var(--ease);
+}
+.gam-overview-metric:hover, .kpi-tile:hover { border-color: color-mix(in srgb, var(--tile-accent, var(--accent)) 35%, var(--border)) !important;
+  box-shadow: var(--shadow-md), 0 0 0 1px color-mix(in srgb, var(--tile-accent, var(--accent)) 20%, transparent) !important;
+}
+/* colour-coded roles so tiles are not all identical */
+.gam-overview-metrics > :nth-child(2) { --tile-accent: var(--warning); }
+.gam-overview-metrics > :nth-child(3) { --tile-accent: var(--success); }
+.gam-overview-metrics > :nth-child(4) { --tile-accent: var(--accent); }
+.gam-overview-metrics > :nth-child(5) { --tile-accent: var(--accent); }
+.gam-overview-metrics > :nth-child(6) { --tile-accent: var(--danger); }
+
+.kpi-icon-badge {
+  border: 0 !important; border-radius: 12px !important;
+  background: var(--accent-soft) !important;
+  color: color-mix(in srgb, var(--tile-accent, var(--accent)) 85%, var(--text)) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+html[data-theme="dark"] .kpi-icon-badge {
+  background: var(--accent-soft) !important;
+  color: color-mix(in srgb, var(--tile-accent, var(--accent)) 70%, #fff) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+.gam-overview-metric-value {
+  font-weight: 760 !important; letter-spacing: -.03em !important; font-variant-numeric: tabular-nums;
+}
+.gam-overview-metric-label { letter-spacing: .1em; font-weight: 650; }
+.dash-kpi-row--primary > :first-child .gam-overview-metric-label,
+.dash-kpi-row--primary > :first-child .gam-overview-metric-hint,
+.product-kpi-overview .gam-overview-metrics > :first-child :is(.gam-overview-metric-label, .gam-overview-metric-hint) { color: rgba(255, 255, 255, .82) !important; }
+
+/* change pills */
+.gam-overview-delta {
+  border-radius: var(--radius-control); padding: 3px 9px; font-weight: 650; letter-spacing: -.005em;
+  transition: transform .2s var(--ease);
+}
+.gam-overview-delta.up { background: rgba(25, 196, 139, .14); color: #0C8F63; }
+.gam-overview-delta.down { background: rgba(240, 86, 106, .13); color: #C93249; }
+html[data-theme="dark"] .gam-overview-delta.up { background: rgba(25, 196, 139, .18); color: #4BE0AE; }
+html[data-theme="dark"] .gam-overview-delta.down { background: rgba(240, 86, 106, .18); color: #FF8394; }
+
+/* ── 7. Charts ─────────────────────────────────────────────────────────────── */
+.chart-card {
+  position: relative; border-radius: var(--radius-card) !important;
+  background: var(--surface) !important; border: 1px solid var(--border) !important; box-shadow: var(--shadow-sm) !important;
+  transition: box-shadow .3s var(--ease), transform .3s var(--ease), border-color .3s;
+}
+.dashboard-page .chart-card:hover { box-shadow: var(--shadow-md) !important; transform: none; }
+.chart-title { font-weight: 720; letter-spacing: -.015em; }
+.chart-header { border-bottom: 1px solid var(--border) !important; }
+.chart-card .recharts-bar-rectangle path { transition: opacity .2s; }
+.chart-card .recharts-bar-rectangle:hover path { opacity: .85; }
+.recharts-cartesian-grid line { stroke-dasharray: 2 6 !important; stroke: var(--border) !important; }
+.recharts-tooltip-wrapper > div {
+  border-radius: var(--radius-card) !important; box-shadow: var(--shadow-md) !important; border: 1px solid var(--border) !important;
+  background: var(--surface) !important;
+}
+.chart-export-btn, .chart-hide-btn {
+  border-radius: var(--radius-control); transition: background .2s, transform .2s var(--ease);
+}
+
+/* ── 8. Buttons ────────────────────────────────────────────────────────────── */
+.btn-generate, .rp-btn--primary, .ui-btn-primary, .warn-btn-primary {
+  position: relative; overflow: hidden; background: var(--accent-fill) !important; border: 0 !important; color: #fff !important;
+  box-shadow: var(--shadow-sm) !important;
+  transition: transform .2s var(--ease), box-shadow .2s var(--ease), filter .2s;
+}
+.btn-generate:hover:not(:disabled), .rp-btn--primary:hover:not(:disabled), .ui-btn-primary:hover:not(:disabled) { filter: brightness(1.06); box-shadow: var(--shadow-sm) !important;
+}
+.btn-generate:disabled, .rp-btn--primary:disabled { filter: saturate(.5) opacity(.7); box-shadow: none !important; }
+
+.btn-reset, .btn-outline-action, .rp-btn:not(.rp-btn--primary):not(.rp-btn--ghost), .btn-retry, .table-tool-btn {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-sm);
+  transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s, background .2s;
+}
+.btn-reset:hover:not(:disabled), .btn-outline-action:hover:not(:disabled), .rp-btn:not(.rp-btn--primary):hover:not(:disabled),
+.btn-retry:hover:not(:disabled), .table-tool-btn:hover:not(:disabled) { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); box-shadow: var(--shadow-sm);
+}
+
+/* pills & segmented controls */
+.preset-pill, .rp-quick-pill, .compare-bar .preset-pill { transition: transform .2s var(--ease), background .2s, box-shadow .2s, border-color .2s; }
+.preset-pill.active, .rp-quick-pill.active, .rp-date-option.active {
+  background: var(--accent-fill) !important; color: #fff !important; border-color: transparent !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+/* ── 9. Filters ────────────────────────────────────────────────────────────── */
+.rp-filter-panel, .filter-card {
+  border-radius: var(--radius-card) !important; background: var(--surface) !important; border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+.rp-filter-toggle { font-weight: 700; letter-spacing: -.01em; }
+.rp-filter-toggle-count {
+  background: var(--accent-fill) !important; color: #fff !important; box-shadow: var(--shadow-sm);
+}
+.rp-step-num {
+  background: var(--accent-fill) !important; color: #fff !important; box-shadow: var(--shadow-sm);
+}
+.rp-filter-actions-bar { background: color-mix(in srgb, var(--accent) 4%, transparent) !important; border-radius: 14px; }
+.ms-control, .rp-date-trigger, .rp-filter-field select, .rp-filter-field input[type="date"] {
+  border-radius: 12px !important; transition: border-color .2s, box-shadow .2s, transform .2s var(--ease);
+}
+.ms-control:hover, .rp-date-trigger:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)) !important; }
+.ms-control:focus-within, .ms-control.ms-open, .rp-date-trigger.open { border-color: var(--accent) !important; box-shadow: var(--focus-ring) !important; }
+
+/* ── 10. Tables ────────────────────────────────────────────────────────────── */
+.table-wrap, .reporting-page-v2 .table-wrap {
+  border-radius: var(--radius-card) !important; border: 1px solid var(--border) !important; box-shadow: var(--shadow-sm) !important;
+  background: var(--surface) !important;
+}
+.reporting-table thead th, .data-table thead th, .report-table thead th, .apps-table thead th {
+  background: var(--surface-2) !important;
+  color: var(--muted); font-weight: 700; letter-spacing: .07em; text-transform: uppercase; font-size: 11px;
+  border-bottom: 1px solid var(--border) !important;
+}
+.reporting-table tbody tr, .data-table tbody tr, .apps-table tbody tr { transition: background .18s ease, box-shadow .18s ease; }
+.reporting-table tbody tr:hover td, .data-table tbody tr:hover td, .report-table tbody tr:hover td, .apps-table tbody tr:hover td {
+  background: color-mix(in srgb, var(--accent) 6%, transparent) !important;
+}
+.reporting-table tbody tr:hover td:first-child, .data-table tbody tr:hover td:first-child, .apps-table tbody tr:hover td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.reporting-table td, .data-table td, .apps-table td { font-variant-numeric: tabular-nums; }
+.reporting-table .report-total-row td { background: var(--surface-2) !important; font-weight: 700; }
+
+/* ── 11. Dropdowns, popovers, modals ──────────────────────────────────────── */
+.ms-menu, .user-dropdown, .product-switcher-menu, .rp-date-popover, .rp-cfg-drop, .filter-add-more-menu, .table-col-menu, .chart-vis-panel {
+  border-radius: var(--radius-card) !important; border: 1px solid var(--border) !important;
+  background: var(--surface) !important;
+  box-shadow: var(--shadow-md), 0 0 0 1px var(--border) !important;
+}
+.ms-option, .rp-date-option, .rp-cfg-opt, .product-switcher-option, .user-dd-item { border-radius: 10px; transition: background .15s, transform .15s var(--ease); }
+.ms-option:hover, .rp-date-option:hover, .rp-cfg-opt:hover, .user-dd-item:hover { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+@keyframes px-pop { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
+
+.ui-modal-overlay { background: rgba(17, 24, 39, 0.5) !important; }
+.ui-modal {
+  border-radius: var(--radius-dialog) !important; border: 1px solid var(--border) !important; overflow: hidden;
+  background: var(--surface) !important; box-shadow: var(--shadow-lg) !important;
+}
+.ui-modal-head { border-bottom: 1px solid var(--border) !important; }
+.ui-modal-title { font-weight: 750; letter-spacing: -.02em; }
+
+/* ── 12. Insights, badges, banners ────────────────────────────────────────── */
+.product-sample-badge { border-radius: var(--radius-control); font-weight: 650; box-shadow: var(--shadow-sm); }
+.product-account-chip, .context-chip { border-radius: var(--radius-control); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+.rp-banner, .warn-card, .error-box { border-radius: var(--radius-card) !important; box-shadow: var(--shadow-sm); }
+html[data-theme="dark"] .gam-overview-metric,
+html[data-theme="dark"] .kpi-tile { background: var(--surface) !important; }
+html[data-theme="dark"] .chart-card,
+html[data-theme="dark"] .gam-overview-card,
+html[data-theme="dark"] .rp-filter-panel { background: var(--surface) !important; }
+html[data-theme="dark"] .table-wrap, html[data-theme="dark"] .reporting-page-v2 .table-wrap { background: var(--surface) !important; }
+html[data-theme="dark"] .recharts-cartesian-grid line { stroke: rgba(160, 190, 255, .09) !important; }
+html[data-theme="dark"] .btn-reset, html[data-theme="dark"] .btn-outline-action,
+html[data-theme="dark"] .rp-btn:not(.rp-btn--primary):not(.rp-btn--ghost) { background: var(--surface); }
+
+/* ── 14. Motion ────────────────────────────────────────────────────────────── */
+@keyframes px-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* focus visibility everywhere */
+.app-shell :is(button, a, input, select, [tabindex]):focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* scrollbars */
+.app-shell *::-webkit-scrollbar { width: 10px; height: 10px; }
+.app-shell *::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--accent) 30%, transparent); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+.app-shell *::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--accent) 55%, transparent); background-clip: content-box; }
+
+/* ── 15. Fixes / finishing ─────────────────────────────────────────────────── */
+
+html[data-theme="dark"] .btn-generate, html[data-theme="dark"] .rp-btn--primary, html[data-theme="dark"] .ui-btn-primary,
+html[data-theme="dark"] .warn-btn-primary { background: var(--accent-fill) !important; color: #fff !important; }
+html[data-theme="dark"] .btn-generate:hover:not(:disabled), html[data-theme="dark"] .rp-btn--primary:hover:not(:disabled),
+html[data-theme="dark"] .ui-btn-primary:hover:not(:disabled) { background: var(--accent-fill) !important; }
+.gam-overview-metric:not(:first-child)::after, .kpi-tile:not(:first-child)::after { display: none !important; }
+.gam-overview-metric::after, .kpi-tile::after { background: none; }
+
+/* Reporting summary cards (.rp-kpi-card) — same surface as dashboard KPI tiles */
+.rp-kpi-card {
+  position: relative; overflow: hidden; border-radius: var(--radius-card) !important;
+  background: var(--surface) !important; border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-sm) !important;
+  transition: transform .28s var(--ease), box-shadow .28s var(--ease), border-color .28s var(--ease);
+}
+.rp-kpi-card::before { display: none !important; }
+.rp-kpi-card:hover { box-shadow: var(--shadow-md) !important;
+  border-color: color-mix(in srgb, var(--rp-kpi-accent, var(--accent)) 35%, var(--border)) !important;
+}
+.rp-kpi-icon-badge {
+  border: 0 !important; border-radius: 12px !important;
+  background: var(--accent-soft) !important;
+  color: color-mix(in srgb, var(--rp-kpi-accent, var(--accent)) 85%, var(--text)) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+.rp-kpi-value { font-weight: 760 !important; letter-spacing: -.03em !important; font-variant-numeric: tabular-nums; }
+.rp-kpi-label { letter-spacing: .1em; font-weight: 650; text-transform: uppercase; font-size: 11px; }
+html[data-theme="dark"] .rp-kpi-card { background: var(--surface) !important; }
+html[data-theme="dark"] .rp-kpi-icon-badge {
+  background: var(--accent-soft) !important;
+  color: color-mix(in srgb, var(--rp-kpi-accent, var(--accent)) 70%, #fff) !important; box-shadow: var(--shadow-sm) !important;
+}
+
+/* no stray divider under KPI tile rows */
+.gam-overview-metrics { border-bottom: 0 !important; padding-bottom: 0 !important; }
+html:not([data-theme="dark"]) {       /* cards / tiles */  /* panels / sections */                                                      /* tables, inputs: readable */    /* menus, modals */
+}
+
+/* KPI / stat tiles + chart/widget cards */
+html:not([data-theme="dark"]) :is(.gam-overview-metric, .kpi-tile, .rp-kpi-card, .roi-kpi-metric, .metric-card, .pai-kpi):not(.dash-kpi-row--primary > :first-child):not(.gam-overview-metrics > :first-child) {
+  background: var(--surface) !important; border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+html:not([data-theme="dark"]) :is(.gam-overview-metric, .kpi-tile, .rp-kpi-card):hover { box-shadow: var(--shadow-md) !important; }
+
+/* Section panels & widgets */
+html:not([data-theme="dark"]) :is(.gam-overview-card, .chart-card, .rep-card, .dash-card, .roi-kpi-board, .insights-strip, .filter-card, .rp-filter-panel, .dash-empty-state, .help-section, .ar-card, .ar-sec) {
+  background: var(--surface) !important; border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+html:not([data-theme="dark"]) :is(.chart-card, .gam-overview-card):hover { box-shadow: var(--shadow-md) !important; }
+html:not([data-theme="dark"]) .gam-overview-card :is(.gam-overview-metric, .kpi-tile) { background: var(--surface) !important; }
+
+/* Topbar, page header, sidebar */
+html:not([data-theme="dark"]) .app-sidebar :is(.product-switcher-trigger, .theme-toggle, .sidebar-user, .sidebar-collapse-btn) {
+  background: var(--surface) !important; border: 1px solid var(--border) !important;
+}
+
+/* Tables: styles/system/table.css (one table design for every page, light and dark). */
+
+/* Inputs, selects, search */
+html:not([data-theme="dark"]) :is(.app-search, .topbar-search, .cmdk-trigger, .rp-filter-panel :is(select, input, textarea, .ms-control), .filter-card :is(select, input), .ui-input, .ui-select, input[type="search"]) {
+  background: var(--surface) !important; border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+html:not([data-theme="dark"]) :is(.rp-filter-panel :is(select, input, textarea, .ms-control), .ui-input, .ui-select):focus-within,
+html:not([data-theme="dark"]) :is(.rp-filter-panel :is(select, input, textarea), .ui-input, .ui-select):focus {
+  background: var(--surface) !important; border-color: var(--accent) !important; box-shadow: var(--focus-ring) !important;
+}
+html:not([data-theme="dark"]) :is(.rp-btn:not(.rp-btn--primary), .ui-btn-secondary, .btn-secondary, .rp-pill, .rp-date-pill, .qv-chip, .page-actions .btn-ghost) {
+  background: var(--surface) !important; border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+html:not([data-theme="dark"]) :is(.rp-btn:not(.rp-btn--primary), .ui-btn-secondary, .btn-secondary):hover:not(:disabled) {
+  background: var(--surface) !important; box-shadow: var(--shadow-sm) !important;
+}
+html:not([data-theme="dark"]) :is(.ms-menu, .filter-add-more-menu, .rp-date-menu, .rp-date-popover, .user-dd, .product-switcher-menu, .ui-popover, .ui-menu, [role="menu"], [role="listbox"], .rdx-menu) {
+  background: var(--surface) !important; border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-lg) !important;
+}
+html:not([data-theme="dark"]) :is(.ui-modal, .ui-modal-card, [role="dialog"]) {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-lg) !important;
+}
+html:not([data-theme="dark"]) .ui-modal-overlay { background: rgba(17, 24, 39, 0.5) !important; }
+html:not([data-theme="dark"]) :is(.gam-overview-metric, .kpi-tile, .rp-kpi-card, .chart-card, .gam-overview-card, .rp-btn, .ms-control) {
+  transition: transform .28s var(--ease), box-shadow .28s var(--ease), background .2s, border-color .2s;
+}
+
+/* ── Table search bar: one clean pill, inner input borderless ─────────────── */
+.table-search {
+  position: relative; display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 14px !important;
+  border-radius: var(--radius-control, 10px) !important; border: 1px solid var(--border-strong, var(--border)) !important;
+  background: var(--surface-2, #fff) !important; box-shadow: var(--shadow-sm) !important;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+html:not([data-theme="dark"]) .table-search {
+  background: var(--surface) !important; border-color: var(--border) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+.table-search:hover { border-color: color-mix(in srgb, var(--accent) 45%, transparent) !important; }
+.table-search:focus-within {
+  border-color: var(--accent) !important; background: var(--surface) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+html:not([data-theme="dark"]) .table-search:focus-within { background: var(--surface) !important; }
+.table-search .table-search-input, .table-search .search-input, .table-search input[type="search"] {
+  flex: 1; min-width: 0; height: 100%; padding: 0 !important; border: 0 !important; outline: 0 !important;
+  background: transparent !important; box-shadow: none !important; border-radius: 0 !important;
+  font-size: 14px; color: var(--text);
+}
+.table-search input::placeholder { color: var(--muted); opacity: .85; }
+.table-search input[type="search"]::-webkit-search-cancel-button { cursor: pointer; opacity: .55; }
+/* magnifier drawn in CSS instead of the ⌕ glyph */
+.table-search-icon {
+  font-size: 0 !important; width: 18px; height: 18px; flex: 0 0 18px; position: relative; display: inline-block;
+  background: var(--muted); opacity: .9; transition: background .2s, transform .2s;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.table-search:focus-within .table-search-icon { background: var(--accent); transform: scale(1.08); }
+html .table-search input[type="search"], html:not([data-theme="dark"]) .table-search input[type="search"],
+html:not([data-theme="dark"]) .rp-filter-panel .table-search input, html .product-page .rp-filter-panel .table-search input,
+html:not([data-theme="dark"]) .table-search input[type="search"]:focus, html .product-page .rp-filter-panel .table-search input:focus {
+  background: transparent !important; border: 0 !important; box-shadow: none !important; outline: 0 !important;
+  border-radius: 0 !important; height: 100% !important; padding: 0 !important;
+}
+
+/* remove explanatory helper notes inside the filter builder */
+.rp-filter-note { display: none !important; }
+.rp-filter-disabled-note { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; }
+.rp-change-note { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; }
+.status-banner--mock { display: none !important; }
+html .rp-date-popover, html:not([data-theme="dark"]) .rp-date-popover {
+  background: #FFFFFF !important; z-index: 400 !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-lg) !important;
+}
+html[data-theme="dark"] .rp-date-popover { background: var(--surface) !important; }
+/* the filter panel must sit above later sections */
+.rp-filter-panel, .filter-card { position: relative; z-index: 30; }
+.rp-filter-panel:has(.rp-date-popover), .rp-filter-panel:has(.ms-menu) { z-index: 60; }
+
+/* ── Filter card head: no opaque inner slab, nothing clipped ──────────────── */
+.filter-card-head-sticky {
+  background: transparent !important; margin: 0 0 14px !important; padding: 4px 0 14px !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+.filter-card-head-sticky .filter-actions, .filter-card-head .filter-actions { border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 0 !important; }
+.filter-card, .rp-filter-panel, .gam-report-shell { overflow: visible; }
+.filter-card .btn-reset, .filter-actions .btn-reset { white-space: nowrap; }
+/* freshness / "Updated …" chips must never be cut off */
+.data-freshness, .data-freshness--compact {
+  max-width: none !important; overflow: visible !important; text-overflow: clip !important; white-space: nowrap;
+}
+
+html[data-theme="dark"] :is(.gam-overview-metric, .kpi-tile, .rp-kpi-card, .roi-kpi-metric, .metric-card, .pai-kpi):not(.dash-kpi-row--primary > :first-child):not(.gam-overview-metrics > :first-child) {
+  background: var(--surface) !important; border: 1px solid var(--border) !important; border-top-color: var(--border) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+html[data-theme="dark"] :is(.gam-overview-metric, .kpi-tile, .rp-kpi-card):hover { box-shadow: var(--shadow-md) !important; border-color: color-mix(in srgb, var(--accent) 38%, transparent) !important; }
+
+html[data-theme="dark"] :is(.gam-overview-card, .chart-card, .rep-card, .dash-card, .roi-kpi-board, .insights-strip, .filter-card, .rp-filter-panel, .dash-empty-state, .help-section, .ar-card, .ar-sec) {
+  background: var(--surface) !important; border: 1px solid var(--border) !important; border-top-color: var(--border) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+html[data-theme="dark"] :is(.chart-card, .gam-overview-card):hover { box-shadow: var(--shadow-md) !important; }
+html[data-theme="dark"] .app-sidebar :is(.product-switcher-trigger, .theme-toggle, .sidebar-user, .sidebar-collapse-btn) {
+  background: var(--surface-2) !important; border: 1px solid var(--border) !important;
+}
+
+html[data-theme="dark"] :is(.table-wrap, .reporting-page-v2 .table-wrap, .ar-table-wrap) {
+  background: var(--surface) !important; border: 1px solid var(--border) !important; box-shadow: var(--shadow-sm) !important;
+}
+html[data-theme="dark"] .table-wrap :is(thead th, th) { background: var(--surface-2) !important; }
+html[data-theme="dark"] .table-wrap tbody tr:hover td { background: color-mix(in srgb, var(--accent) 7%, transparent) !important; }
+
+html[data-theme="dark"] :is(.app-search, .topbar-search, .cmdk-trigger, .table-search, .rp-filter-panel :is(select, input, textarea, .ms-control), .filter-card :is(select, input), .ui-input, .ui-select) {
+  background: var(--surface) !important; border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+html[data-theme="dark"] :is(.rp-filter-panel :is(select, input, textarea, .ms-control), .ui-input, .ui-select):focus,
+html[data-theme="dark"] .table-search:focus-within {
+  border-color: var(--accent) !important; box-shadow: var(--shadow-sm) !important;
+}
+html[data-theme="dark"] .table-search .table-search-input, html[data-theme="dark"] .table-search input[type="search"] { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+
+html[data-theme="dark"] :is(.rp-btn:not(.rp-btn--primary), .ui-btn-secondary, .btn-secondary, .rp-pill, .rp-date-pill, .qv-chip) {
+  background: var(--surface) !important; border: 1px solid var(--border) !important;
+}
+html[data-theme="dark"] :is(.rp-btn:not(.rp-btn--primary), .ui-btn-secondary, .btn-secondary):hover:not(:disabled) { background: var(--row-hover) !important; border-color: color-mix(in srgb, var(--accent) 40%, transparent) !important; }
+
+html[data-theme="dark"] :is(.ms-menu, .filter-add-more-menu, .rp-date-menu, .user-dd, .product-switcher-menu, .ui-popover, .ui-menu, [role="menu"], [role="listbox"]) {
+  background: var(--surface) !important; border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-lg) !important;
+}
+html[data-theme="dark"] :is(.ui-modal, .ui-modal-card, [role="dialog"]) {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important; border-top-color: var(--border) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+html[data-theme="dark"] .rp-date-popover { background: var(--surface) !important; border: 1px solid var(--border) !important; }
+
+/* Advanced: Dimensions & Metrics — always-open static heading */
+.rp-builder-toggle--static { cursor: default; pointer-events: none; opacity: 1; }
+.rp-builder-toggle--static:hover { opacity: 1; }
+
+/* Product switcher: one clean highlight box per row (no outer focus box around the hovered/focused row) */
+.product-switcher-menu li, .product-switcher-menu [role="option"] { outline: none !important; box-shadow: none !important; background: transparent !important; border: 0 !important; border-radius: 12px; list-style: none; }
+.product-switcher-menu { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+.product-switcher-option {
+  width: 100%; border: 1px solid transparent !important; border-radius: 12px !important; background: transparent !important; box-shadow: none !important;
+  transform: none !important; transition: background .15s, border-color .15s;
+}
+.product-switcher-menu [data-highlighted] .product-switcher-option,
+.product-switcher-option:hover { background: color-mix(in srgb, var(--accent) 9%, transparent) !important; border-color: color-mix(in srgb, var(--accent) 22%, transparent) !important; }
+.product-switcher-option.is-selected { background: color-mix(in srgb, var(--accent) 14%, transparent) !important; border-color: color-mix(in srgb, var(--accent) 38%, transparent) !important; }
+.product-switcher-option:focus, .product-switcher-option:focus-visible { outline: none !important; }
+.fc-page .fc-doc { gap: 16px; }
+
+/* tiles: four in one row on desktop, two on tablet, one on phones */
+.fc-page .fc-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 1100px) { .fc-page .fc-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px)  { .fc-page .fc-tiles { grid-template-columns: 1fr; } }
+@media (max-width: 860px)  { .fc-page .fc-hero { grid-template-columns: 1fr; gap: 20px; padding: 20px; } .fc-page .fc-big-v { font-size: 34px; } }
+
+.fc-page .fc-hero, .fc-page .fc-tiles li, .fc-page .fc-chart, .fc-page .fc-explain, .fc-page .fc-target {
+  border-radius: var(--radius-card);
+  transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease;
+}
+.fc-page .fc-tiles li { padding: 16px 18px; }
+.fc-page .fc-tiles .l { font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.fc-page .fc-tiles .v { font-size: 24px; font-weight: 800; }
+.fc-page .fc-hero { padding: 28px 30px; }
+html:not([data-theme="dark"]) .fc-page .fc-hero,
+html:not([data-theme="dark"]) .fc-page .fc-tiles li,
+html:not([data-theme="dark"]) .fc-page .fc-chart,
+html:not([data-theme="dark"]) .fc-page .fc-explain,
+html:not([data-theme="dark"]) .fc-page .fc-target {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+html:not([data-theme="dark"]) .fc-page .fc-hero {
+  background: var(--surface);
+}
+html:not([data-theme="dark"]) .fc-page .fc-tiles li:hover { box-shadow: var(--shadow-md); }
+/* data-heavy chart + text stay more opaque */
+html:not([data-theme="dark"]) .fc-page .fc-chart,
+html:not([data-theme="dark"]) .fc-page .fc-explain { background: var(--surface); }
+html[data-theme="dark"] .fc-page .fc-hero,
+html[data-theme="dark"] .fc-page .fc-tiles li,
+html[data-theme="dark"] .fc-page .fc-chart,
+html[data-theme="dark"] .fc-page .fc-explain,
+html[data-theme="dark"] .fc-page .fc-target {
+  background: var(--surface);
+  border: 1px solid var(--border); border-top-color: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+html[data-theme="dark"] .fc-page .fc-hero {
+  background: var(--surface);
+}
+html[data-theme="dark"] .fc-page .fc-tiles li:hover { box-shadow: var(--shadow-md); }
+html[data-theme="dark"] .fc-page .fc-chart,
+html[data-theme="dark"] .fc-page .fc-explain { background: var(--surface); }
+
+/* chart polish */
+.fc-page .fc-chart { padding: 18px 20px 14px; }
+.fc-page .aic-line { stroke-width: 2.8; }
+.fc-page .aic-grid { stroke-dasharray: 4 5; opacity: .7; }
+.fc-page .fc-band { fill: color-mix(in srgb, var(--fc-proj) 20%, transparent); }
+.fc-page .aia-range-btn.is-active { background: var(--accent); color: #fff; box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 35%, transparent); }
+
+/* insights */
+.fc-page .fc-headline { font-size: 18px; }
+.fc-page .fc-points li { padding: 12px 0; }
+
+/* monthly target: rounded field + tidy row */
+.fc-page .fc-target-row .ui-input { border-radius: var(--radius-control, 10px); padding: 0 12px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); }
+.fc-page .fc-target-row .ui-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+.fc-page .fc-target .form-note { background: color-mix(in srgb, var(--accent) 6%, transparent); border-radius: 10px; padding: 10px 14px; margin: 0; }
+@media (max-width: 560px) { .fc-page .fc-target-row .ui-input { width: 100%; flex: 1 1 100%; } }
+
+/* footer notes */
+.fc-page .tz-report-note, .fc-page .rep-foot { border-radius: 10px; }
+.fc-page { --fc-proj: #8B5CF6; }
+html[data-theme="dark"] .fc-page { --fc-proj: #A78BFA; }
+
+/* KPI groups site-wide: no outer wrapper card; only the inner KPI cards show. */
+html .gam-overview-card,
+html .dashboard-page .gam-overview-card,
+html[data-theme="dark"] .gam-overview-card,
+html[data-theme="dark"] .dashboard-page .gam-overview-card {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  transform: none !important;
+}
+
+/* KPI strips (Sites, Apps, product pages): clear gap + visible tile edge so cards never merge together. */
+html .product-kpi-overview .gam-overview-metrics,
+html .apps-kpi-strip .gam-overview-metrics { gap: 20px !important; }
+html .product-kpi-overview .gam-overview-metrics > :not(:first-child),
+html .apps-kpi-strip .gam-overview-metrics > :not(:first-child) {
+  border: 1px solid rgba(15, 23, 42, .10) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 8px 18px rgba(15, 23, 42, .08) !important;
+}
+html[data-theme="dark"] .product-kpi-overview .gam-overview-metrics > :not(:first-child),
+html[data-theme="dark"] .apps-kpi-strip .gam-overview-metrics > :not(:first-child) {
+  border-color: rgba(148, 163, 184, .22) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+/* No wrapper card on hover either: only the inner KPI tiles react. */
+html:not([data-theme="dark"]) .gam-overview-card.gam-overview-card:is(:hover, :focus-within, :active),
+html[data-theme="dark"] .gam-overview-card.gam-overview-card:is(:hover, :focus-within, :active),
+html .dashboard-page .gam-overview-card.gam-overview-card:is(:hover, :focus-within, :active) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* KPI tile hint: floats below the tile on hover/focus and takes no layout space, so no card ever moves or resizes. */
+@media (hover: hover) {
+  html .gam-overview-metrics > .gam-overview-metric { position: relative; }
+  html .gam-overview-metrics > .gam-overview-metric .gam-overview-metric-hint {
+    position: absolute !important; left: 0; right: 0; top: calc(100% + 6px); z-index: 20;
+    max-height: none !important; margin: 0 !important; padding: 8px 12px; border-radius: 10px;
+    background: var(--surface) !important; color: #334155 !important;
+    border: 1px solid rgba(15, 23, 42, .10); box-shadow: 0 8px 22px rgba(15, 23, 42, .14);
+    opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 140ms ease;
+  }
+  html .gam-overview-metrics > .gam-overview-metric:is(:hover, :focus-within) .gam-overview-metric-hint { opacity: 1; visibility: visible; }
+  html[data-theme="dark"] .gam-overview-metrics > .gam-overview-metric .gam-overview-metric-hint { color: #e2e8f0 !important; border-color: rgba(148, 163, 184, .25); }
+}
+html:not([data-theme="dark"]) .gam-overview-card.gam-overview-card,
+html[data-theme="dark"] .gam-overview-card.gam-overview-card,
+html .dashboard-page .gam-overview-card.gam-overview-card {
+  background: none !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+.gam-overview-card::before, .gam-overview-card::after { content: none !important; display: none !important; }
+.gam-overview-metric .gam-overview-spark-empty { display: none !important; }
+
+/* ROI boards: no outer wrapper card (heading stays); only the inner metric cards show, and hover never moves the board. */
+html:not([data-theme="dark"]) .roi-kpi-board.roi-kpi-board,
+html[data-theme="dark"] .roi-kpi-board.roi-kpi-board,
+html .roi-page .roi-kpi-board.roi-kpi-board {
+  background: none !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  transform: none !important;
+}
+.roi-kpi-board.roi-kpi-board::before, .roi-kpi-board.roi-kpi-board::after { content: none !important; display: none !important; }
+html .roi-kpi-board .roi-kpi-board-head { padding: 0 2px; margin-bottom: 12px; }
+html .roi-kpi-board .roi-kpi-metrics { gap: 16px; }
+
+/* Table percent cells: no blue data bar behind the number. */
+.rpt-bar-cell::before, .rpt-bar-cell::after { content: none !important; display: none !important; }
+
+/* Remove the Compact / Comfortable table-density toggle everywhere (tables keep their default density). */
+[role="group"][aria-label="Table density"] { display: none !important; }
+
+/* Hide the "No change vs prior period" pill (shown when there is no real comparison); real ▲/▼ changes still show. */
+.gam-overview-delta.is-flat { display: none !important; }
+
+/* ROI day-by-day table: one consistent type scale so rows read cleanly (body 13px, chips 12px, headers 12px). */
+html .roi-page .roi-date-table :is(td, th, .roi-earn-main) { font-size: 13px; line-height: 1.4; }
+html .roi-page .roi-date-table th { font-size: 12px; letter-spacing: .04em; }
+html .roi-page .roi-date-table .roi-earn-main { font-weight: 600; color: var(--text); }
+html .roi-page .roi-date-table .roi-earn-parts { width: auto; max-width: 340px; gap: 6px; margin-top: 8px; }
+html .roi-page .roi-date-table .roi-earn-part { font-size: 12px; line-height: 1.4; padding: 3px 9px; font-weight: 500; }
+html .roi-page .roi-date-table .roi-earn-part-amt { font-weight: 600; font-size: 12px; }
+html .roi-page .roi-date-table .roi-earn-part-name { max-width: 120px; font-size: 12px; }
+html .roi-page .roi-date-table td { padding-top: 14px; padding-bottom: 14px; }
+
+/* ROI day-by-day table: one-line rows. Site/app earnings breakdown opens on demand in a full-width sub-row. */
+.roi-date-table td { vertical-align: middle !important; }
+.roi-date-table td.roi-earn-cell { min-width: 170px; max-width: none; text-align: right; vertical-align: middle !important; }
+.roi-date-table .roi-earn-line { display: inline-flex; align-items: center; justify-content: flex-end; gap: 10px; white-space: nowrap; }
+.roi-date-table .roi-earn-toggle {
+  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface-2, #F4F5F7); color: var(--muted);
+  font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;
+}
+.roi-date-table .roi-earn-toggle:hover, .roi-date-table .roi-earn-toggle.is-open { color: var(--accent-text, #0F9D78); border-color: color-mix(in srgb, var(--accent, #0F9D78) 40%, var(--border)); }
+.roi-date-table .roi-earn-caret { display: inline-block; transition: transform .15s ease; }
+.roi-date-table .roi-earn-toggle.is-open .roi-earn-caret { transform: rotate(180deg); }
+.roi-date-table tr.roi-parts-row > td { padding: 0 16px 12px !important; border-top: 0 !important; background: color-mix(in srgb, var(--accent, #0F9D78) 4%, transparent); text-align: left; }
+.roi-date-table tr.roi-row-open > td { border-bottom-color: transparent !important; }
+html .roi-page .roi-date-table .roi-parts-row .roi-earn-parts { width: auto; max-width: none; margin: 8px 0 0; justify-content: flex-start; }
+html .roi-page .roi-date-table .roi-parts-row .roi-earn-part { font-size: 12px; padding: 3px 10px; }
+html .roi-page .roi-date-table .roi-parts-row .roi-earn-part-name { max-width: 260px; }
+
+/* ROI day-by-day table: even spacing, one line per row, numbers aligned right under their headers. */
+.roi-date-table th, .roi-date-table td { padding: 12px 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.roi-date-table th { text-align: right; }
+.roi-date-table th:first-child, .roi-date-table td:first-child { text-align: left; min-width: 118px; }
+.roi-date-table td { text-align: right; }
+.roi-date-table td.roi-earn-cell { min-width: 190px; }
+.roi-date-table tfoot td:first-child { text-align: left; }
+/* Earnings: amount sits at the right edge under its header; the "N sources" button is to its left. */
+.roi-date-table .roi-earn-line { flex-direction: row-reverse; }

@@ -1,6 +1,6 @@
 /* Step 6 — Filters: clearer grouping, controls and active-filter visibility. Presentation only. */
 .app-content :is(.filter-card, .rp-filter-panel, .apps-filters-card) {
-  border: 1px solid var(--border); border-radius: 16px; background: var(--surface); padding: 16px 18px;
+  border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); padding: 16px 18px;
 }
 .app-content .filter-card-head { gap: 10px 14px; margin-bottom: 14px; }
 .app-content .filter-card-title, .app-content :is(.filter-section-title, .rp-filter-section-title) {
@@ -42,13 +42,13 @@
 .app-content .apps-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .app-content .apps-filter-label { white-space: nowrap; }
 .app-content .apps-toolbar select, .app-content .apps-toolbar input { min-height: 40px; border-radius: 10px; }
-.app-content .preset-pill { min-height: 36px; border-radius: 999px; padding: 0 14px; font-size: 13px; }
+.app-content .preset-pill { min-height: 36px; border-radius: var(--radius-control); padding: 0 14px; font-size: 13px; }
 
 @media (max-width: 992px) {
   .app-content .filter-grid, .app-content .rp-filter-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
 }
 @media (max-width: 640px) {
-  .app-content :is(.filter-card, .rp-filter-panel, .apps-filters-card) { padding: 14px; border-radius: 14px; }
+  .app-content :is(.filter-card, .rp-filter-panel, .apps-filters-card) { padding: 14px; border-radius: var(--radius-card); }
   .app-content .filter-grid, .app-content .rp-filter-grid { grid-template-columns: 1fr; }
   .app-content .filter-actions, .app-content .rp-filter-actions-bar { width: 100%; }
   .app-content .filter-actions > *, .app-content .rp-filter-actions-bar > * { flex: 1 1 auto; justify-content: center; }

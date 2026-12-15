@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import {
-  CalendarDays, BarChart3, Layers, Calendar, CalendarRange, ArrowUp,
+  BarChart3, Layers, Calendar, CalendarRange, ArrowUp,
 } from 'lucide-react';
 import {
   AppKpiStrip, fmtUsd, fmtNum, fmtPct,
@@ -107,8 +107,8 @@ export default function AppDetail() {
 
       <AppHeaderCard header={ledger.header} signal={detail.signal} tab={tab} onTab={setTab} />
 
-      <div className="ar-period apps-filters-card">
-        <span className="ar-period-label"><CalendarDays size={15} aria-hidden /> Period</span>
+      <div className="ax-subbar">
+        <span className="ax-pagebar-meta">{rangeInfo.spanLabel}</span>
         <AppsDateBar value={range} onChange={setRange} />
       </div>
 
@@ -228,8 +228,8 @@ export default function AppDetail() {
           key={detail.id}
           campaigns={report.campaigns}
           appName={detail.name}
-          rangeLabel={rangeInfo.label}
-          spanLabel={rangeInfo.spanLabel}
+          detail={detail}
+          rangeInfo={rangeInfo}
         />
       )}
 

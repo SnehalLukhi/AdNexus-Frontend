@@ -1,11 +1,9 @@
 .dash-date-filter {
   margin: 0 0 16px;
   padding: 14px 16px;
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   border: 1px solid var(--border);
   background: var(--surface);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
   box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
 }
 .ddf-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
@@ -20,7 +18,7 @@
   color: inherit;
   font: inherit;
 }
-.ddf-input:focus-visible { outline: 2px solid var(--primary, #2563eb); outline-offset: 1px; }
+.ddf-input:focus-visible { outline: 2px solid var(--primary, #0F9D78); outline-offset: 1px; }
 .ddf-apply { height: 40px; }
 .ddf-apply:disabled { opacity: 0.55; cursor: not-allowed; }
 .ddf-error { margin: 8px 0 0; font-size: 13px; color: #dc2626; }

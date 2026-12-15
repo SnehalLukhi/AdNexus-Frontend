@@ -6,6 +6,7 @@ import { AreaChart, Area, ResponsiveContainer } from 'recharts';
 import { CHART_SERIES } from '../../utils/chartTheme';
 import InfoTip from './InfoTip';
 import { KpiIcon } from './Icon';
+import { REPORTING_ENABLED } from '../../utils/productWorkspace';
 
 function formatCompact(n) {
   const v = Math.abs(Number(n) || 0);
@@ -151,9 +152,11 @@ export default function GamOverviewCard({
           </div>
         ))}
       </div>
-      <div className="gam-overview-foot">
-        <Link to="/reporting" className="gam-overview-link">View in reporting</Link>
-      </div>
+      {REPORTING_ENABLED && (
+        <div className="gam-overview-foot">
+          <Link to="/reporting" className="gam-overview-link">View in reporting</Link>
+        </div>
+      )}
     </div>
   );
 }

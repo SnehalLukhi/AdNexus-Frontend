@@ -43,7 +43,7 @@
 .dashboard-page .chart-card,
 .dashboard-page .kpi-tile,
 .dashboard-page .gam-overview-metric {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card);
   box-shadow: 0 1px 2px color-mix(in srgb, #0f172a 5%, transparent);
 }
 .dashboard-page .chart-card { padding: 22px 24px; }
@@ -53,7 +53,7 @@
 
 /* KPI tiles: label small, number big, hint readable */
 .dashboard-page .kpi-tile { padding: 18px 20px; transition: box-shadow .2s, transform .2s; }
-.dashboard-page .kpi-tile:hover { box-shadow: 0 8px 24px color-mix(in srgb, #0f172a 8%, transparent); transform: translateY(-1px); }
+.dashboard-page .kpi-tile:hover { box-shadow: 0 8px 24px color-mix(in srgb, #0f172a 8%, transparent); }
 .dashboard-page .kpi-tile-top { margin-bottom: 8px; }
 .dashboard-page .kpi-tile [class*="label"], .dashboard-page .kpi-tile-top { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
 .dashboard-page .kpi-tile [class*="value"] { font-size: 28px; font-weight: 700; letter-spacing: -.01em; }
@@ -61,7 +61,7 @@
 
 /* Alerts / warnings: friendly, not harsh */
 .dashboard-page .warn-card, .dashboard-page .error-box, .dashboard-page .chart-annotation {
-  border-radius: 14px; padding: 14px 18px; font-size: 14px;
+  border-radius: var(--radius-card); padding: 14px 18px; font-size: 14px;
 }
 
 /* Ranked lists (Top domains / Top apps): roomy rows with soft dividers */

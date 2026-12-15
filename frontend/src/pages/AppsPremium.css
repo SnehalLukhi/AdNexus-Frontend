@@ -1,5 +1,3 @@
-/* Apps + App Detail — Clean Premium layer (loaded last). Presentation only. */
-
 .apps-page { gap: 18px; }
 
 /* ── Filter panel (period + filters) ── */
@@ -55,7 +53,7 @@
 
 /* ── Detail: KPI cards ── */
 .ar-kpi { transition: box-shadow 160ms, transform 160ms; }
-.ar-kpi:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.ar-kpi:hover { box-shadow: var(--shadow-md); }
 .ar-kpi-val { font-size: 28px; letter-spacing: -0.02em; }
 .ar-eyebrow { color: var(--muted); }
 

@@ -12,27 +12,27 @@ import { NavIcon, Menu } from '../ui/Icon';
 export default function MobileBottomNav({ items, onMore, moreActive }) {
   if (!items || !items.length) return null;
   return (
-    <nav className="app-bottom-nav" aria-label="Quick navigation">
+    <nav className="ax-bottom" aria-label="Quick navigation">
       {items.map((item) => (
         <NavLink
           key={item.to}
           to={item.to}
-          className={({ isActive }) => `app-bottom-nav-item ${isActive ? 'active' : ''}`}
+          className={({ isActive }) => `ax-bottom-item${isActive ? ' is-active' : ''}`}
         >
-          <span className="app-bottom-nav-icon" aria-hidden>
+          <span className="ax-bottom-icon" aria-hidden>
             <NavIcon page={item.page} size={20} />
           </span>
-          <span className="app-bottom-nav-label">{item.label}</span>
+          <span className="ax-bottom-label">{item.label}</span>
         </NavLink>
       ))}
       <button
         type="button"
-        className={`app-bottom-nav-item app-bottom-nav-more ${moreActive ? 'active' : ''}`}
+        className={`ax-bottom-item${moreActive ? ' is-active' : ''}`}
         onClick={onMore}
         aria-label="More navigation"
       >
-        <span className="app-bottom-nav-icon" aria-hidden><Menu size={20} strokeWidth={1.75} /></span>
-        <span className="app-bottom-nav-label">More</span>
+        <span className="ax-bottom-icon" aria-hidden><Menu size={20} strokeWidth={1.75} /></span>
+        <span className="ax-bottom-label">More</span>
       </button>
     </nav>
   );

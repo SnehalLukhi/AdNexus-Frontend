@@ -1,7 +1,8 @@
 import React, { useEffect } from 'react';
+import { X } from 'lucide-react';
 
 /**
- * Yes / No confirm dialog — green check + red cross.
+ * Yes / No confirm dialog, in the shared dialog frame (styles/system/modal.css).
  * Use via confirmDialog() from hooks/useConfirmDialog, or render directly.
  */
 export default function ConfirmDialog({
@@ -10,6 +11,7 @@ export default function ConfirmDialog({
   message,
   yesLabel = 'Yes',
   noLabel = 'No',
+  danger = false,
   onYes,
   onNo,
 }) {
@@ -30,57 +32,34 @@ export default function ConfirmDialog({
   if (!open) return null;
 
   return (
-    <div
-      className="confirm-dialog-overlay"
-      onMouseDown={onNo}
-      role="presentation"
-    >
-      <div
-        className="confirm-dialog"
-        onMouseDown={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="confirm-dialog-title"
-      >
-        <button
-          type="button"
-          className="confirm-dialog-close"
-          onClick={onNo}
-          aria-label="Close"
+    <>
+      <div className="ax-modal-overlay" role="presentation" />
+      <div className="ax-modal-center" onMouseDown={onNo} role="presentation">
+        <div
+          className="ax-modal ax-modal--compact ax-modal--confirm"
+          style={{ '--ax-modal-w': '420px' }}
+          onMouseDown={(e) => e.stopPropagation()}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="confirm-dialog-title"
         >
-          ×
-        </button>
-        <div className="confirm-dialog-icon" aria-hidden>
-          ?
-        </div>
-        {title ? (
-          <div className="confirm-dialog-title" id="confirm-dialog-title">
-            {title}
-          </div>
-        ) : null}
-        {message ? (
-          <div className="confirm-dialog-message">{message}</div>
-        ) : null}
-        <div className="confirm-dialog-actions">
-          <button
-            type="button"
-            className="confirm-dialog-btn confirm-dialog-btn--no"
-            onClick={onNo}
-          >
-            <span className="confirm-dialog-btn-icon" aria-hidden>✕</span>
-            {noLabel}
-          </button>
-          <button
-            type="button"
-            className="confirm-dialog-btn confirm-dialog-btn--yes"
-            onClick={onYes}
-            autoFocus
-          >
-            <span className="confirm-dialog-btn-icon" aria-hidden>✓</span>
-            {yesLabel}
-          </button>
+          <header className="ax-modal-head">
+            <h2 className="ax-modal-title" id="confirm-dialog-title">{title || 'Are you sure?'}</h2>
+            <button type="button" className="ax-modal-close" onClick={onNo} aria-label="Close">
+              <X size={16} strokeWidth={2} aria-hidden />
+            </button>
+          </header>
+          {message ? <div className="ax-modal-body">{message}</div> : null}
+          <footer className="ax-modal-foot">
+            <button type="button" className="ui-btn ui-btn-secondary" onClick={onNo}>
+              {noLabel}
+            </button>
+            <button type="button" className={`ui-btn ${danger ? 'ui-btn-danger' : 'ui-btn-primary'}`} onClick={onYes} autoFocus>
+              {yesLabel}
+            </button>
+          </footer>
         </div>
       </div>
-    </div>
+    </>
   );
 }

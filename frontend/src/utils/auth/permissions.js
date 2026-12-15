@@ -1,6 +1,6 @@
 /** Client-side permission helpers (mirror backend utils/permissions.js). */
 
-import { ADSENSE_ENABLED } from '../productWorkspace';
+import { ADSENSE_ENABLED, REPORTING_ENABLED, isTemporarilyHiddenPage } from '../productWorkspace';
 
 export const PERMISSION_SECTIONS = {
   pages: [
@@ -190,7 +190,8 @@ export function scopeReportAllowed(user, product, area) {
 function productPageAllowed(user, product, page) {
   if (page === `${product}-dashboard`) return scopeReportAllowed(user, product, 'dashboard');
   if (page === `${product}-presets`) {
-    return scopeReportAllowed(user, product, 'dashboard') || scopeReportAllowed(user, product, 'reporting');
+    return scopeReportAllowed(user, product, 'dashboard')
+      || (REPORTING_ENABLED && scopeReportAllowed(user, product, 'reporting'));
   }
   return scopeReportAllowed(user, product, 'reporting');
 }
@@ -211,7 +212,7 @@ export function buildClientVisibility(user) {
     return {
       pages: {
         dashboard: true,
-        reporting: true,
+        reporting: REPORTING_ENABLED,
         roi: true,
         domainUser: false,
         myAds: false,
@@ -228,11 +229,11 @@ export function buildClientVisibility(user) {
   return {
     pages: {
       dashboard: p.canAccessDashboard !== false,
-      reporting: p.canAccessReporting !== false,
+      reporting: REPORTING_ENABLED && p.canAccessReporting !== false,
       roi: p.canAccessRoi !== false,
       domainUser: p.canAccessDomainUser !== false,
       myAds: p.canAccessMyAds !== false,
-      presets: p.canAccessDashboard !== false || p.canAccessReporting !== false,
+      presets: p.canAccessDashboard !== false || (REPORTING_ENABLED && p.canAccessReporting !== false),
       admob: hasAdmobAccess(user),
       adsense: hasAdsenseAccess(user),
     },
@@ -251,11 +252,14 @@ export function buildClientVisibility(user) {
 }
 
 export function canAccessPage(user, page) {
+  // Reporting / Forecast temporarily switched off in the UI (REPORTING_ENABLED / FORECAST_ENABLED) — for everyone, admins too.
+  if (isTemporarilyHiddenPage(page)) return false;
   if ((page === 'domain-user' || page === 'my-ads') && isAdmin(user)) return false;
   if (page === 'help') return true;
   if (isAdmin(user)) return true;
   if (page === 'presets') {
-    return hasPermission(user, 'canAccessDashboard') || hasPermission(user, 'canAccessReporting');
+    return hasPermission(user, 'canAccessDashboard')
+      || (REPORTING_ENABLED && hasPermission(user, 'canAccessReporting'));
   }
   if (page === 'admob-roi' || page === 'adsense-roi') return false;
   if (String(page).startsWith('admob-')) return hasAdmobAccess(user) && productPageAllowed(user, 'admob', page);
@@ -275,7 +279,7 @@ export function canAccessPage(user, page) {
 function publisherHome(user, product, enabled) {
   if (!enabled) return null;
   if (scopeReportAllowed(user, product, 'dashboard')) return `/${product}/dashboard`;
-  if (scopeReportAllowed(user, product, 'reporting')) return `/${product}/reporting`;
+  if (REPORTING_ENABLED && scopeReportAllowed(user, product, 'reporting')) return `/${product}/reporting`;
   return null;
 }
 

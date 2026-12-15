@@ -38,7 +38,7 @@ select option:checked { background: var(--accent-soft); color: var(--accent-text
     background: var(--surface);
     color: var(--text);
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-radius: var(--radius-card);
     box-shadow: var(--shadow-lg, 0 16px 36px rgba(20, 33, 61, .14));
     opacity: 0;
     transform: translateY(-4px);

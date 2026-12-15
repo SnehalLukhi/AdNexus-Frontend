@@ -4,21 +4,21 @@
    ═══════════════════════════════════════════════════════════════ */
 
 .reporting-page-v2 {
-  --rp-bg: #F7F8FC;
-  --rp-surface: #ffffff;
-  --rp-surface-hover: #EEF2FF;
-  --rp-surface-sunken: #FAFBFD;
-  --rp-border: #E6E9F0;
-  --rp-border-light: #EEF1F7;
-  --rp-text: #171B26;
-  --rp-text-secondary: #4A5267;
-  --rp-text-muted: #5F677B;
-  --rp-accent: #2563EB;
-  --rp-accent-hover: #1D4ED8;
-  --rp-accent-light: #DBEAFE;
-  --rp-accent-text: #ffffff;
-  --rp-accent-grad: #2563EB;
-  --rp-accent-ring: rgba(37,99,235,0.16);
+  --rp-bg: var(--bg);
+  --rp-surface: var(--surface);
+  --rp-surface-hover: var(--row-hover);
+  --rp-surface-sunken: var(--surface-2);
+  --rp-border: var(--border);
+  --rp-border-light: var(--border);
+  --rp-text: var(--text);
+  --rp-text-secondary: var(--text-secondary);
+  --rp-text-muted: var(--muted);
+  --rp-accent: var(--accent);
+  --rp-accent-hover: var(--accent-hover);
+  --rp-accent-light: var(--accent-soft);
+  --rp-accent-text: var(--on-accent);
+  --rp-accent-grad: var(--accent-fill);
+  --rp-accent-ring: color-mix(in srgb, var(--accent) 22%, transparent);
   --rp-green: #059669;
   --rp-green-bg: #ecfdf5;
   --rp-green-text: #065f46;
@@ -41,8 +41,7 @@
   --rp-shadow: 0 2px 6px rgba(23,27,38,0.06), 0 1px 2px rgba(23,27,38,0.04);
   --rp-shadow-md: 0 8px 20px rgba(23,27,38,0.08), 0 2px 6px rgba(23,27,38,0.04);
   --rp-shadow-lg: 0 16px 40px rgba(23,27,38,0.12), 0 4px 10px rgba(23,27,38,0.05);
-  --rp-surface-glass: color-mix(in srgb, var(--rp-surface) 86%, transparent);
-  --rp-glass-blur: blur(16px) saturate(1.4);
+  --rp-surface-glass: var(--rp-surface);
   --rp-transition: 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
   --rp-transition-slow: 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
@@ -68,8 +67,8 @@ html[data-theme="dark"] .reporting-page-v2 {
   --rp-accent-hover: var(--accent-hover);
   --rp-accent-light: var(--accent-soft);
   --rp-accent-text: var(--on-accent);
-  --rp-accent-grad: var(--accent-grad);
-  --rp-accent-ring: rgba(114,144,255,0.22);
+  --rp-accent-grad: var(--accent-fill);
+  --rp-accent-ring: color-mix(in srgb, var(--accent) 22%, transparent);
   --rp-green: #34D399;
   --rp-green-bg: rgba(52,211,153,0.14);
   --rp-green-text: #34D399;
@@ -88,8 +87,7 @@ html[data-theme="dark"] .reporting-page-v2 {
   --rp-shadow: 0 2px 6px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.3);
   --rp-shadow-md: 0 8px 20px rgba(0,0,0,0.45), 0 2px 6px rgba(0,0,0,0.3);
   --rp-shadow-lg: 0 16px 40px rgba(0,0,0,0.55), 0 4px 10px rgba(0,0,0,0.3);
-  --rp-surface-glass: color-mix(in srgb, var(--rp-surface) 78%, transparent);
-  --rp-glass-blur: blur(18px) saturate(1.5);
+  --rp-surface-glass: var(--rp-surface);
 }
 
 /* ── Page Header ── */
@@ -112,9 +110,6 @@ html[data-theme="dark"] .reporting-page-v2 {
   margin: 0;
   line-height: 1.2;
   background: var(--rp-accent-grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
   display: inline-block;
 }
 .rp-header-subtitle {
@@ -181,10 +176,6 @@ html[data-theme="dark"] .reporting-page-v2 {
 .rp-btn:hover:not(:disabled) {
   background: var(--rp-surface-hover);
   border-color: var(--rp-border);
-  transform: translateY(-1px);
-}
-.rp-btn:active:not(:disabled) {
-  transform: translateY(0);
 }
 .rp-btn:disabled {
   opacity: 0.5;
@@ -213,7 +204,7 @@ html[data-theme="dark"] .reporting-page-v2 {
   color: var(--rp-accent-text);
   border-color: transparent;
   font-weight: 600;
-  box-shadow: 0 2px 8px rgba(37,99,235,0.28);
+  box-shadow: var(--shadow-sm);
 }
 .rp-btn--primary:hover:not(:disabled) {
   /* Hover effect intentionally removed on this button — every property below
@@ -225,7 +216,7 @@ html[data-theme="dark"] .reporting-page-v2 {
   color: var(--rp-accent-text);
   border-color: transparent;
   transform: none;
-  box-shadow: 0 2px 8px rgba(37,99,235,0.28);
+  box-shadow: var(--shadow-sm);
   filter: none;
 }
 .rp-btn--ghost {
@@ -279,13 +270,12 @@ html[data-theme="dark"] .reporting-page-v2 {
   border-color: var(--rp-accent);
   color: var(--rp-accent);
   background: var(--rp-accent-light);
-  transform: translateY(-1px);
 }
 .rp-quick-pill.active {
   background: var(--rp-accent-grad);
   color: var(--rp-accent-text);
   border-color: transparent;
-  box-shadow: 0 2px 8px rgba(37,99,235,0.25);
+  box-shadow: var(--shadow-sm);
 }
 .rp-quick-pill:disabled {
   opacity: 0.4;
@@ -774,8 +764,6 @@ html[data-theme="dark"] .reporting-page-v2 {
   z-index: 60;
   min-width: 200px;
   background: var(--rp-surface-glass);
-  backdrop-filter: var(--rp-glass-blur);
-  -webkit-backdrop-filter: var(--rp-glass-blur);
   border: 1px solid var(--rp-border);
   border-radius: var(--radius-card);
   box-shadow: var(--rp-shadow-lg);
@@ -943,7 +931,6 @@ html[data-theme="dark"] .reporting-page-v2 {
 .rp-kpi-card:hover {
   box-shadow: var(--rp-shadow-md);
   border-color: color-mix(in srgb, var(--rp-kpi-accent, var(--rp-accent)) 25%, var(--rp-border));
-  transform: translateY(-2px);
 }
 .rp-kpi-card--blue { --rp-kpi-accent: var(--rp-blue); }
 .rp-kpi-card--violet { --rp-kpi-accent: var(--rp-violet); }
@@ -1158,13 +1145,6 @@ html[data-theme="dark"] .reporting-page-v2 {
   border-style: solid;
   background: var(--rp-accent-light);
 }
-
-/* ── Table Section ──────────────────────────────────────────────
-   Premium data-table skin. `.rp-col-metric` / `.rp-col-dimension` are
-   added by DynamicReportTable.js purely as presentational hooks (no
-   calculation/behavior change) — scoping everything to
-   .reporting-page-v2 keeps Dashboard/ROI/other tables untouched, since
-   nothing outside this file reads those two class names. */
 .rp-table-section {
   margin-top: 4px;
   max-width: 100%;
@@ -1267,8 +1247,6 @@ html[data-theme="dark"] .reporting-page-v2 {
   border-radius: var(--radius-card) !important;
   box-shadow: var(--rp-shadow-lg) !important;
   background: var(--rp-surface-glass) !important;
-  backdrop-filter: var(--rp-glass-blur) !important;
-  -webkit-backdrop-filter: var(--rp-glass-blur) !important;
   padding: 6px !important;
   max-height: 320px;
   overflow-y: auto;
@@ -1640,7 +1618,7 @@ html[data-theme="dark"] .reporting-page-v2 {
   color: var(--rp-accent-text);
   font-weight: 700;
   font-size: 0.875rem;
-  box-shadow: 0 3px 10px rgba(37,99,235,0.25);
+  box-shadow: var(--shadow-sm);
 }
 .rp-welcome-step-text {
   font-size: 0.75rem;
@@ -1772,11 +1750,11 @@ html[data-theme="dark"] .reporting-page-v2 {
   padding: 8px 18px !important;
   font-size: 0.8125rem !important;
   transition: all var(--rp-transition);
-  box-shadow: 0 2px 8px rgba(37,99,235,0.25);
+  box-shadow: var(--shadow-sm);
 }
 .reporting-page-v2 .btn-generate:hover:not(:disabled) {
   filter: brightness(1.04);
-  box-shadow: 0 4px 12px rgba(37,99,235,0.32);
+  box-shadow: var(--shadow-sm);
 }
 .reporting-page-v2 .btn-generate:disabled {
   opacity: 0.45;
@@ -2244,7 +2222,7 @@ html[data-theme="dark"] .reporting-page-v2 {
   background: var(--rp-accent-grad) !important;
   color: var(--rp-accent-text) !important;
   border: none !important;
-  box-shadow: 0 4px 12px rgba(37,99,235,0.32) !important;
+  box-shadow: var(--shadow-sm) !important;
 }
 
 /* GamReportControlBar */
@@ -2308,13 +2286,13 @@ html[data-theme="dark"] .reporting-page-v2 {
   --rp-border-light: var(--border);
   --rp-text: var(--text);
   --rp-text-secondary: var(--text-secondary);
-  --rp-text-muted: #8FA0BF;
+  --rp-text-muted: var(--muted);
   --rp-accent: var(--accent);
   --rp-accent-hover: var(--accent-hover);
   --rp-accent-light: var(--accent-soft);
   --rp-accent-text: var(--on-accent);
   --rp-accent-grad: var(--accent-fill);
-  --rp-accent-ring: rgba(59,130,246,0.28);
+  --rp-accent-ring: color-mix(in srgb, var(--accent) 22%, transparent);
   --rp-green: #34d399;
   --rp-green-bg: rgba(52,211,153,0.1);
   --rp-green-text: #6ee7b7;
@@ -2333,8 +2311,7 @@ html[data-theme="dark"] .reporting-page-v2 {
   --rp-shadow: 0 2px 6px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.3);
   --rp-shadow-md: 0 8px 20px rgba(0,0,0,0.45);
   --rp-shadow-lg: 0 16px 40px rgba(0,0,0,0.55);
-  --rp-surface-glass: color-mix(in srgb, var(--rp-surface) 78%, transparent);
-  --rp-glass-blur: blur(18px) saturate(1.5);
+  --rp-surface-glass: var(--rp-surface);
 }
 html[data-theme="dark"] .reporting-page-v2 .filter-card-head,
 html[data-theme="dark"] .reporting-page-v2 .filter-actions-foot,
@@ -2431,7 +2408,7 @@ html[data-theme="dark"] .reporting-page-v2 .rp-header-title {
     border: none;
     border-radius: var(--radius-control);
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(37,99,235,0.32);
+    box-shadow: var(--shadow-sm);
   }
   .reporting-page-v2 .report-summary-row {
     grid-template-columns: 1fr 1fr;
@@ -2472,17 +2449,9 @@ html[data-theme="dark"] .reporting-page-v2 .rp-header-title {
    Scoped to .rp-table-section so no other table is affected.
    ══════════════════════════════════════════════════════════════════ */
 .reporting-page-v2 .rp-table-section {
-  --tc-card:#fff; --tc-line:#dfe3ea; --tc-line-soft:#e3e7ee; --tc-line-strong:#cfd5df; --tc-fill:#f3f5f9;
-  --tc-head:#e9ebf0; --tc-text:#111827; --tc-text2:#374151; --tc-total:#d6e6fb; --tc-total-line:#2f6fd6;
-  --tc-total-line-soft:#c4d8f3; --tc-accent:#1d4ed8; --tc-accent-btn:#1d4ed8; --tc-zebra:#f8faf8; --tc-shadow:rgba(20,30,60,.07);
-}
-html[data-theme="dark"] .reporting-page-v2 .rp-table-section {
-  --tc-card:var(--surface); --tc-line:var(--border); --tc-line-soft:var(--border); --tc-line-strong:var(--border-strong);
-  --tc-fill:var(--surface-2); --tc-head:color-mix(in srgb, var(--accent) 10%, var(--surface-2));
-  --tc-text:var(--text); --tc-text2:var(--text-secondary);
-  --tc-total:color-mix(in srgb, var(--accent) 22%, var(--surface)); --tc-total-line:var(--accent);
-  --tc-total-line-soft:color-mix(in srgb, var(--accent) 30%, var(--surface)); --tc-accent:#7FB0FF; --tc-accent-btn:var(--accent);
-  --tc-zebra:color-mix(in srgb, var(--surface-2) 70%, var(--surface)); --tc-shadow:rgba(0,0,0,.45);
+  --tc-card:var(--surface); --tc-line:var(--border); --tc-line-soft:var(--border); --tc-line-strong:var(--border-strong); --tc-fill:var(--surface-2);
+  --tc-head:var(--surface-2); --tc-text:var(--text); --tc-text2:var(--text-secondary); --tc-total:var(--accent-soft); --tc-total-line:var(--accent);
+  --tc-total-line-soft:var(--border); --tc-accent:var(--accent-text); --tc-accent-btn:var(--accent-fill); --tc-zebra:var(--surface-2); --tc-shadow:rgba(16,24,40,.06);
 }
 .reporting-page-v2 .rp-table-section {
   width: 100%;

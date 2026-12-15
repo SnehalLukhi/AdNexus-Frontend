@@ -1,25 +1,21 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import MultiSelect from './MultiSelect';
-import CompareRangeBar from './CompareRangeBar';
-import FilterChips from './FilterChips';
-import FilterHint from './FilterHint';
+import CompareMenu from '../ax/CompareMenu';
+import DateRangeBar from '../ax/DateRangeBar';
+import { FiltersMenu, FilterGroup } from '../ax/PageBar';
 import SavedFiltersBar from './SavedFiltersBar';
-import OnboardingGuide from './OnboardingGuide';
-import { FilterFieldIcon } from './Icon';
 import { DATE_PRESETS } from '../../utils/gamReportCatalog';
 import { presetRange } from '../../utils/datetime';
 import { previousPeriodRange } from '../../utils/periodCompare';
 import { loadComparePrefs, saveComparePrefs } from '../../utils/dashCharts';
 import { isCustomRangeIncomplete } from '../../utils/dateRestriction';
 import { isAllSelection } from '../../utils/inventorySelection';
-import { copyReportLink } from '../../utils/report/reportShare';
 import {
   getRecentFilters,
   saveRecentFilter,
   applyRecentFilter,
   removeRecentFilter,
 } from '../../utils/recentFilters';
-import { showToast } from '../../hooks/useToast';
 import { useMedia } from '../../hooks/useMedia';
 import { useReportHotkeys } from '../../hooks/useReportHotkeys';
 import { publisherDimKeys, ADMOB_EXTRA_DIM_KEYS } from '../../hooks/usePublisherReport';
@@ -149,8 +145,7 @@ export default function ProductReportFilters({
     [product, enableExtraFilters]
   );
   const isNarrow = useMedia('(max-width: 768px)');
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(() => !isNarrow);
-  const [chipsExpanded, setChipsExpanded] = useState(false);
+  const [, setMobileFiltersOpen] = useState(() => !isNarrow);
   const [, setBreakdownOpen] = useState(true);
   const [draftStart, setDraftStart] = useState(range?.startDate || '');
   const [draftEnd, setDraftEnd] = useState(range?.endDate || '');
@@ -161,7 +156,6 @@ export default function ProductReportFilters({
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [recentOpen, setRecentOpen] = useState(false);
   const recentMenuRef = useRef(null);
-  const panelRef = useRef(null);
   const datePickerRef = useRef(null);
   const extraMenuRef = useRef(null);
 
@@ -231,15 +225,7 @@ export default function ProductReportFilters({
     return () => document.removeEventListener('mousedown', onDoc);
   }, [extraMenuOpen]);
 
-  const presetLabel = DATE_PRESETS.find((p) => p.id === datePreset)?.label || 'Custom';
   const customIncomplete = isCustomRangeIncomplete(datePreset, draftStart, draftEnd);
-  const displayStart = datePreset === 'custom' ? draftStart : (range?.startDate || '');
-  const displayEnd = datePreset === 'custom' ? draftEnd : (range?.endDate || '');
-  const rangeText = useMemo(() => {
-    if (customIncomplete) return 'Select start & end dates';
-    if (!displayStart || !displayEnd) return '…';
-    return displayStart !== displayEnd ? `${displayStart} → ${displayEnd}` : displayStart;
-  }, [customIncomplete, displayStart, displayEnd]);
 
   const appliedChips = useMemo(
     () => buildChips(visibleFields, filters, filterOptions, range),
@@ -321,24 +307,6 @@ export default function ProductReportFilters({
     onClear?.();
   }, [onDatePresetChange, onRangeChange, onClear, timeZone]);
 
-  const handleAddFilter = useCallback(() => {
-    setBreakdownOpen(true);
-    setMobileFiltersOpen(true);
-    window.setTimeout(() => {
-      const section = document.getElementById(`${product}-inventory-filters`);
-      if (!section) {
-        panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        return;
-      }
-      section.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      const control = section.querySelector('.ms-control:not([disabled])');
-      if (control && !section.querySelector('.ms-is-open')) {
-        control.focus();
-        control.click();
-      }
-    }, isNarrow && !mobileFiltersOpen ? 120 : 0);
-  }, [product, isNarrow, mobileFiltersOpen]);
-
   const addExtraField = useCallback((key) => {
     setActiveExtraKeys((prev) => (prev.includes(key) ? prev : [...prev, key]));
     setExtraMenuOpen(false);
@@ -351,16 +319,6 @@ export default function ProductReportFilters({
     setDraftFilters((prev) => ({ ...prev, [key]: [] }));
   }, []);
 
-  const handleRemoveChip = useCallback((chip) => {
-    if (!chip?.field || chip.field === 'date' || chip.removable === false) return;
-    const current = filters[chip.field] || [];
-    const nextVals = current.filter((v) => v !== chip.value);
-    const next = { ...cloneFilters(filters), [chip.field]: nextVals };
-    setDraftFilters(next);
-    if (typeof onFiltersApply === 'function') onFiltersApply(next);
-    else onFilterChange?.(chip.field, nextVals);
-  }, [filters, onFilterChange, onFiltersApply]);
-
   const handleCompareMode = useCallback((mode) => {
     onCompareModeChange?.(mode);
     if (mode === 'custom' && (!compareStart || !compareEnd)) {
@@ -371,19 +329,6 @@ export default function ProductReportFilters({
       }
     }
   }, [onCompareModeChange, compareStart, compareEnd, range, onCompareStart, onCompareEnd]);
-
-  const handleCopyLink = useCallback(async () => {
-    const payload = typeof getSharePayload === 'function'
-      ? getSharePayload()
-      : {
-        preset: datePreset,
-        startDate: range?.startDate,
-        endDate: range?.endDate,
-        ...filters,
-      };
-    await copyReportLink(payload);
-    showToast({ message: 'Link copied — opens this exact report' });
-  }, [getSharePayload, datePreset, range, filters]);
 
   const handleApplySaved = useCallback((snapshot) => {
     const next = {};
@@ -432,12 +377,6 @@ export default function ProductReportFilters({
   });
 
   const applyDisabled = disabled || !canUseFilters || customIncomplete;
-  const inventoryTitle = 'Narrow it down (optional)';
-  const inventoryHint = product === 'adsense'
-    ? 'Only include certain sites, countries or platforms'
-    : enableExtraFilters
-      ? 'Pick apps, formats, countries or platforms. Use Add more filter for ad units, sources and mediation'
-      : 'Only include certain apps, formats, countries or platforms';
   const savedSnapshot = getSavedFilterSnapshot
     || (() => {
       const snap = {};
@@ -445,320 +384,104 @@ export default function ProductReportFilters({
       return snap;
     });
 
-  const dateTriggerText = datePreset === 'custom'
-    ? (draftStart && draftEnd
-      ? (draftStart === draftEnd ? draftStart : `${draftStart}  →  ${draftEnd}`)
-      : 'Select dates')
-    : `${presetLabel}${displayStart && displayEnd ? ` · ${rangeText}` : ''}`;
-  const filtersOpen = mobileFiltersOpen;
   const activeFilterCount = appliedChips.filter((c) => c.removable).length;
 
+  // Custom range from the calendar applies straight away (same as a preset), and is remembered in Recent.
+  const applyCustomRange = (sd, ed) => {
+    onDatePresetChange?.('custom');
+    setDraftStart(sd);
+    setDraftEnd(ed);
+    const next = { startDate: sd, endDate: ed };
+    onRangeChange?.(next);
+    persistRecent(next, filters, 'custom');
+  };
+  const showExtra = (key) => activeExtraKeys.includes(key);
+
   return (
-    <div className="product-filter-shell">
-      {/* Same panel markup / classes as the Google Ad Manager Reporting filter panel (Reporting.css .rp-*). */}
-      <div className="rp-filter-panel" ref={panelRef}>
-        <button
-          type="button"
-          className="rp-filter-toggle"
-          onClick={() => setMobileFiltersOpen((v) => !v)}
-          aria-expanded={filtersOpen}
-        >
-          <span className="rp-filter-toggle-left">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" /></svg>
-            Filters
-            {activeFilterCount > 0 && <span className="rp-filter-toggle-count">{activeFilterCount}</span>}
-          </span>
-          <span className="rp-filter-toggle-actions">
-            <svg className={`rp-filter-toggle-icon${filtersOpen ? ' open' : ''}`} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="18 15 12 9 6 15" /></svg>
-          </span>
-        </button>
-
-        {filtersOpen && canUseFilters && (
-          <div className="rp-filter-actions-bar rp-filter-actions-bar--top">
-            <div className="rp-filter-actions-left">
-              <button
-                type="button"
-                className="rp-btn rp-btn--primary"
-                onClick={applyFilter}
-                disabled={applyDisabled}
-                title={customIncomplete ? 'Select both start and end dates, then click Apply Filter' : ''}
-              >
-                Apply Filter
-              </button>
-              {savedPage ? (
-                <SavedFiltersBar
-                  page={savedPage}
-                  userId={userId}
-                  getSnapshot={savedSnapshot}
-                  onApply={handleApplySaved}
-                  canSave={canUseFilters}
-                  disabled={!canUseFilters || disabled}
-                />
-              ) : null}
-              {recentFilters.length > 0 ? (
-                <div className="filter-add-more" ref={recentMenuRef}>
-                  <button
-                    type="button"
-                    className="rp-btn rp-btn--sm"
-                    onClick={() => setRecentOpen((o) => !o)}
-                    disabled={disabled}
-                    aria-expanded={recentOpen}
-                    aria-haspopup="listbox"
-                  >
-                    ↺ Recent ({recentFilters.length})
-                  </button>
-                  {recentOpen ? (
-                    <ul className="filter-add-more-menu" role="listbox">
-                      {recentFilters.map((item) => (
-                        <li key={item.id} style={{ display: 'flex', alignItems: 'center' }}>
-                          <button
-                            type="button"
-                            role="option"
-                            style={{ flex: 1, textAlign: 'left' }}
-                            onClick={() => { handleApplyRecent(item); setRecentOpen(false); }}
-                          >
-                            {item.label}
-                          </button>
-                          <button
-                            type="button"
-                            aria-label="Remove from recent"
-                            title="Remove"
-                            style={{ flex: 'none', width: 28, textAlign: 'center' }}
-                            onClick={() => setRecentFilters(scopedRecent(removeRecentFilter(item.id, userId), product))}
-                          >
-                            ×
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                </div>
-              ) : null}
-            </div>
-          </div>
-        )}
-
-        {filtersOpen && (
-          <div className="rp-filter-body">
-            <div className="rp-filter-section">
-              <div className="rp-filter-section-title">
-                <span className="rp-step-num">1</span> Date Range
-              </div>
-              <div className="rp-date-selector" ref={datePickerRef}>
-                <button
-                  type="button"
-                  className={`rp-date-trigger${datePickerOpen ? ' open' : ''}`}
-                  onClick={() => setDatePickerOpen((v) => !v)}
-                  disabled={disabled || !canUseFilters}
-                >
-                  <svg className="rp-date-trigger-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
-                  <span className="rp-date-trigger-text">{dateTriggerText}</span>
-                  <svg className={`rp-date-trigger-chevron${datePickerOpen ? ' open' : ''}`} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
-                </button>
-                {datePickerOpen && (
-                  <div className="rp-date-popover">
-                    <div className="rp-date-popover-presets">
-                      <div className="rp-date-popover-label">Quick select</div>
-                      <div className="rp-date-popover-grid">
-                        {DATE_PRESETS.map((p) => (
-                          <button
-                            key={p.id}
-                            type="button"
-                            className={`rp-date-option${datePreset === p.id ? ' active' : ''}${p.id === 'custom' ? ' rp-date-option--custom' : ''}`}
-                            onClick={() => {
-                              applyPreset(p.id);
-                              if (p.id !== 'custom') setDatePickerOpen(false);
-                            }}
-                            disabled={disabled || !canUseFilters}
-                          >
-                            {p.id !== 'custom' && (
-                              <span className={`rp-date-option-radio${datePreset === p.id ? ' checked' : ''}`} />
-                            )}
-                            <span>{p.label}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    {datePreset === 'custom' && (
-                      <div className="rp-date-popover-custom">
-                        <div className="rp-date-popover-label">Custom range</div>
-                        <div className="rp-date-custom-row">
-                          <div className="rp-date-custom-field">
-                            <label htmlFor={`${product}-from`}>From</label>
-                            <input
-                              id={`${product}-from`}
-                              type="date"
-                              value={draftStart}
-                              disabled={disabled || !canUseFilters}
-                              max={draftEnd || undefined}
-                              onChange={(e) => { setDraftStart(e.target.value); onDatePresetChange?.('custom'); }}
-                            />
-                          </div>
-                          <span className="rp-date-custom-arrow">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
-                          </span>
-                          <div className="rp-date-custom-field">
-                            <label htmlFor={`${product}-to`}>To</label>
-                            <input
-                              id={`${product}-to`}
-                              type="date"
-                              value={draftEnd}
-                              disabled={disabled || !canUseFilters}
-                              min={draftStart || undefined}
-                              onChange={(e) => { setDraftEnd(e.target.value); onDatePresetChange?.('custom'); }}
-                            />
-                          </div>
-                        </div>
-                        <div className="rp-date-custom-actions">
-                          <button
-                            type="button"
-                            className="rp-btn rp-btn--primary rp-btn--sm"
-                            disabled={customIncomplete}
-                            onClick={() => setDatePickerOpen(false)}
-                            title="Closes this picker — click Apply Filter to run the report"
-                          >
-                            Done
-                          </button>
-                          <button type="button" className="rp-btn rp-btn--ghost rp-btn--sm" onClick={() => setDatePickerOpen(false)}>
-                            Cancel
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="rp-filter-divider" />
-
-            <div className="rp-filter-section" id={`${product}-inventory-filters`}>
-              <div className="rp-filter-section-title">
-                <span className="rp-step-num">2</span> Common Filters
-              </div>
-              {canUseFilters ? (
-                <>
-                  <div className="rp-filter-grid">
-                    {visibleFields.map((f) => {
-                      const isExtra = ADMOB_EXTRA_DIM_KEYS.includes(f.key);
-                      return (
-                        <div key={f.key} className="rp-filter-field">
-                          <label>
-                            <FilterFieldIcon name={f.icon} />
-                            {f.label}
-                            {isExtra ? (
-                              <button
-                                type="button"
-                                className="filter-field-remove"
-                                title={`Remove ${f.label} filter`}
-                                aria-label={`Remove ${f.label} filter`}
-                                onClick={() => removeExtraField(f.key)}
-                              >
-                                ×
-                              </button>
-                            ) : null}
-                          </label>
-                          <FilterHint label={f.label} />
-                          <MultiSelect
-                            options={filterOptions[f.key] || []}
-                            value={draftFilters[f.key] || []}
-                            onChange={(v) => setDraftFilters((prev) => ({ ...prev, [f.key]: v }))}
-                            placeholder={f.placeholder}
-                            disabled={disabled}
-                            searchable
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
-                  <p className="rp-filter-note">{inventoryHint}.</p>
-                  {enableExtraFilters && availableExtraFields.length > 0 ? (
-                    <div className="filter-add-more" ref={extraMenuRef}>
-                      <button
-                        type="button"
-                        className="rp-btn rp-btn--sm"
-                        onClick={() => setExtraMenuOpen((o) => !o)}
-                        disabled={disabled}
-                        aria-expanded={extraMenuOpen}
-                        aria-haspopup="listbox"
-                      >
-                        + Add more filter
-                      </button>
-                      {extraMenuOpen ? (
-                        <ul className="filter-add-more-menu" role="listbox">
-                          {availableExtraFields.map((f) => (
-                            <li key={f.key}>
-                              <button type="button" role="option" onClick={() => addExtraField(f.key)}>
-                                {f.label}
-                              </button>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : null}
-                    </div>
-                  ) : null}
-                </>
-              ) : (
-                <p className="rp-filter-disabled-note">Filters are disabled for your account.</p>
-              )}
-            </div>
-
-          </div>
-        )}
-
-        {appliedChips.length > 0 && (
-          <FilterChips
-            chips={appliedChips}
-            expanded={chipsExpanded}
-            onToggleExpand={() => setChipsExpanded((v) => !v)}
-            onAddFilter={canUseFilters ? handleAddFilter : undefined}
-            onRemove={canUseFilters ? handleRemoveChip : undefined}
-            onClearAll={canUseFilters ? resetAll : undefined}
-            title="Active filters"
-          />
-        )}
-
-        {filtersOpen && (
-          <div className="rp-filter-actions-bar">
-            <div className="rp-filter-actions-right">
-              <button
-                type="button"
-                className="rp-btn rp-btn--ghost rp-btn--danger rp-btn--sm"
-                onClick={resetAll}
-                disabled={disabled || !canUseFilters}
-              >
-                Reset all
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {showCompare ? (
-        <CompareRangeBar
+    <div className="ax-toolbar product-filter-shell">
+      <DateRangeBar
+        presets={DATE_PRESETS}
+        value={datePreset}
+        startDate={range?.startDate}
+        endDate={range?.endDate}
+        onSelect={applyPreset}
+        onCustomApply={applyCustomRange}
+        disabled={disabled || !canUseFilters}
+      />
+      {showCompare && (
+        <CompareMenu
           mode={compareMode}
           onModeChange={handleCompareMode}
           customStart={compareStart}
           customEnd={compareEnd}
           onCustomStart={onCompareStart}
           onCustomEnd={onCompareEnd}
-          disabled={disabled || !canUseFilters}
+          disabled={disabled}
         />
-      ) : null}
-
-      {canUseFilters ? (
-        <OnboardingGuide
-          visible
-          onPickDates={() => {
-            setMobileFiltersOpen(true);
-            setDatePickerOpen(true);
-            panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }}
-          onApply={() => {
-            if (!customIncomplete) applyFilter();
-          }}
-        />
-      ) : null}
+      )}
+      {canUseFilters && (
+        <FiltersMenu count={activeFilterCount} onApply={applyFilter} onClear={resetAll} applyDisabled={applyDisabled}>
+          {savedPage ? (
+            <FilterGroup title="Saved filters">
+              <SavedFiltersBar
+                page={savedPage}
+                userId={userId}
+                getSnapshot={savedSnapshot}
+                onApply={handleApplySaved}
+                canSave={canUseFilters}
+                disabled={disabled}
+              />
+            </FilterGroup>
+          ) : null}
+          {recentFilters.length > 0 && (
+            <FilterGroup title="Recent">
+              <div className="ax-chip-row">
+                {recentFilters.slice(0, 5).map((item) => (
+                  <span key={item.id} className="ax-chip is-action">
+                    <button type="button" className="ax-chip-main" onClick={() => handleApplyRecent(item)} title={item.label}>
+                      {item.label}
+                    </button>
+                    <button
+                      type="button"
+                      className="ax-chip-x"
+                      aria-label={`Remove ${item.label} from recent`}
+                      onClick={() => setRecentFilters(scopedRecent(removeRecentFilter(item.id, userId), product))}
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+            </FilterGroup>
+          )}
+          {[...coreFields, ...extraFields].map((f) => (
+            extraFields.includes(f) && !showExtra(f.key) ? null : (
+              <FilterGroup key={f.key} title={f.label}>
+                <MultiSelect
+                  options={filterOptions[f.key] || []}
+                  value={draftFilters[f.key] || []}
+                  onChange={(v) => setDraftFilters((prev) => ({ ...prev, [f.key]: v }))}
+                  placeholder={`All ${f.label.toLowerCase()}`}
+                  disabled={disabled}
+                  searchable
+                />
+                {extraFields.includes(f) && (
+                  <button type="button" className="ax-link-btn" onClick={() => removeExtraField(f.key)}>Remove</button>
+                )}
+              </FilterGroup>
+            )
+          ))}
+          {availableExtraFields.length > 0 && (
+            <FilterGroup title="More filters">
+              <div className="ax-chip-row">
+                {availableExtraFields.map((f) => (
+                  <button key={f.key} type="button" className="ax-chip is-add" onClick={() => addExtraField(f.key)}>+ {f.label}</button>
+                ))}
+              </div>
+            </FilterGroup>
+          )}
+        </FiltersMenu>
+      )}
     </div>
   );
 }

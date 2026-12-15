@@ -5,7 +5,7 @@ const DISPLAY_LIMIT = 20;
 const changeColor = (type) => {
   if (type === 'removed') return '#C4504A';
   if (type === 'added') return '#3F8F6B';
-  return '#3978F6';
+  return '#0F9D78';
 };
 
 const changePrefix = (type) => {
@@ -87,7 +87,7 @@ export function UserEditChangeSummary({ username, changes = [] }) {
         <div className="perm-change-empty">No changes made</div>
       ) : (
         <>
-          <div className="perm-change-block-title" style={{ color: '#3978F6', marginBottom: 6 }}>
+          <div className="perm-change-block-title" style={{ color: '#0F9D78', marginBottom: 6 }}>
             Changes ({changes.length})
           </div>
           <div className="perm-change-lines">

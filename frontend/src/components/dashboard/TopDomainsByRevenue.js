@@ -1,5 +1,4 @@
 import React from 'react';
-import ChartHeader from '../ui/ChartHeader';
 
 function money(v, currency = 'USD') {
   const sym = currency === 'INR' ? '₹' : '$';
@@ -8,41 +7,47 @@ function money(v, currency = 'USD') {
 }
 
 /**
- * Top Domains by Revenue — compact ranked list from the existing charts.revenue
- * domain-revenue data (the same data the previous "Revenue share" donut used).
+ * Top domains by revenue — ranked list from the existing charts.revenue domain-revenue data.
+ * The bar under each row is that row's value relative to the top row.
  */
 export default function TopDomainsByRevenue({
   rows = [],
   currency = 'USD',
   loading = false,
   limit = 5,
-  title = 'Top Domains by Revenue',
-  hint = 'Highest-earning domains for this period',
+  title = 'Top domains',
+  hint = 'by revenue',
   emptyText = 'No domain revenue recorded for this range.',
 }) {
   const ranked = [...rows]
     .filter((r) => r && r.name)
     .sort((a, b) => (Number(b.value) || 0) - (Number(a.value) || 0))
     .slice(0, limit);
+  const max = Math.max(...ranked.map((r) => Math.abs(Number(r.value) || 0)), 0);
 
   return (
-    <div className="chart-card">
-      <ChartHeader title={title} hint={hint} />
+    <section className="ax-card" aria-label={`${title} ${hint}`.trim()}>
+      <header className="ax-card-head">
+        <h2 className="ax-card-title">{title}</h2>
+        {hint ? <span className="ax-card-meta">{hint}</span> : null}
+      </header>
       {loading ? (
-        <div className="skeleton dash-skeleton-chart sm" />
+        <div className="ax-skel ax-skel-block" />
       ) : !ranked.length ? (
-        <p className="dash-chart-unavailable" role="status">{emptyText}</p>
+        <p className="ax-empty-note" role="status">{emptyText}</p>
       ) : (
-        <ol className="dash-top-list">
-          {ranked.map((row, idx) => (
-            <li key={row.name} className="dash-top-list-item">
-              <span className="dash-top-list-rank">{idx + 1}</span>
-              <span className="dash-top-list-name" title={row.name}>{row.name}</span>
-              <span className="dash-top-list-value">{money(row.value, currency)}</span>
+        <ol className="ax-rank">
+          {ranked.map((row) => (
+            <li key={row.name} className="ax-rank-row">
+              <span className="ax-rank-name" title={row.name}>{row.name}</span>
+              <span className="ax-rank-val">{money(row.value, currency)}</span>
+              <span className="ax-rank-bar" aria-hidden>
+                <i style={{ width: `${max > 0 ? Math.round((Math.abs(Number(row.value) || 0) / max) * 100) : 0}%` }} />
+              </span>
             </li>
           ))}
         </ol>
       )}
-    </div>
+    </section>
   );
 }

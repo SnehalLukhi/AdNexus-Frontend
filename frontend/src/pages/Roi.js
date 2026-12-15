@@ -1,15 +1,20 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useOutletContext, useSearchParams, Link } from 'react-router-dom';
+import { useNavigate, useOutletContext, useSearchParams, Link } from 'react-router-dom';
 import './Roi.css';
-import PageHeader from '../components/ui/PageHeader';
 import RoiCountryTreeTable from '../components/roi/RoiCountryTreeTable';
 import RoiDateTable from '../components/roi/RoiDateTable';
 import TimezoneSwitcher from '../components/ui/TimezoneSwitcher';
 import useReportTimezone from '../hooks/useReportTimezone';
 import RoiSummaryBoards from '../components/roi/RoiSummaryBoards';
 import RoiInventoryEarnOverview from '../components/roi/RoiInventoryEarnOverview';
-import CompareRangeBar from '../components/ui/CompareRangeBar';
+import CompareMenu from '../components/ax/CompareMenu';
+import DateRangeBar from '../components/ax/DateRangeBar';
+import { formatShort } from '../components/ax/RangeCalendar';
+import {
+  PageBar, ActionsMenu, FiltersMenu, FilterGroup,
+} from '../components/ax/PageBar';
+import { Link2, Receipt, Table2 } from 'lucide-react';
 import SavePresetButton from '../components/ui/SavePresetButton';
 import ThresholdAlertBanner from '../components/ui/ThresholdAlertBanner';
 import { adsAPI, roiAPI, usersAPI } from '../utils/api';
@@ -18,8 +23,6 @@ import { normalizeHostInput, isValidHost } from '../utils/filters/hostInput';
 import RoiCurrencySelect from '../components/roi/RoiCurrencySelect';
 import { useRoiDisplayCurrency } from '../utils/report/roiCurrency';
 import { addRoiSheet, sheetAccountId, useRoiSheets } from '../utils/report/roiSheets';
-import RoiFilterRow from '../components/roi/RoiFilterRow';
-import RoiFilterSection from '../components/roi/RoiFilterSection';
 import useFirebaseSiteDetect from '../hooks/useFirebaseSiteDetect';
 import {
   ALL_SENTINEL,
@@ -70,7 +73,6 @@ import {
   sumInventoryEarnFromBreakdown,
 } from '../utils/report/roiView';
 
-const ROI_TIP_KEY = 'adnexus.guide.roi.v1';
 const ROI_POLL_MS = 30 * 60 * 1000;
 
 // "All selected" App IDs still auto-link Firebase subdomains while the list has at most this many apps.
@@ -128,7 +130,8 @@ function roiLoadKeyFromApplied(applied, userId) {
   });
 }
 
-function RoiView() {
+function RoiView({ timezoneControl = null }) {
+  const navigate = useNavigate();
   const dispatch = useDispatch();
   const { user } = useAuth();
   const savedRaw = useSelector((s) => s.reports?.roi);
@@ -203,16 +206,6 @@ function RoiView() {
   const [error, setError] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(() => saved?.lastUpdated ?? null);
   const [fetchedAt, setFetchedAt] = useState(() => saved?.fetchedAt ?? null);
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  // "More filters" (Campaigns / App IDs / Subdomains) — collapsed by default, auto-expands
-  // once any of them is narrowed away from its "all selected" default.
-  const [moreFiltersOpen, setMoreFiltersOpen] = useState(false);
-  useEffect(() => {
-    const campaignsNarrowed = !isAllSelection(filterCampaignIds) && filterCampaignIds.length > 0;
-    const appsNarrowed = !isAllSelection(filterAppKeys) && filterAppKeys.length > 0;
-    const sitesNarrowed = filterSiteKeys.length > 0;
-    if (campaignsNarrowed || appsNarrowed || sitesNarrowed) setMoreFiltersOpen(true);
-  }, [filterCampaignIds, filterAppKeys, filterSiteKeys]);
 
   const [compareMode, setCompareMode] = useState(() => loadComparePrefs(user?.id).mode);
   const [compareStart, setCompareStart] = useState(() => loadComparePrefs(user?.id).startDate);
@@ -220,13 +213,6 @@ function RoiView() {
   const [priorSummary, setPriorSummary] = useState(null);
   const [thresholdBanners, setThresholdBanners] = useState([]);
   const [adsSyncHealth, setAdsSyncHealth] = useState(null);
-  const [showRoiTip, setShowRoiTip] = useState(() => {
-    try {
-      return localStorage.getItem(ROI_TIP_KEY) !== 'done';
-    } catch {
-      return true;
-    }
-  });
 
   const [showExpense, setShowExpense] = useState(false);
   const [expenseSharedDate, setExpenseSharedDate] = useState(() => endDate);
@@ -361,10 +347,6 @@ function RoiView() {
   }, [searchParams, user?.id, dateRestriction]);
 
   const customDatesIncomplete = isCustomRangeIncomplete(preset, startDate, endDate);
-  const presetLabel = useMemo(
-    () => DATE_PRESETS.find((p) => p.id === preset)?.label || 'Custom',
-    [preset]
-  );
 
   const siteOptions = useMemo(() => {
     const seen = new Set();
@@ -1079,15 +1061,6 @@ function RoiView() {
     }
   };
 
-  const dismissRoiTip = () => {
-    try {
-      localStorage.setItem(ROI_TIP_KEY, 'done');
-    } catch {
-      /* ignore */
-    }
-    setShowRoiTip(false);
-  };
-
   const onPreset = (p) => {
     if (dateFilterLocked) return;
     setPreset(p);
@@ -1155,6 +1128,22 @@ function RoiView() {
     persistLastFilters({ preset, startDate, endDate, targetType: ids.targetType });
     load(next);
   };
+
+  // Custom range from the calendar: set the dates, then run the normal Apply Filter once state has settled.
+  const pendingCustomRef = useRef(false);
+  const applyCustomRange = (sd, ed) => {
+    if (dateFilterLocked) return;
+    const r = clampDateRange(sd, ed, dateRestriction);
+    setPreset('custom');
+    setStartDate(r.startDate);
+    setEndDate(r.endDate);
+    pendingCustomRef.current = true;
+  };
+  useEffect(() => {
+    if (!pendingCustomRef.current) return;
+    pendingCustomRef.current = false;
+    applyFilter();
+  }, [preset, startDate, endDate]); // eslint-disable-line
 
   const reset = () => {
     const r = clampPresetRange('today', dateRestriction) || todayInit;
@@ -1445,323 +1434,172 @@ function RoiView() {
     [countryTargetBreakdown]
   );
 
+  const appliedRangeText = applied?.startDate
+    ? (applied.startDate === applied.endDate
+      ? formatShort(applied.startDate)
+      : `${formatShort(applied.startDate)} – ${formatShort(applied.endDate)}`)
+    : '';
+  const headerMeta = preset === 'custom' || dateFilterLocked ? null : appliedRangeText;
+  const activeFilterCount = ['accountIds', 'campaignIds', 'appKeys', 'siteKeys', 'countryCodes']
+    .filter((k) => Array.isArray(applied?.[k]) && applied[k].length > 0).length;
+
   return (
-    <div className="dashboard-page reporting-page roi-page roi-page--gam">
-      <PageHeader
-        title="ROI"
-        subtitle="Compare what you spent on ads and other costs with what you earned, to see your profit and return (ROI)."
-        summary={filterSummary}
-      >
+    <div className="dashboard-page reporting-page roi-page roi-page--gam ax-page">
+      <PageBar title="ROI" meta={headerMeta}>
+        {timezoneControl}
         <RoiCurrencySelect />
-        <button type="button" className="btn-outline-action" onClick={openExpenseForm}>
-          Add expenses
-        </button>
-        {sheetAccount ? (
-          existingSheet ? (
-            <Link className="btn-outline-action" to={`/roi/sheet/${existingSheet.id}`} title="This account already has a sheet in the sidebar">
-              Open sheet
-            </Link>
-          ) : (
-            <button type="button" className="btn-outline-action" onClick={addSheet} title="Add this Ads account as a sheet under ROI in the sidebar">
-              Add sheet
-            </button>
-          )
-        ) : null}
-        <button type="button" className="btn-outline-action" onClick={handleCopyLink}>
-          Copy link
-        </button>
+        {!dateFilterLocked && presetOptions.length > 0 && (
+          <DateRangeBar
+            presets={presetOptions}
+            value={preset}
+            startDate={applied?.startDate || startDate}
+            endDate={applied?.endDate || endDate}
+            onSelect={applyPreset}
+            onCustomApply={applyCustomRange}
+            minDate={dateRestriction?.startDate}
+            maxDate={dateRestriction?.endDate}
+          />
+        )}
+        <CompareMenu
+          mode={compareMode}
+          onModeChange={handleCompareMode}
+          customStart={compareStart}
+          customEnd={compareEnd}
+          onCustomStart={(v) => setCompareStart(clampDateValue(v, dateRestriction))}
+          onCustomEnd={(v) => setCompareEnd(clampDateValue(v, dateRestriction))}
+          minDate={dateRestriction?.startDate}
+          maxDate={dateRestriction?.endDate}
+        />
+        <FiltersMenu count={activeFilterCount} onApply={applyFilter} onClear={reset} applyDisabled={customDatesIncomplete}>
+          <FilterGroup title="Ads accounts">
+            <MultiSelect
+              options={roiAccountOptions}
+              value={filterAccountIds}
+              onChange={setFilterAccountIds}
+              placeholder={roiAccountOptions.length ? 'All accounts' : 'No Ads accounts connected'}
+              searchable
+              showSelectAll
+              selectAllLabel="Select all accounts"
+            />
+          </FilterGroup>
+          <FilterGroup title="Countries">
+            <MultiSelect
+              options={roiCountryOptions}
+              value={filterCountryCodes}
+              onChange={setFilterCountryCodes}
+              placeholder={roiCountriesLoading ? 'Loading…' : (roiCountryOptions.length ? 'All countries' : 'No country spend synced')}
+              disabled={!roiCountryOptions.length && !roiCountriesLoading}
+              loading={roiCountriesLoading}
+              searchable
+              showSelectAll
+              selectAllLabel="Select all countries"
+            />
+          </FilterGroup>
+          <FilterGroup title="Campaigns">
+            <MultiSelect
+              options={roiCampaignOptions}
+              value={filterCampaignIds}
+              onChange={setFilterCampaignIds}
+              placeholder="All campaigns"
+              disabled={!roiCampaignOptions.length && !roiCampaignsLoading}
+              loading={roiCampaignsLoading}
+              searchable
+              showSelectAll
+              selectAllLabel="Select all campaigns"
+            />
+          </FilterGroup>
+          <FilterGroup title="App IDs">
+            <MultiSelect
+              options={roiAppOptions}
+              value={filterAppKeys}
+              onChange={setFilterAppKeys}
+              placeholder={roiAppsLoading ? 'Loading…' : (roiAppOptions.length ? 'All apps' : 'No app campaigns found')}
+              disabled={!roiAppOptions.length && !roiAppsLoading}
+              loading={roiAppsLoading}
+              searchable
+              showSelectAll
+              selectAllLabel="Select all related apps"
+            />
+          </FilterGroup>
+          <FilterGroup title="Subdomains">
+            <MultiSelect
+              options={siteOptions}
+              value={filterSiteKeys}
+              onChange={setFilterSiteKeys}
+              placeholder={roiSitesLoading ? 'Loading…' : 'Pick or type a subdomain'}
+              loading={roiSitesLoading}
+              searchable
+              showSelectAll
+              selectAllLabel="Select all subdomains"
+              allowCustom
+              normalizeCustom={normalizeHostInput}
+              validateCustom={isValidHost}
+            />
+          </FilterGroup>
+          {firebaseDetect.notInGam?.length > 0
+            && collapseFullSelection(filterAccountIds, roiAccountOptions).length === 1
+            && !isAllSelection(filterSiteKeys) && (
+            <p className="ax-filter-note is-warn" role="alert">
+              Not in the GAM network:{' '}
+              {firebaseDetect.notInGam.map((n, i) => (
+                <span key={n.host}>{i > 0 ? ', ' : ''}<strong>{n.host}</strong></span>
+              ))}
+            </p>
+          )}
+          {firebaseDetect.loading && <p className="ax-filter-note" role="status">Finding subdomains…</p>}
+          {firebaseDetect.done && firebaseDetect.connected && firebaseDetect.missing > 0 && (
+            <p className="ax-filter-note" role="status">
+              {firebaseDetect.missing} app{firebaseDetect.missing === 1 ? ' has' : 's have'} no subdomain — pick one above.
+            </p>
+          )}
+          {roiCampaignsFallback || roiCountriesFallback ? (
+            <p className="ax-filter-note">Lists show the last 30 days, since the selected dates have no spend.</p>
+          ) : null}
+        </FiltersMenu>
         <SavePresetButton
           page={PRESET_PAGES.roi}
           userId={user?.id}
           getSnapshot={getPresetSnapshot}
-          variant="primary"
-          hint="Saves accounts, campaigns, app IDs, sites, and countries (not the date range)."
+          variant="ax"
+          hint="Saves accounts, campaigns, app IDs, sites and countries (not the dates)."
         />
-      </PageHeader>
+        <ActionsMenu
+          items={[
+            { label: 'Add expenses', icon: Receipt, onSelect: openExpenseForm },
+            sheetAccount && existingSheet
+              ? { label: 'Open sheet', icon: Table2, onSelect: () => navigate(`/roi/sheet/${existingSheet.id}`) }
+              : null,
+            sheetAccount && !existingSheet ? { label: 'Add as sheet', icon: Table2, onSelect: addSheet } : null,
+            { label: 'Copy link', icon: Link2, onSelect: handleCopyLink },
+          ]}
+        />
+      </PageBar>
       <RoiTimezoneNote info={earnTz} />
 
-      <CompareRangeBar
-        mode={compareMode}
-        onModeChange={handleCompareMode}
-        customStart={compareStart}
-        customEnd={compareEnd}
-        onCustomStart={(v) => setCompareStart(clampDateValue(v, dateRestriction))}
-        onCustomEnd={(v) => setCompareEnd(clampDateValue(v, dateRestriction))}
-        minDate={dateRestriction?.startDate}
-        maxDate={dateRestriction?.endDate}
-      />
-
-      {showRoiTip && (
-        <p className="form-note page-restriction-note" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-          <span>
-            Tip: choose your dates and filters, press Apply Filter, then use Compare to see what changed. Use Save preset to reuse this view later.
-          </span>
-          <button type="button" className="btn-reset" onClick={dismissRoiTip} aria-label="Dismiss tip">
-            Dismiss
-          </button>
-        </p>
-      )}
-
       {dateRestriction && (
-        <p className="form-note page-restriction-note">
+        <p className="ax-note">
           {dateFilterLocked
-            ? `Data locked to: ${formatDateRestrictionLabel(dateRestriction)}`
-            : `Allowed filter window: ${formatDateRestrictionLabel(dateRestriction)}`}
+            ? `Data locked to ${formatDateRestrictionLabel(dateRestriction)}`
+            : `Dates limited to ${formatDateRestrictionLabel(dateRestriction)}`}
         </p>
       )}
+
+      {!roiAccountOptions.length ? (
+        <div className="ax-notice">
+          <span>No Google Ads accounts connected.</span>
+          <Link className="ax-btn" to={user?.role === 'domain_user' ? '/my-ads' : '/admin?tab=ads'}>Connect accounts</Link>
+        </div>
+      ) : null}
+      {roiAccountOptions.length > 0 && roiAccountsWithSpendInRange === 0 ? (
+        <div className="ax-notice is-warn">
+          <span>No Ads spend synced for these dates yet.</span>
+        </div>
+      ) : null}
 
       <ThresholdAlertBanner
         items={thresholdBanners}
         onDismiss={(id) => setThresholdBanners((prev) => prev.filter((b) => b.id !== id))}
       />
-
-      <div className={`filter-card gam-report-shell ${filtersOpen ? 'filter-card-open' : ''}`}>
-        <div className="filter-card-head filter-card-head-sticky">
-          <button
-            type="button"
-            className="filter-card-title filter-card-toggle"
-            onClick={() => setFiltersOpen((v) => !v)}
-            aria-expanded={filtersOpen}
-          >
-            Filters {filtersOpen ? '▾' : '▸'}
-          </button>
-          <span className="roi-filter-summary" title="Filters currently applied">
-            {filterSummary ? `Showing ${filterSummary}` : 'Showing default dates'}
-          </span>
-          <div className="filter-actions filter-actions--desktop">
-            <button
-              type="button"
-              className="btn-generate"
-              onClick={applyFilter}
-              disabled={customDatesIncomplete}
-              title={customDatesIncomplete ? 'Select both start and end dates' : ''}
-            >
-              ✓ Apply Filter
-            </button>
-            <button type="button" className="btn-reset" title="Clear every filter and return to the default dates" onClick={reset}>↺ Clear all</button>
-          </div>
-        </div>
-
-        {filtersOpen && (
-          <div className="gam-report-settings">
-            <RoiFilterSection
-              title="Date range"
-              subtitle="Choose the days you want to look at"
-            >
-              <RoiFilterRow icon="calendar" label="Period">
-                <div className="roi-filter-date-toolbar">
-                  <div className="dash-date-display">
-                    <span className="dash-date-label">{presetLabel}</span>
-                    <span className="dash-date-range">
-                      {customDatesIncomplete
-                        ? 'Select start & end dates'
-                        : (startDate && endDate
-                          ? (startDate !== endDate ? `${startDate} → ${endDate}` : startDate)
-                          : '…')}
-                    </span>
-                  </div>
-                  {!dateFilterLocked && presetOptions.length > 0 && (
-                    <div className="preset-pills roi-filter-date-pills">
-                      {presetOptions.map((p) => (
-                        <button
-                          key={p.id}
-                          type="button"
-                          className={`preset-pill ${preset === p.id ? 'active' : ''}`}
-                          onClick={() => onPreset(p.id)}
-                        >
-                          {p.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </RoiFilterRow>
-              {!dateFilterLocked && preset === 'custom' && (
-                <div className="roi-filter-date-custom">
-                  <div className="filter-field">
-                    <label>Start date</label>
-                    <input
-                      type="date"
-                      value={startDate || ''}
-                      min={dateRestriction?.startDate || undefined}
-                      max={dateRestriction?.endDate || undefined}
-                      onChange={(e) => setStartDate(clampDateValue(e.target.value, dateRestriction))}
-                    />
-                  </div>
-                  <div className="filter-field">
-                    <label>End date</label>
-                    <input
-                      type="date"
-                      value={endDate || ''}
-                      min={dateRestriction?.startDate || undefined}
-                      max={dateRestriction?.endDate || undefined}
-                      onChange={(e) => setEndDate(clampDateValue(e.target.value, dateRestriction))}
-                    />
-                  </div>
-                </div>
-              )}
-            </RoiFilterSection>
-
-            <RoiFilterSection
-              title="Common filters"
-              subtitle="Accounts whose spend is counted, and the countries to narrow by."
-            >
-              <RoiFilterRow icon="accounts" label="Ads accounts">
-                <MultiSelect
-                  options={roiAccountOptions}
-                  value={filterAccountIds}
-                  onChange={setFilterAccountIds}
-                  placeholder={
-                    roiAccountOptions.length
-                      ? 'Search Ads accounts…'
-                      : 'No Ads accounts found — connect accounts under Admin → Google Ads accounts'
-                  }
-                  searchable
-                  showSelectAll
-                  selectAllLabel="Select all accounts"
-                />
-              </RoiFilterRow>
-              <RoiFilterRow icon="countries" label="Countries">
-                <MultiSelect
-                  options={roiCountryOptions}
-                  value={filterCountryCodes}
-                  onChange={setFilterCountryCodes}
-                  placeholder={
-                    roiCountriesLoading
-                      ? 'Loading countries from Ads…'
-                      : (roiCountryOptions.length
-                        ? 'Filter by user country (Ads spend)…'
-                        : 'No country spend synced yet — run Ads sync')
-                  }
-                  disabled={!roiCountryOptions.length && !roiCountriesLoading}
-                  loading={roiCountriesLoading}
-                  searchable
-                  showSelectAll
-                  selectAllLabel="Select all countries"
-                />
-              </RoiFilterRow>
-
-              <div className="roi-more-filters">
-                <button
-                  type="button"
-                  className="roi-more-filters-toggle"
-                  onClick={() => setMoreFiltersOpen((v) => !v)}
-                  aria-expanded={moreFiltersOpen}
-                >
-                  <svg className={`roi-more-filters-arrow${moreFiltersOpen ? ' open' : ''}`} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                  More filters
-                  <span className="roi-more-filters-sub">Campaigns, App IDs, Subdomains</span>
-                </button>
-                <div className={`roi-more-filters-panel${moreFiltersOpen ? ' is-open' : ''}`}>
-                  <div className="roi-more-filters-stack">
-                    <RoiFilterRow icon="campaigns" label="Campaigns">
-                      <MultiSelect
-                        options={roiCampaignOptions}
-                        value={filterCampaignIds}
-                        onChange={setFilterCampaignIds}
-                        placeholder="Paste campaign names, Enter to select…"
-                        disabled={!roiCampaignOptions.length && !roiCampaignsLoading}
-                        loading={roiCampaignsLoading}
-                        searchable
-                        showSelectAll
-                        selectAllLabel="Select all campaigns"
-                      />
-                    </RoiFilterRow>
-                    <RoiFilterRow icon="apps" label="App IDs">
-                      <MultiSelect
-                        options={roiAppOptions}
-                        value={filterAppKeys}
-                        onChange={setFilterAppKeys}
-                        placeholder={
-                          roiAppsLoading
-                            ? 'Loading apps from Ads…'
-                            : (roiAppOptions.length
-                              ? 'Apps from selected accounts/campaigns…'
-                              : 'No App Campaign package IDs found…')
-                        }
-                        disabled={!roiAppOptions.length && !roiAppsLoading}
-                        loading={roiAppsLoading}
-                        searchable
-                        showSelectAll
-                        selectAllLabel="Select all related apps"
-                      />
-                    </RoiFilterRow>
-                    <RoiFilterRow icon="sites" label="Subdomains">
-                      <MultiSelect
-                        options={siteOptions}
-                        value={filterSiteKeys}
-                        onChange={setFilterSiteKeys}
-                        placeholder={
-                          roiSitesLoading
-                            ? 'Loading GAM subdomains…'
-                            : (siteOptions.length
-                              ? 'Pick or type subdomains → Apply Filter to load their revenue (₹)…'
-                              : 'Type a subdomain, e.g. finance2.example.com')
-                        }
-                        loading={roiSitesLoading}
-                        searchable
-                        showSelectAll
-                        selectAllLabel="Select all subdomains"
-                        allowCustom
-                        normalizeCustom={normalizeHostInput}
-                        validateCustom={isValidHost}
-                      />
-                    </RoiFilterRow>
-                    {firebaseDetect.notInGam?.length > 0
-                      && collapseFullSelection(filterAccountIds, roiAccountOptions).length === 1
-                      && !isAllSelection(filterSiteKeys) && (
-                      <div className="roi-filter-hint roi-filter-hint-warn" role="alert">
-                        Not in the GAM network (no revenue to show):{' '}
-                        {firebaseDetect.notInGam.map((n, i) => (
-                          <span key={n.host}>
-                            {i > 0 ? ', ' : ''}
-                            <strong>{n.host}</strong>
-                            {` (${n.apps.slice(0, 3).join(', ')}${n.apps.length > 3 ? ` +${n.apps.length - 3}` : ''})`}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    {firebaseDetect.loading && (
-                      <div className="roi-filter-hint" role="status">Looking up subdomains from Firebase…</div>
-                    )}
-                    {firebaseDetect.done && firebaseDetect.connected && (firebaseDetect.linked > 0 || firebaseDetect.missing > 0) && (
-                      <div className="roi-filter-hint" role="status">
-                        {firebaseDetect.linked > 0 && `Firebase linked subdomains for ${firebaseDetect.linked} app${firebaseDetect.linked === 1 ? '' : 's'} automatically. `}
-                        {firebaseDetect.missing > 0 && `${firebaseDetect.missing} app${firebaseDetect.missing === 1 ? ' has' : 's have'} no subdomain in the latest version — pick one above if needed.`}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </RoiFilterSection>
-
-            <div className="roi-filter-notes">
-              {!roiAccountOptions.length ? (
-                <p className="form-note">
-                  No Google Ads accounts found. Connect accounts in <strong>Admin → Google Ads accounts</strong>,
-                  then run <strong>Sync</strong> so spend and campaigns are available.
-                </p>
-              ) : null}
-              {roiAccountOptions.length > 0 && roiAccountsWithSpendInRange === 0 ? (
-                <p className="form-note page-restriction-note">
-                  No Ads spend synced for <strong>{startDate === endDate ? startDate : `${startDate} → ${endDate}`}</strong> yet.
-                  Accounts still appear so you can filter — try <strong>Yesterday</strong> or sync Ads in Admin.
-                </p>
-              ) : null}
-              {roiCampaignsFallback ? (
-                <p className="form-note">
-                  No campaigns with spend on the selected date — showing campaigns from the last 30 days for picking.
-                </p>
-              ) : null}
-              {roiCountriesFallback ? (
-                <p className="form-note">
-                  No country spend on the selected date — showing countries from the last 30 days for picking.
-                </p>
-              ) : null}
-            </div>
-          </div>
-        )}
-      </div>
 
       {adsSyncHealth?.needsReconnect || (adsSyncHealth?.otherProblems || []).length > 0 ? (
         <div className="warn-card warn-card-partial" role="alert" style={{ marginTop: 12 }}>
@@ -1829,7 +1667,6 @@ function RoiView() {
       )}
 
       <section className="pg-group" aria-label="Summary">
-      <h3 className="pg-group-label">Summary</h3>
       <RoiSummaryBoards
         summary={summary}
         deltas={cardDeltas}
@@ -1851,23 +1688,11 @@ function RoiView() {
       </section>
 
       {summary.unmappedSpend > 0 && (
-        <div className="warn-card warn-card-partial" role="status" style={{ marginTop: 12 }}>
-          <div className="warn-card-main">
-            <div className="warn-card-left">
-              <div className="warn-card-icon-wrap"><span aria-hidden>i</span></div>
-              <div className="warn-card-body">
-                <div className="warn-card-title">Unmapped Ads spend</div>
-                <div className="warn-card-desc">
-                  {money(summary.unmappedSpend, spendCurrency)} in this range is not mapped to a site/app
-                  {summary.mappedSpend != null
-                    ? ` (${money(summary.mappedSpend, spendCurrency)} is in the table)`
-                    : ''}.
-                  {' '}Unmapped spend is hidden from the table and from Ads spend / ROI cards.
-                  Map campaigns in Admin → Google Ads accounts → Campaign mapping to include them.
-                </div>
-              </div>
-            </div>
-          </div>
+        <div className="ax-notice is-warn" role="status">
+          <span>
+            <strong>{money(summary.unmappedSpend, spendCurrency)}</strong> of Ads spend isn't mapped to a site or app, so it's left out of the totals.
+          </span>
+          {user?.role !== 'domain_user' ? <Link className="ax-btn" to="/admin?tab=ads">Map campaigns</Link> : null}
         </div>
       )}
 
@@ -1875,23 +1700,10 @@ function RoiView() {
         && !roiAccountOptions.length
         && !(Number(summary.adsSpend) > 0)
         && !(countryTargetBreakdown?.length || countryBreakdown?.length) && (
-        <div className="warn-card" role="status" style={{ marginTop: 12 }}>
-          <div className="warn-card-main">
-            <div className="warn-card-left">
-              <div className="warn-card-icon-wrap"><span aria-hidden>i</span></div>
-              <div className="warn-card-body">
-                <div className="warn-card-title">No Google Ads accounts in ROI</div>
-                <div className="warn-card-desc">
-                  Connect MCC / individual accounts in Admin → Google Ads accounts and enable Include in ROI.
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <div className="ax-empty" role="status">No Google Ads accounts are included in ROI yet.</div>
       )}
 
       <section className="pg-group" aria-label="Detailed breakdown">
-      <h3 className="pg-group-label">Detailed breakdown</h3>
       {singleAccountMode ? (
         <RoiDateTable
           dailyRows={countryTargetDailyBreakdown}
@@ -2030,20 +1842,17 @@ function RoiTimezoneNote({ info }) {
 /** ROI with the same timezone picker as the Dashboard and Reporting; each zone remounts the view so no numbers carry over. */
 export default function Roi() {
   const { tz, options, change } = useReportTimezone();
-  return (
-    <>
-      {options.options.length > 1 && (
-        <TimezoneSwitcher
-          networkTz={options.networkTz}
-          options={options.options}
-          value={tz}
-          hourlyFrom={options.hourlyFrom}
-          stale={Boolean(options.stale)}
-          dataUntil={options.dataUntil}
-          onChange={change}
-        />
-      )}
-      <RoiView key={tz || 'network'} />
-    </>
-  );
+  const timezoneControl = options.options.length > 1 ? (
+    <TimezoneSwitcher
+      networkTz={options.networkTz}
+      options={options.options}
+      value={tz}
+      hourlyFrom={options.hourlyFrom}
+      stale={Boolean(options.stale)}
+      dataUntil={options.dataUntil}
+      onChange={change}
+      compact
+    />
+  ) : null;
+  return <RoiView key={tz || 'network'} timezoneControl={timezoneControl} />;
 }

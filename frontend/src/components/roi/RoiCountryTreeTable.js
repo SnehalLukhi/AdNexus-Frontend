@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { ChevronRight } from 'lucide-react';
 import TableSearchBar from '../ui/TableSearchBar';
 import { useMedia } from '../../hooks/useMedia';
 import {
@@ -121,7 +122,7 @@ function TreeChevron({ open, hasChildren }) {
   }
   return (
     <span className={`roi-tree-chevron${open ? ' is-open' : ''}`} aria-hidden>
-      ▶
+      <ChevronRight size={14} strokeWidth={2} />
     </span>
   );
 }
@@ -405,21 +406,23 @@ export default function RoiCountryTreeTable({
                 aria-expanded={hasDays ? pkgOpen : undefined}
               >
                 <TreeChevron open={pkgOpen} hasChildren={hasDays} />
-                <span className="roi-tree-label-main">
-                  {pkg.hideIcon ? null : (
-                    <RoiTreeEntityIcon
-                      kind={pkg.targetType === 'site' || pkg.earnOnly ? 'site' : 'app'}
-                      label={pkg.label}
-                    />
-                  )}
-                  <span className="roi-tree-label-text">{pkg.label}</span>
+                <span className="roi-tree-body">
+                  <span className="roi-tree-line">
+                    {pkg.hideIcon ? null : (
+                      <RoiTreeEntityIcon
+                        kind={pkg.targetType === 'site' || pkg.earnOnly ? 'site' : 'app'}
+                        label={pkg.label}
+                      />
+                    )}
+                    <span className="roi-tree-label-text" title={pkg.label}>{pkg.label}</span>
+                    {hasDays ? (
+                      <span className="roi-tree-badge">{pkg.days.length} days</span>
+                    ) : null}
+                  </span>
+                  <span className="roi-tree-kind">
+                    {pkg.kindLabel || (pkg.targetType === 'site' || pkg.earnOnly ? 'Site' : 'Package')}
+                  </span>
                 </span>
-                <span className="roi-tree-kind">
-                  {pkg.kindLabel || (pkg.targetType === 'site' || pkg.earnOnly ? 'Site' : 'Package')}
-                </span>
-                {hasDays ? (
-                  <span className="roi-tree-badge">{pkg.days.length} days</span>
-                ) : null}
               </button>
             </td>
             <td data-label={COLS[1].label}>{pkg.dateLabel || '—'}</td>
@@ -438,7 +441,11 @@ export default function RoiCountryTreeTable({
                   : 'roi-tree-toggle roi-tree-toggle--date'}
                 >
                   <TreeChevron open={false} hasChildren={false} />
-                  <span className="roi-tree-label-text">{day.date}</span>
+                  <span className="roi-tree-body">
+                    <span className="roi-tree-line">
+                      <span className="roi-tree-label-text">{day.date}</span>
+                    </span>
+                  </span>
                 </div>
               </td>
               <td data-label={COLS[1].label}>{day.date || '—'}</td>
@@ -465,27 +472,29 @@ export default function RoiCountryTreeTable({
               aria-expanded={hasChildren ? countryOpen : undefined}
             >
               <TreeChevron open={countryOpen} hasChildren={hasChildren} />
-              <span className="roi-tree-label-main">
-                <RoiTreeEntityIcon
-                  kind={country.iconKind || topIconKind}
-                  code={country.countryCode}
-                  label={country.label}
-                />
-                <span className="roi-tree-label-text">{country.label}</span>
+              <span className="roi-tree-body">
+                <span className="roi-tree-line">
+                  <RoiTreeEntityIcon
+                    kind={country.iconKind || topIconKind}
+                    code={country.countryCode}
+                    label={country.label}
+                  />
+                  <span className="roi-tree-label-text" title={country.label}>{country.label}</span>
+                  {hasChildren ? (
+                    <span className="roi-tree-badge">{childBadge}</span>
+                  ) : null}
+                </span>
                 {country.subLabel ? (
                   <span className="roi-tree-kind">{country.subLabel}</span>
                 ) : null}
+                {(Number(country.appEarn) > 0 || Number(country.siteEarn) > 0) ? (
+                  <span className="roi-tree-earn-split" title="App earn + Site earn = total Earn">
+                    App {money(country.appEarn, spendCurrency)}
+                    <span className="roi-tree-sep" aria-hidden>·</span>
+                    Site {money(country.siteEarn, spendCurrency)}
+                  </span>
+                ) : null}
               </span>
-              {hasChildren ? (
-                <span className="roi-tree-badge">{childBadge}</span>
-              ) : null}
-              {(Number(country.appEarn) > 0 || Number(country.siteEarn) > 0) ? (
-                <span className="roi-tree-earn-split" title="App earn + Site earn = total Earn">
-                  App {money(country.appEarn, spendCurrency)}
-                  {' · '}
-                  Site {money(country.siteEarn, spendCurrency)}
-                </span>
-              ) : null}
             </button>
           </td>
           <td data-label={COLS[1].label}>{country.dateLabel || '—'}</td>
@@ -513,12 +522,16 @@ export default function RoiCountryTreeTable({
                     aria-expanded={hasPackages ? accountOpen : undefined}
                   >
                     <TreeChevron open={accountOpen} hasChildren={hasPackages} />
-                    <span className="roi-tree-label-text">
-                      {account.customerId && account.customerId !== account.label
-                        ? `${account.label} (${account.customerId})`
-                        : account.label}
+                    <span className="roi-tree-body">
+                      <span className="roi-tree-line">
+                        <span className="roi-tree-label-text">
+                          {account.customerId && account.customerId !== account.label
+                            ? `${account.label} (${account.customerId})`
+                            : account.label}
+                        </span>
+                      </span>
+                      <span className="roi-tree-kind">Ads account</span>
                     </span>
-                    <span className="roi-tree-kind">Ads account</span>
                   </button>
                 </td>
                 <td data-label={COLS[1].label}>{account.dateLabel || '—'}</td>
@@ -648,7 +661,18 @@ export default function RoiCountryTreeTable({
             {showTotals && !loading && !showEmptyPanel && filteredTree.length > 0 && (
               <tfoot>
                 <tr className="report-total-row">
-                  <td>Total</td>
+                  <td className="roi-tree-total">
+                    {/* same chevron + icon slots as the rows, so "Total" sits in the name column at any density */}
+                    <span className="roi-tree-toggle roi-tree-toggle--static">
+                      <TreeChevron open={false} hasChildren={false} />
+                      <span className="roi-tree-body">
+                        <span className="roi-tree-line">
+                          <span className="roi-tree-icon-slot" aria-hidden />
+                          <span className="roi-tree-label-text">Total</span>
+                        </span>
+                      </span>
+                    </span>
+                  </td>
                   {COLS.slice(1).map((col) => (
                     <td key={col.id} className={metricCellClass(totals, col.id) || undefined}>
                       {col.id === 'date' ? '—' : renderMetric(totals, col.id, spendCurrency)}

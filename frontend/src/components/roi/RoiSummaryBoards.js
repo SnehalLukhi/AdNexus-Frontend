@@ -1,27 +1,27 @@
 import React from 'react';
 import InfoTip from '../ui/InfoTip';
 import DataFreshness from '../ui/DataFreshness';
-import { KpiIcon, ArrowUpRight, ArrowDownRight } from '../ui/Icon';
+import { ArrowUpRight, ArrowDownRight } from '../ui/Icon';
 import { buildRoiSummaryGroups } from '../../utils/report/roiView';
 import { SkeletonBlock } from '../ui/Skeleton';
 import CountUp from '../ui/CountUp';
 
 const PLAIN_LABELS = {
   spend: 'Ad spend',
-  impressions: 'Ad views (impressions)',
+  impressions: 'Impressions',
   clicks: 'Clicks',
-  ctr: 'Click rate (CTR)',
-  ecpm: 'Cost per 1,000 views (eCPM)',
+  ctr: 'CTR',
+  ecpm: 'eCPM',
   earn: 'Earnings',
-  pSpend: 'Profit (earnings minus spend)',
-  roiSpend: 'ROI (profit as % of spend)',
+  pSpend: 'Profit',
+  roiSpend: 'ROI',
   other: 'Other expenses',
-  pExp: 'Profit after all expenses',
-  roiExp: 'ROI after all expenses',
+  pExp: 'Profit after expenses',
+  roiExp: 'ROI after expenses',
 };
 const PLAIN_TITLES = {
-  ads: { title: 'What you spent', hint: 'Google Ads spend and results' },
-  roi: { title: 'What you got back', hint: 'Only apps linked to your Ads' },
+  ads: { title: 'Ads', hint: null },
+  roi: { title: 'Return', hint: null },
 };
 
 function DeltaLine({ change, compareLabel, loading }) {
@@ -76,12 +76,7 @@ export default function RoiSummaryBoards({
   return (
     <div className={`roi-kpi-boards${loading ? ' is-loading' : ''}`}>
       {showLive && (
-        <div className="roi-kpi-boards-meta">
-          <span className="report-live">
-            <span className="dot-pulse" /> Live
-          </span>
-          <DataFreshness networkInfo={networkInfo} fetchedAt={fetchedAt} compact />
-        </div>
+        <DataFreshness networkInfo={networkInfo} fetchedAt={fetchedAt} compact onlyIssues />
       )}
 
       <div className="roi-kpi-boards-grid">
@@ -105,9 +100,6 @@ export default function RoiSummaryBoards({
                     className={`roi-kpi-metric${m.emphasis ? ' is-emphasis' : ''}${m.tone ? ` tone-${m.tone}` : ''}`}
                   >
                     <span className="roi-kpi-label">
-                      <span className="kpi-icon-badge kpi-icon-badge--sm" aria-hidden>
-                        <KpiIcon name={m.key} size={13} />
-                      </span>
                       {m.label}
                     </span>
                     <span

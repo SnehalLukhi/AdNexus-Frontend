@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useDispatch } from 'react-redux';
@@ -8,15 +8,15 @@ import { authSuccess } from '../../store/actions/authActions';
 import { clearReportPages } from '../../store/slices/reportSlice';
 import { usePermissions } from '../../hooks/usePermissions';
 import { NO_DOMAINS_MSG, NO_DOMAINS_TITLE, hasAssignedInventory, canManageUsers } from '../../utils/permissions';
-import BrandLogo from '../ui/BrandLogo';
+import { BrandMark } from '../ui/BrandLogo';
 import ToastStack from '../ui/ToastStack';
 import CommandPalette from '../ui/CommandPalette';
-import DataFreshness from '../ui/DataFreshness';
-import ProductSwitcher from '../ui/ProductSwitcher';
 import { ConfirmDialogHost } from '../../hooks/useConfirmDialog';
 import { rememberLastRoute } from '../../utils/lastRoute';
 import { APP_TIMEZONE } from '../../utils/datetime';
 import { buildFreshnessLabel, buildPublisherFreshnessLabel, relativeFreshness } from '../../utils/dataFreshness';
+import WorkspaceSwitcher from './WorkspaceSwitcher';
+import UserMenu from './UserMenu';
 import { applyTheme, isDarkTheme, readStoredTheme } from '../../utils/theme';
 import { getUserFacingMessage, logErrorForDebug } from '../../utils/userFacingError';
 import { syncPresetsFromServer } from '../../utils/reportPresets';
@@ -34,36 +34,14 @@ import {
 } from '../../utils/productWorkspace';
 import {
   NavIcon,
-  Sun,
-  Moon,
   PanelLeftClose,
   PanelLeftOpen,
   Menu,
   X,
-  LogOut,
-  Settings,
-  UserRound,
-  Table2,
   ShieldAlert,
 } from '../ui/Icon';
+import { ChevronDown, Search } from 'lucide-react';
 
-// Plain-language description of each sidebar page (shown as tooltip + under the page name in the top bar).
-const NAV_HINTS = {
-  dashboard: 'Your earnings and traffic at a glance',
-  reporting: 'Build detailed reports and export them',
-  roi: 'Compare ad spend with earnings to see profit',
-  apps: 'Performance of each app, with its own detail page',
-  'app-building': 'What competitors are building and launching, in one place',
-  websites: 'Ad revenue, spend and profit for every site, by partner and ad exchange',
-  'my-ads': 'Your Google Ads accounts and campaigns',
-  presets: 'Saved reports and filters you can reopen',
-  'ai-forecast': 'Expected earnings for the coming days',
-  'ai-report': 'A weekly summary of what changed',
-  admin: 'Manage users, permissions and connections',
-  team: 'Manage the people on your team',
-  'domain-user': 'Your profile and what you can access',
-  help: 'How things work and who to ask',
-};
 // Sidebar sections: related pages sit together, each under a short caption.
 const NAV_GROUPS = [
   { id: 'overview', label: 'Overview', pages: ['dashboard', 'admob-dashboard', 'adsense-dashboard'] },
@@ -89,7 +67,6 @@ const BOTTOM_NAV_PRIORITY = [
   'apps', 'my-ads',
 ];
 const BOTTOM_NAV_MAX = 4;
-const navHint = (to) => NAV_HINTS[String(to || '').split('/').filter(Boolean).pop()] || '';
 
 const FOCUS_KEY = 'adnexus.focusMode';
 const ADMOB_ACCOUNT_KEY = 'adnexus.admobViewAccountId';
@@ -161,7 +138,6 @@ export default function Layout() {
   const [viewClientId, setViewClientId] = useState(null);
   const [switchingNetwork, setSwitchingNetwork] = useState(false);
   const [verDismissed, setVerDismissed] = useState(false);
-  const [userOpen, setUserOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(readFocusMode);
   // ROI sheets (one per Ads account, added by an admin) list under ROI in the sidebar.
@@ -182,7 +158,6 @@ export default function Layout() {
   const [viewAdmobAccountId, setViewAdmobAccountId] = useState(() => (
     isAdmin ? readStoredAdmobAccountId() : null
   ));
-  const userRef = useRef(null);
 
   // Bring saved presets in from the server (and upload any that exist only in this browser).
   useEffect(() => {
@@ -335,14 +310,6 @@ export default function Layout() {
     }
   }, [accountNetworks, viewClientId, dispatch, refreshNetworkInfo]);
 
-  useEffect(() => {
-    const onClick = (e) => {
-      if (userRef.current && !userRef.current.contains(e.target)) setUserOpen(false);
-    };
-    document.addEventListener('mousedown', onClick);
-    return () => document.removeEventListener('mousedown', onClick);
-  }, []);
-
   useEffect(() => { setMenuOpen(false); }, [location.pathname]);
 
   useEffect(() => {
@@ -376,10 +343,9 @@ export default function Layout() {
 
   const handleLogout = () => {
     logout();
-    setUserOpen(false);
     navigate('/login', { replace: true, state: { resetKey: Date.now() } });
   };
-  const go = (to) => { navigate(to); setUserOpen(false); };
+  const go = (to) => { navigate(to); setMenuOpen(false); };
   const profileRoute = isAdmin ? '/admin' : (canPage('domain-user') ? '/domain-user' : null);
   const goProfile = () => {
     if (profileRoute) go(profileRoute);
@@ -491,7 +457,6 @@ export default function Layout() {
     if (selected) setPublisherAccountLabel(admobAccountLabel(selected));
   }, [admobAccounts]);
 
-  const initial = (user?.username || 'U').charAt(0).toUpperCase();
   const navItems = navItemsForProduct(activeProduct).filter((i) => {
     if (i.requiresAi && !aiEnabled) return false;
     if (i.adminOnly) return isAdmin;
@@ -520,32 +485,11 @@ export default function Layout() {
     (i) => location.pathname === i.to || location.pathname.startsWith(`${i.to}/`)
   );
 
-  // Breadcrumb label: the sidebar item whose route best (longest) matches the current path.
-  const currentNavLabel = (() => {
-    const path = location.pathname;
-    let best = null;
-    navItems.forEach((i) => {
-      if (path === i.to || path.startsWith(`${i.to}/`)) {
-        if (!best || i.to.length > best.to.length) best = i;
-      }
-    });
-    return best ? best.label : '';
-  })();
-  const currentNavHint = (() => {
-    const path = location.pathname;
-    let best = null;
-    navItems.forEach((i) => {
-      if ((path === i.to || path.startsWith(`${i.to}/`)) && (!best || i.to.length > best.to.length)) best = i;
-    });
-    return best ? navHint(best.to) : '';
-  })();
-
   const noInventoryAssigned = !!user && user.role !== 'admin' && !hasAssignedInventory(user)
     && activeProduct === 'gam';
   const noAccess = !!user && !isAdmin && (!hasAnyPage || noInventoryAssigned);
   const authError = activeProduct === 'gam' && !isMock && networkInfo?.authError;
   const liveText = statusLabel(isMock, authError);
-  const liveClass = `live-dot header-live${isMock ? ' is-mock' : ''}${authError ? ' is-auth-error' : ''}`;
   const currencyCode = networkInfo?.currencyCode || 'USD';
   const tzShort = APP_TIMEZONE === 'Asia/Singapore' ? 'SGT' : APP_TIMEZONE;
   const publisherSyncAt = publisherFreshness?.lastSyncAt || null;
@@ -583,364 +527,228 @@ export default function Layout() {
       ? `${networkInfo.displayName || 'Network'}${networkInfo.networkCode ? ` · ${networkInfo.networkCode}` : ''}`
       : '');
 
-  return (
-    <div className={`app app-shell${focusMode ? ' is-focus-mode' : ''}`}>
-      {isMock && (
-        <div className="status-banner status-banner--mock" role="status">
-          <strong>Mock mode</strong>
-          <span>Showing sample data. Add live ad network credentials and restart the backend to load real metrics.</span>
-        </div>
-      )}
+  // Workspace scope for the switcher: GAM network (admin) or AdMob account (admin), else a static label.
+  const workspaceScope = (() => {
+    if (activeProduct === 'gam') {
+      if (!showNetworkChrome) return null;
+      return {
+        title: 'Network',
+        label: networkLabelText,
+        options: canSwitchNetwork ? accountNetworks.map((n) => ({ id: n.id, label: networkOptionLabel(n) })) : [],
+        value: viewClientId || activeNetwork?.id || '',
+        onChange: canSwitchNetwork ? switchNetwork : undefined,
+        disabled: switchingNetwork,
+      };
+    }
+    if (activeProduct === 'admob') {
+      return {
+        title: 'AdMob account',
+        label: admobAccountLabel(activeAdmobAccount) || publisherAccountLabel || 'AdMob',
+        options: canSwitchAdmobAccount ? admobAccounts.map((a) => ({ id: a.id, label: admobAccountLabel(a) })) : [],
+        value: viewAdmobAccountId || activeAdmobAccount?.id || '',
+        onChange: canSwitchAdmobAccount ? switchAdmobAccount : undefined,
+      };
+    }
+    return { title: 'AdSense account', label: publisherAccountLabel || 'AdSense', options: [] };
+  })();
 
+  const userLinks = [
+    isAdmin ? { label: 'Admin settings', icon: 'admin', onSelect: () => go('/admin') } : null,
+    canManageUsers(user) ? { label: 'Manage team', icon: 'team', onSelect: () => go('/team') } : null,
+    canPage('domain-user') ? { label: 'My profile', icon: 'profile', onSelect: () => go('/domain-user') } : null,
+    { label: 'Google Sheets', icon: 'sheets', onSelect: () => go('/google-sheets') },
+  ].filter(Boolean);
+
+  const syncText = (() => {
+    if (isMock) return 'Sample data';
+    if (authError) return 'Offline';
+    if (activeProduct === 'gam' && networkInfo?.gamLastSyncedAt) return `Synced ${relativeFreshness(networkInfo.gamLastSyncedAt) || '—'}`;
+    if (activeProduct !== 'gam' && publisherSyncAt) return `Synced ${relativeFreshness(publisherSyncAt) || '—'}`;
+    return liveText;
+  })();
+  const syncTone = isMock ? 'is-mock' : (authError ? 'is-error' : 'is-live');
+
+  // Small divider in the flat nav between the analytics pages and the manage / help pages.
+  const MANAGE_PAGES = ['admin', 'team', 'domain-user', 'help'];
+  const firstManageIdx = navItems.findIndex((i) => MANAGE_PAGES.includes(i.page));
+
+  return (
+    <div className={`ax-app${focusMode ? ' is-rail' : ''}${menuOpen ? ' is-drawer-open' : ''}`}>
       {authError && (
-        <div className="status-banner status-banner--auth" role="alert">
+        <div className="ax-banner is-error" role="alert">
           <strong>Connection issue</strong>
-          <span className="status-banner-text">{networkInfo.authError}</span>
+          <span className="ax-banner-text">{networkInfo.authError}</span>
           {isAdmin && (
-            <button
-              type="button"
-              className="status-banner-action"
-              onClick={() => go('/admin?oauth=1')}
-            >
-              Open Client settings
+            <button type="button" className="ax-banner-action" onClick={() => go('/admin?oauth=1')}>
+              Open client settings
             </button>
           )}
         </div>
       )}
 
       {showVerWarn && (
-        <div className={`status-banner status-banner--version${verStatus === 'sunset' ? ' is-critical' : ''}`} role="status">
-          <span className="status-banner-text">{verMessage}</span>
-          <button type="button" className="status-banner-close" onClick={() => setVerDismissed(true)} aria-label="Dismiss">✕</button>
+        <div className={`ax-banner ${verStatus === 'sunset' ? 'is-error' : 'is-warn'}`} role="status">
+          <span className="ax-banner-text">{verMessage}</span>
+          <button type="button" className="ax-banner-close" onClick={() => setVerDismissed(true)} aria-label="Dismiss">
+            <X size={14} strokeWidth={2} />
+          </button>
         </div>
       )}
 
       {menuOpen && (
-        <button
-          type="button"
-          className="sidebar-backdrop"
-          aria-label="Close menu"
-          onClick={() => setMenuOpen(false)}
-        />
+        <button type="button" className="ax-scrim" aria-label="Close menu" onClick={() => setMenuOpen(false)} />
       )}
 
-      <div className="app-shell-body">
-        <aside className={`app-sidebar app-sidebar--${activeProduct} ${menuOpen ? 'open' : ''}${focusMode ? ' is-collapsed' : ''}`}>
-          <div className="sidebar-top">
-            <BrandLogo showTitle={!focusMode} markSize={focusMode ? 26 : 28} />
-            {allowedProducts.length > 1 && (
-              <ProductSwitcher
-                productId={activeProduct}
-                onChange={handleProductChange}
-                compact={focusMode}
-                allowedProductIds={allowedProducts}
-              />
-            )}
-            {!focusMode && activeProduct === 'gam' && showNetworkChrome && (
-              canSwitchNetwork ? (
-                <label className="network-switch-wrap" title="Switch network for Dashboard & Reporting">
-                  <span className="sr-only">Active network</span>
-                  <select
-                    className="network-label network-switch"
-                    value={viewClientId || activeNetwork?.id || ''}
-                    disabled={switchingNetwork}
-                    onChange={(e) => switchNetwork(e.target.value)}
-                    aria-label="Switch network"
-                  >
-                    {accountNetworks.map((n) => (
-                      <option key={n.id} value={n.id}>{networkOptionLabel(n)}</option>
-                    ))}
-                  </select>
-                </label>
-              ) : (
-                <span className="network-label" title={networkInfo?.networkCode ? `Network ${networkInfo.networkCode}` : undefined}>
-                  {networkLabelText || (networkInfo?.displayName
-                    ? `${networkInfo.displayName}${networkInfo.networkCode ? ` · ${networkInfo.networkCode}` : ''}`
-                    : '')}
-                </span>
-              )
-            )}
-            {!focusMode && activeProduct === 'admob' && (
-              canSwitchAdmobAccount ? (
-                <label className="network-switch-wrap" title="Switch AdMob account (admin)">
-                  <span className="sr-only">Active AdMob account</span>
-                  <select
-                    className="network-label network-switch"
-                    value={viewAdmobAccountId || activeAdmobAccount?.id || ''}
-                    onChange={(e) => switchAdmobAccount(e.target.value)}
-                    aria-label="Switch AdMob account"
-                  >
-                    {admobAccounts.map((a) => (
-                      <option key={a.id} value={a.id}>{admobAccountLabel(a)}</option>
-                    ))}
-                  </select>
-                </label>
-              ) : (
-                <span className="network-label" title="AdMob account">
-                  {admobAccountLabel(activeAdmobAccount) || publisherAccountLabel || 'AdMob'}
-                </span>
-              )
-            )}
-            {!focusMode && activeProduct === 'adsense' && (
-              <span className="network-label" title="AdSense account">
-                {publisherAccountLabel || 'AdSense'}
-              </span>
-            )}
-            {!focusMode && (
-              <span className="context-chip context-chip--sidebar" title={`${productMeta.fullLabel} · ${currencyCode} · ${APP_TIMEZONE}`}>
-                {currencyCode} · {tzShort}
-              </span>
-            )}
+      <div className="ax-frame">
+        <aside className={`ax-side${menuOpen ? ' is-open' : ''}`} aria-label="Main navigation">
+          <div className="ax-side-head">
+            <div className="ax-brand">
+              <BrandMark size={24} className="ax-logo" />
+              {!focusMode && <span className="ax-brand-name">AdNexus</span>}
+            </div>
+            <button type="button" className="ax-iconbtn ax-drawer-close" aria-label="Close menu" onClick={() => setMenuOpen(false)}>
+              <X size={16} strokeWidth={1.75} />
+            </button>
           </div>
 
-          <nav className="sidebar-nav">
+          <WorkspaceSwitcher
+            productId={activeProduct}
+            allowedProductIds={allowedProducts}
+            onProductChange={handleProductChange}
+            scope={workspaceScope}
+            currency={currencyCode}
+            timezone={tzShort}
+            collapsed={focusMode}
+          />
+
+          <nav className="ax-nav">
             {navItems.map((item, idx) => {
-              const groupIdx = navGroupIndex(item.page);
-              const caption = (idx === 0 || navGroupIndex(navItems[idx - 1].page) !== groupIdx) && NAV_GROUPS[groupIdx]
-                ? <div className="nav-section-label" role="presentation">{NAV_GROUPS[groupIdx].label}</div>
-                : null;
+              const divider = idx === firstManageIdx && idx > 0 ? <div className="ax-nav-sep" role="separator" /> : null;
               const hasSheets = item.to === '/roi' && activeProduct === 'gam' && roiSheets.length > 0;
               const link = (
                 <NavLink
                   key={item.to}
                   to={item.to}
                   end={hasSheets}
-                  title={navHint(item.to) ? `${item.label} — ${navHint(item.to)}` : item.label}
-                  className={({ isActive }) => `nav-btn ${isActive ? 'active' : ''}`}
+                  title={focusMode ? item.label : undefined}
+                  className={({ isActive }) => `ax-nav-link${isActive ? ' is-active' : ''}`}
                   onClick={() => setMenuOpen(false)}
                 >
-                  <span className="nav-btn-icon" aria-hidden>
-                    <NavIcon page={item.page} size={focusMode ? 20 : 18} />
-                  </span>
-                  <span className="nav-btn-label">{item.label}</span>
+                  <NavIcon page={item.page} size={17} />
+                  <span className="ax-nav-label">{item.label}</span>
                 </NavLink>
               );
-              if (!hasSheets) return <React.Fragment key={item.to}>{caption}{link}</React.Fragment>;
+              if (!hasSheets) return <React.Fragment key={item.to}>{divider}{link}</React.Fragment>;
               const open = roiOpen || location.pathname.startsWith('/roi/sheet/');
               return (
                 <React.Fragment key={item.to}>
-                {caption}
-                <div className="nav-group">
-                  <div className="nav-group-row">
-                    {link}
-                    {!focusMode ? (
-                      <button
-                        type="button"
-                        className={`nav-group-toggle${open ? ' is-open' : ''}`}
-                        onClick={toggleRoiOpen}
-                        aria-expanded={open}
-                        aria-label={open ? 'Hide ROI sheets' : 'Show ROI sheets'}
-                        title={open ? 'Hide ROI sheets' : 'Show ROI sheets'}
-                      >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                          <polyline points="6 9 12 15 18 9" />
-                        </svg>
-                      </button>
-                    ) : null}
-                  </div>
-                  {open && !focusMode ? (
-                    <div className="nav-sub">
-                      {roiSheets.length > 1 ? (
-                        <NavLink
-                          to={`/roi/sheet/${COMBINED_SHEET_ID}`}
-                          title={COMBINED_SHEET_TITLE}
-                          className={({ isActive }) => `nav-btn nav-sub-btn ${isActive ? 'active' : ''}`}
-                          onClick={() => setMenuOpen(false)}
+                  {divider}
+                  <div className="ax-nav-group">
+                    <div className="ax-nav-row">
+                      {link}
+                      {!focusMode && (
+                        <button
+                          type="button"
+                          className={`ax-nav-toggle${open ? ' is-open' : ''}`}
+                          onClick={toggleRoiOpen}
+                          aria-expanded={open}
+                          aria-label={open ? 'Hide ROI sheets' : 'Show ROI sheets'}
                         >
-                          <span className="nav-btn-label">{COMBINED_SHEET_TITLE}</span>
-                        </NavLink>
-                      ) : null}
-                      {roiSheets.map((sheet) => (
-                        <NavLink
-                          key={sheet.id}
-                          to={`/roi/sheet/${sheet.id}`}
-                          title={sheetName(sheet)}
-                          className={({ isActive }) => `nav-btn nav-sub-btn ${isActive ? 'active' : ''}`}
-                          onClick={() => setMenuOpen(false)}
-                        >
-                          <span className="nav-btn-label">{sheetName(sheet)}</span>
-                        </NavLink>
-                      ))}
+                          <ChevronDown size={14} strokeWidth={2} aria-hidden />
+                        </button>
+                      )}
                     </div>
-                  ) : null}
-                </div>
+                    {open && !focusMode && (
+                      <div className="ax-nav-sub">
+                        {roiSheets.length > 1 && (
+                          <NavLink
+                            to={`/roi/sheet/${COMBINED_SHEET_ID}`}
+                            className={({ isActive }) => `ax-nav-sublink${isActive ? ' is-active' : ''}`}
+                            onClick={() => setMenuOpen(false)}
+                          >
+                            {COMBINED_SHEET_TITLE}
+                          </NavLink>
+                        )}
+                        {roiSheets.map((sheet) => (
+                          <NavLink
+                            key={sheet.id}
+                            to={`/roi/sheet/${sheet.id}`}
+                            title={sheetName(sheet)}
+                            className={({ isActive }) => `ax-nav-sublink${isActive ? ' is-active' : ''}`}
+                            onClick={() => setMenuOpen(false)}
+                          >
+                            {sheetName(sheet)}
+                          </NavLink>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </React.Fragment>
               );
             })}
           </nav>
 
-          <div className="sidebar-foot">
-            <AiAlertsBell isAdmin={isAdmin} collapsed={focusMode} />
+          <div className="ax-side-foot">
+            <UserMenu
+              username={user?.username}
+              roleLabel={isAdmin ? 'Administrator' : 'Domain user'}
+              collapsed={focusMode}
+              darkMode={darkMode}
+              onToggleTheme={toggleDarkMode}
+              onProfile={profileRoute ? goProfile : null}
+              links={userLinks}
+              onLogout={handleLogout}
+            />
             <button
               type="button"
-              className="sidebar-focus-toggle"
-              onClick={toggleDarkMode}
-              title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-              aria-pressed={darkMode}
-            >
-              <span className="sidebar-toggle-icon" aria-hidden>
-                {darkMode ? <Sun size={16} strokeWidth={1.75} /> : <Moon size={16} strokeWidth={1.75} />}
-              </span>
-              <span className="sidebar-focus-label">{darkMode ? 'Light' : 'Dark'}</span>
-            </button>
-            <button
-              type="button"
-              className="sidebar-focus-toggle"
+              className="ax-iconbtn ax-rail-toggle"
               onClick={toggleFocusMode}
-              title={focusMode ? 'Expand sidebar ([)' : 'Focus mode — more chart width ([)'}
+              title={focusMode ? 'Expand sidebar ([)' : 'Collapse sidebar ([)'}
+              aria-label={focusMode ? 'Expand sidebar' : 'Collapse sidebar'}
               aria-pressed={focusMode}
             >
-              <span className="sidebar-toggle-icon" aria-hidden>
-                {focusMode
-                  ? <PanelLeftOpen size={16} strokeWidth={1.75} />
-                  : <PanelLeftClose size={16} strokeWidth={1.75} />}
-              </span>
-              <span className="sidebar-focus-label">{focusMode ? 'Expand' : 'Focus'}</span>
+              {focusMode ? <PanelLeftOpen size={16} strokeWidth={1.75} /> : <PanelLeftClose size={16} strokeWidth={1.75} />}
             </button>
-            <div className={liveClass} title={freshnessTitle}>
-              <span className="dot-pulse" />
-              <span className="live-dot-label">{liveText}</span>
-              {!focusMode && !authError && activeProduct === 'gam' && networkInfo
-                && (networkInfo.gamLastSyncedAt || networkInfo.adsLastSyncedAt) && (
-                <DataFreshness networkInfo={networkInfo} tzLabel={tzShort} compact className="live-dot-fresh" />
-              )}
-              {!focusMode && !authError && (activeProduct === 'admob' || activeProduct === 'adsense')
-                && publisherSyncAt && (
-                <span
-                  className="data-freshness data-freshness--compact live-dot-fresh"
-                  title={new Date(publisherSyncAt).toLocaleString()}
-                >
-                  Synced {relativeFreshness(publisherSyncAt) || '—'}
-                </span>
-              )}
-            </div>
-            <div className="user-menu" ref={userRef}>
-              <button type="button" className="user-btn" onClick={() => setUserOpen(o => !o)} title={user?.username}>
-                <span className="user-avatar">{initial}</span>
-                <span className="user-name">{user?.username}</span>
-                <span className="user-caret">▾</span>
-              </button>
-              {userOpen && (
-                <div className="user-dropdown user-dropdown-sidebar">
-                  <button
-                    type="button"
-                    className="user-dd-head user-dd-head-btn"
-                    onClick={goProfile}
-                    disabled={!profileRoute}
-                    title={profileRoute ? 'Open profile' : undefined}
-                  >
-                    <span className="user-avatar lg">{initial}</span>
-                    <div>
-                      <div className="user-dd-name">{user?.username}</div>
-                      <div className="user-dd-role">{isAdmin ? 'Administrator' : 'Domain User'}</div>
-                    </div>
-                  </button>
-                  {isAdmin && (
-                    <button type="button" className="user-dd-item" onClick={() => go('/admin')}>
-                      <Settings size={15} strokeWidth={1.75} aria-hidden />
-                      Admin Settings
-                    </button>
-                  )}
-                  {canManageUsers(user) && (
-                    <button type="button" className="user-dd-item" onClick={() => go('/team')}>
-                      <Settings size={15} strokeWidth={1.75} aria-hidden />
-                      Manage Team
-                    </button>
-                  )}
-                  {canPage('domain-user') && (
-                    <button type="button" className="user-dd-item" onClick={() => go('/domain-user')}>
-                      <UserRound size={15} strokeWidth={1.75} aria-hidden />
-                      My Profile
-                    </button>
-                  )}
-                  <button type="button" className="user-dd-item" onClick={() => go('/google-sheets')}>
-                    <Table2 size={15} strokeWidth={1.75} aria-hidden />
-                    Google Sheets
-                  </button>
-                  <button type="button" className="user-dd-item" onClick={handleLogout}>
-                    <LogOut size={15} strokeWidth={1.75} aria-hidden />
-                    Logout
-                  </button>
-                </div>
-              )}
-            </div>
           </div>
         </aside>
 
-        <div className="app-content">
-          <header className="app-mobile-bar">
+        <div className="ax-body">
+          <header className="ax-top">
             <button
               type="button"
-              className="nav-toggle"
+              className="ax-iconbtn ax-menu-btn"
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
-              onClick={() => setMenuOpen(o => !o)}
+              onClick={() => setMenuOpen((o) => !o)}
             >
-              {menuOpen ? <X size={18} strokeWidth={1.75} /> : <Menu size={18} strokeWidth={1.75} />}
+              <Menu size={18} strokeWidth={1.75} />
             </button>
-            <BrandLogo />
+            <span className="ax-top-brand"><BrandMark size={22} className="ax-logo" /></span>
             <button
               type="button"
-              className="theme-toggle-mobile"
-              onClick={toggleDarkMode}
-              title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-              aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-              aria-pressed={darkMode}
+              className="ax-search"
+              onClick={() => window.dispatchEvent(new Event('adnexus:open-command-palette'))}
             >
-              {darkMode ? <Sun size={16} strokeWidth={1.75} /> : <Moon size={16} strokeWidth={1.75} />}
+              <Search size={15} strokeWidth={1.75} aria-hidden />
+              <span className="ax-search-label">Search pages and presets…</span>
+              <kbd className="ax-kbd">Ctrl K</kbd>
             </button>
-            <span className="context-chip" title={`Currency ${currencyCode} · ${APP_TIMEZONE}`}>
-              {currencyCode} · {tzShort}
+            <span className="ax-top-sp" />
+            <span className={`ax-sync ${syncTone}`} title={freshnessTitle}>
+              <span className="ax-sync-dot" aria-hidden />
+              <span className="ax-sync-text">{syncText}</span>
             </span>
-            <div className={liveClass}>
-              <span className="dot-pulse" />
-              {liveText}
-            </div>
+            <AiAlertsBell isAdmin={isAdmin} variant="top" />
           </header>
 
-          <header className="app-topbar">
-            <nav className="app-topbar-crumbs" aria-label="Breadcrumb">
-              <span className="app-topbar-product">{productMeta.fullLabel}</span>
-              {currentNavLabel ? (
-                <>
-                  <span className="app-topbar-sep" aria-hidden>/</span>
-                  <span className="app-topbar-page" aria-current="page">{currentNavLabel}</span>
-                  {currentNavHint ? <span className="app-topbar-hint">{currentNavHint}</span> : null}
-                </>
-              ) : null}
-            </nav>
-            <div className="app-topbar-meta">
-              <button
-                type="button"
-                className="topbar-search-trigger"
-                onClick={() => window.dispatchEvent(new Event('adnexus:open-command-palette'))}
-                title="Search pages, date ranges and saved views"
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <circle cx="11" cy="11" r="7" />
-                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                </svg>
-                <span className="topbar-search-trigger-label">Search pages, reports…</span>
-                <span className="topbar-search-trigger-kbd">⌘K</span>
-              </button>
-              <span className="context-chip" title={`All amounts are shown in ${currencyCode}. Dates use the ${APP_TIMEZONE} time zone.`}>
-                Currency {currencyCode} · Time zone {tzShort}
-              </span>
-              <span className={liveClass} title={freshnessTitle}>
-                <span className="dot-pulse" />
-                <span className="live-dot-label">{liveText}</span>
-              </span>
-            </div>
-          </header>
-
-          <main className="app-main">
+          <main className="ax-main">
             <AnimatePresence mode="wait">
               <motion.div
                 key={location.pathname}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
+                transition={{ duration: 0.12 }}
                 style={{ minHeight: '100%' }}
               >
                 {noAccess && location.pathname !== '/help' ? (

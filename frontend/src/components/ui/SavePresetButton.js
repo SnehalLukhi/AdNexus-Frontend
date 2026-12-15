@@ -125,9 +125,10 @@ export default function SavePresetButton({
   );
 
   const hintContent = hint || defaultHint;
-  const triggerClass = variant === 'primary'
-    ? 'btn-generate save-preset-trigger'
-    : 'btn-reset btn-copy-link save-preset-trigger';
+  const triggerClass = {
+    primary: 'btn-generate save-preset-trigger',
+    ax: 'ax-btn save-preset-trigger',
+  }[variant] || 'btn-reset btn-copy-link save-preset-trigger';
 
   return (
     <div className={`save-preset-wrap${open ? ' is-open' : ''}`} ref={wrapRef}>
@@ -138,7 +139,7 @@ export default function SavePresetButton({
         disabled={disabled}
         title="Save filters as a preset (Presets page)"
       >
-        Save preset
+        {variant === 'ax' ? 'Save' : 'Save preset'}
       </button>
       {open && typeof document !== 'undefined' && createPortal(
         <div

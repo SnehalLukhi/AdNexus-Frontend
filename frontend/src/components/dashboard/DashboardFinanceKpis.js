@@ -1,9 +1,6 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import clsx from 'clsx';
-import CountUp from '../ui/CountUp';
 import InfoTip from '../ui/InfoTip';
-import { KpiIcon } from '../ui/Icon';
 import { pctChange } from '../../utils/periodCompare';
 
 /**
@@ -27,44 +24,54 @@ function Delta({ change, loading, compareLabel, invert = false, isPoints = false
   const n = Number(change);
   if (!Number.isFinite(n) || Math.abs(n) < 0.05) {
     return (
-      <span className="gam-overview-delta is-flat">
-        No change
-        {compareLabel ? <span className="gam-overview-delta-vs"> {compareLabel}</span> : null}
+      <span className="ax-kpi-delta is-flat">
+        No change{compareLabel ? <span className="ax-kpi-vs"> {compareLabel}</span> : null}
       </span>
     );
   }
   const isDown = n < 0;
   const magnitude = Math.abs(n).toFixed(1);
   const label = isPoints ? `${magnitude} pts` : `${magnitude}%`;
-  // "invert" = lower is better (Spend): swap the color, never the arrow direction.
-  const colorClass = invert ? (isDown ? 'up' : 'down') : (isDown ? 'down' : 'up');
+  // "invert" = lower is better (Spend): swap the colour, never the arrow direction.
+  const tone = invert ? (isDown ? 'up' : 'down') : (isDown ? 'down' : 'up');
   return (
-    <span className={`gam-overview-delta ${colorClass}`}>
-      {isDown ? '▼' : '▲'} {label}
-      {compareLabel ? <span className="gam-overview-delta-vs"> {compareLabel}</span> : null}
+    <span className={`ax-kpi-delta is-${tone}`}>
+      <span className="ax-kpi-chg">{isDown ? '▼' : '▲'} {label}</span>
+      {compareLabel ? <span className="ax-kpi-vs"> {compareLabel}</span> : null}
     </span>
+  );
+}
+
+/** Tiny trend line from real per-day values (no axes); hidden when there are fewer than 2 points. */
+function Sparkline({ values, color }) {
+  const pts = (values || []).map(Number).filter(Number.isFinite);
+  if (pts.length < 2) return null;
+  const mx = Math.max(...pts);
+  const mn = Math.min(...pts);
+  const span = mx - mn || 1;
+  const d = pts.map((v, i) => `${((i / (pts.length - 1)) * 100).toFixed(2)},${(26 - ((v - mn) / span) * 22).toFixed(2)}`).join(' ');
+  return (
+    <svg className="ax-kpi-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden>
+      <polyline points={d} fill="none" stroke={color} strokeWidth="1.6" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+    </svg>
   );
 }
 
 function KpiTile({ kpi }) {
   const {
-    key, label, value, hint, tipTerm, tipText, change, invert, isPoints,
-    loading, negative, unavailable, compareLabel,
+    label, value, hint, tipTerm, tipText, change, invert, isPoints,
+    loading, negative, unavailable, compareLabel, spark, sparkColor,
   } = kpi;
   return (
-    <div className={clsx('gam-overview-metric', 'kpi-tile', unavailable && 'kpi-tile--unavailable')}>
-      <div className="kpi-tile-top">
-        <span className="kpi-icon-badge" aria-hidden>
-          <KpiIcon name={key} size={16} />
-        </span>
+    <div className={clsx('ax-kpi', unavailable && 'is-unavailable')}>
+      <div className="ax-kpi-top">
+        <span className="ax-kpi-label">{label}</span>
         <InfoTip term={tipTerm || label} text={tipText} title={label} />
       </div>
-      <span className={clsx('gam-overview-metric-value', negative && 'is-negative')}>
-        <CountUp>{value}</CountUp>
-      </span>
-      <span className="gam-overview-metric-label">{label}</span>
-      {hint ? <span className="gam-overview-metric-hint">{hint}</span> : null}
+      <span className={clsx('ax-kpi-value', negative && 'is-negative')}>{value}</span>
+      {hint ? <span className="ax-kpi-hint">{hint}</span> : null}
       <Delta change={change} loading={loading} compareLabel={compareLabel} invert={invert} isPoints={isPoints} />
+      {!loading && !unavailable ? <Sparkline values={spark} color={sparkColor} /> : null}
     </div>
   );
 }
@@ -79,6 +86,8 @@ export default function DashboardFinanceKpis({
   roiLoading = false,
   roiUnavailable = false,
   roiUnavailableReason = 'Not available for this selection',
+  revenueSeries = null,
+  spendSeries = null,
 }) {
   const hasRoi = !roiUnavailable && roiSummary != null;
   const totalCost = hasRoi ? Number(roiSummary.totalCost) || 0 : null;
@@ -91,45 +100,50 @@ export default function DashboardFinanceKpis({
     ? +(Number(roiSummary.roiPercent) - Number(roiPrevSummary.roiPercent)).toFixed(1)
     : null;
 
-  const spin = loading ? <span className="skeleton kpi-skeleton-bar" aria-label="Loading" /> : null;
-  const roiSpin = roiLoading ? <span className="skeleton kpi-skeleton-bar" aria-label="Loading">{' '}</span> : null;
+  const spin = loading ? <span className="ax-skel ax-skel-value" aria-label="Loading" /> : null;
+  const roiSpin = roiLoading ? <span className="ax-skel ax-skel-value" aria-label="Loading">{' '}</span> : null;
 
   const cards = [
     {
       key: 'revenue',
-      label: 'Total Revenue',
+      label: 'Total revenue',
+      tipTerm: 'Total Revenue',
       value: loading ? spin : moneyCompact(summary.revenue ?? summary.selectRange, currency),
+      spark: revenueSeries,
+      sparkColor: 'var(--ax-s1)',
       change: summary.revenueChange ?? summary.selectRangeChange,
-      hint: 'Money your ads earned',
       loading,
     },
     {
       key: 'spend',
-      label: 'Total Ad Spend',
+      label: 'Ad spend',
+      tipTerm: 'Total Ad Spend',
+      spark: spendSeries,
+      sparkColor: 'var(--ax-s3)',
       value: !hasRoi ? '—' : (roiLoading ? roiSpin : moneyCompact(totalCost, currency)),
       change: spendDelta,
       invert: true,
       tipText: 'Google Ads spend plus other recorded expenses for this period.',
-      hint: !hasRoi ? roiUnavailableReason : 'Ad spend + other recorded expenses',
+      hint: !hasRoi ? roiUnavailableReason : undefined,
       loading: roiLoading,
       unavailable: !hasRoi,
     },
     {
       key: 'profit',
-      label: 'Net Profit',
+      label: 'Net profit',
       value: !hasRoi
         ? '—'
         : (zeroCost ? '—' : (roiLoading ? roiSpin : moneyCompact(roiSummary.profit, currency))),
       change: profitDelta,
       tipTerm: 'Net Profit',
-      hint: !hasRoi ? roiUnavailableReason : (zeroCost ? 'No spend recorded this period' : 'Revenue minus total spend'),
+      hint: !hasRoi ? roiUnavailableReason : (zeroCost ? 'No spend recorded this period' : undefined),
       negative: hasRoi && !zeroCost && Number(roiSummary.profit) < 0,
       loading: roiLoading,
       unavailable: !hasRoi,
     },
     {
       key: 'roi',
-      label: 'ROI %',
+      label: 'ROI',
       value: !hasRoi
         ? '—'
         : (zeroCost || roiSummary.roiPercent == null ? '—' : (roiLoading ? roiSpin : `${Number(roiSummary.roiPercent).toFixed(1)}%`)),
@@ -138,7 +152,7 @@ export default function DashboardFinanceKpis({
       tipTerm: 'ROI',
       hint: !hasRoi
         ? roiUnavailableReason
-        : (zeroCost ? 'No spend recorded this period' : 'Net profit as a share of total spend'),
+        : (zeroCost ? 'No spend recorded this period' : undefined),
       negative: hasRoi && !zeroCost && roiSummary.roiPercent != null && Number(roiSummary.roiPercent) < 0,
       loading: roiLoading,
       unavailable: !hasRoi,
@@ -146,20 +160,8 @@ export default function DashboardFinanceKpis({
   ];
 
   return (
-    <div className={clsx('gam-overview-card', 'dash-finance-kpis', loading && 'is-loading')}>
-      <div className="gam-overview-head">
-        <div className="gam-overview-title-row">
-          <h3 className="gam-overview-title">Business Overview</h3>
-          {(loading || roiLoading) && <span className="overview-loading-badge" aria-live="polite">{'Fetching…'}</span>}
-        </div>
-      </div>
-      <div className="gam-overview-metrics dash-kpi-row dash-kpi-row--primary">
-        {cards.map((k) => <KpiTile key={k.key} kpi={{ ...k, compareLabel }} />)}
-      </div>
-      <div className="gam-overview-foot">
-        <Link to="/reporting" className="gam-overview-link">View in reporting</Link>
-        {hasRoi && <Link to="/roi" className="gam-overview-link">View ROI detail</Link>}
-      </div>
+    <div className={clsx('ax-kpis', (loading || roiLoading) && 'is-loading')} aria-label="Key metrics">
+      {cards.map((k) => <KpiTile key={k.key} kpi={{ ...k, compareLabel }} />)}
     </div>
   );
 }

@@ -57,7 +57,25 @@ export const RANGES = [
   { id: 'lifetime', label: 'Lifetime' },
 ];
 export const DEFAULT_RANGE = '30d';
-export const normalizeRange = (id) => (RANGES.some((r) => r.id === id) ? id : DEFAULT_RANGE);
+
+/* A custom range travels as one id, like the presets: 'custom:2026-11-01:2026-11-14'. */
+const CUSTOM_RE = /^custom:(\d{4}-\d{2}-\d{2}):(\d{4}-\d{2}-\d{2})$/;
+export const customRangeId = (start, end) => `custom:${start}:${end || start}`;
+/** { start, end } of a custom range id, ordered and clamped to the data's history; null otherwise. */
+export function parseCustomRange(id) {
+  const m = CUSTOM_RE.exec(String(id || ''));
+  if (!m) return null;
+  const first = DATES[0];
+  const last = DATES[DATES.length - 1];
+  const clamp = (d) => (d < first ? first : d > last ? last : d);
+  const [a, b] = m[1] <= m[2] ? [m[1], m[2]] : [m[2], m[1]];
+  return { start: clamp(a), end: clamp(b) };
+}
+export const normalizeRange = (id) => {
+  const custom = parseCustomRange(id);
+  if (custom) return customRangeId(custom.start, custom.end);
+  return RANGES.some((r) => r.id === id) ? id : DEFAULT_RANGE;
+};
 
 // ─── deterministic helpers ──────────────────────────────────────────────────
 
@@ -106,6 +124,9 @@ export function signalFor({ status, roas, profit }) {
 export const DATES = [];
 for (let t = HISTORY_START.getTime(); t <= ANCHOR.getTime(); t += DAY) DATES.push(ymd(new Date(t)));
 const LAST = DATES.length - 1;
+/** First and last day with data — the custom range calendar is limited to these. */
+export const FIRST_DATA_DAY = DATES[0];
+export const LAST_DATA_DAY = DATES[LAST];
 const idxOf = (date) => DATES.indexOf(date);
 
 const fmtDay = (date) => {
@@ -140,7 +161,14 @@ export function getRangeInfo(rangeIdIn) {
     cur = [LAST - n + 1, LAST];
     prev = [LAST - 2 * n + 1, LAST - n];
   };
-  switch (id) {
+  const custom = parseCustomRange(id);
+  switch (custom ? 'custom' : id) {
+    case 'custom': {
+      cur = [idxOf(custom.start), idxOf(custom.end)];
+      const len = cur[1] - cur[0] + 1;
+      prev = [cur[0] - len, cur[0] - 1];
+      break;
+    }
     case 'today': trailing(1); break;
     case 'yesterday': cur = [LAST - 1, LAST - 1]; prev = [LAST - 2, LAST - 2]; break;
     case '7d': trailing(7); break;
@@ -162,7 +190,9 @@ export function getRangeInfo(rangeIdIn) {
 
   const info = {
     id,
-    label: RANGES.find((r) => r.id === id).label,
+    label: custom ? 'Custom' : RANGES.find((r) => r.id === id).label,
+    startDate: DATES[cur[0]],
+    endDate: DATES[cur[1]],
     cur,
     prev,
     days: cur[1] - cur[0] + 1,

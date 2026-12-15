@@ -90,8 +90,14 @@ export default function MultiSelect({
       if (menuRef.current?.contains(e.target)) return;
       setOpen(false);
     };
+    // Escape closes just this list (a dialog around it stays open — see Modal.js).
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
     document.addEventListener('mousedown', onDoc);
-    return () => document.removeEventListener('mousedown', onDoc);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDoc);
+      document.removeEventListener('keydown', onKey);
+    };
   }, [open]);
 
   useEffect(() => {

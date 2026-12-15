@@ -15,6 +15,8 @@ export default function DataFreshness({
   tzLabel = 'SGT',
   className = '',
   compact = false,
+  /** Only render coverage / reconciliation problems (partial, fixing, divergent); nothing when all is well. */
+  onlyIssues = false,
 }) {
   const publisherLabel = productLabel
     ? buildPublisherFreshnessLabel(lastSyncAt || fetchedAt, { productLabel, tzLabel })
@@ -41,6 +43,7 @@ export default function DataFreshness({
     if (fixing) tone = 'freshness-fixing';
     else if (divergent) tone = 'freshness-warn';
     else if (partial) tone = 'freshness-partial';
+    if (onlyIssues && tone === 'freshness-ok') return null;
 
     return (
       <span className={`data-freshness ${tone} ${className}`.trim()} title={hint}>
@@ -50,6 +53,7 @@ export default function DataFreshness({
     );
   }
 
+  if (onlyIssues) return null;
   const label = buildFreshnessLabel(networkInfo, { fetchedAt, tzLabel });
   if (!label) return null;
 

@@ -1,61 +1,71 @@
 :root {
   --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
-  /* Material Design 3 (Material You) — theme lifted from the Reporting page */
-  --bg: #F3F6FB;
-  --bg-soft: #F3F6FB;
+  /* surfaces + lines */
+  --bg: #F5F7FA;
+  --bg-soft: #F5F7FA;
   --surface: #FFFFFF;
-  --surface-2: #F8FAFD;
-  --border: #E2E8F0;
-  --border-strong: #CBD5E1;
-  --text: #14213D;
-  --text-secondary: #334155;
-  --muted: #64748B;
-  --accent: #2563EB;
-  --accent-grad: #2563EB;
-  --accent-soft: #DBEAFE;
-  --accent-hover: #1D4ED8;
+  --surface-2: #F9FAFB;
+  --border: #E5E7EB;
+  --border-strong: #D1D5DB;
+  --sidebar-bg: #FFFFFF;
+  --row-hover: #F3F4F6;
+
+  /* text */
+  --text: #1F2937;
+  --text-secondary: #4B5563;
+  --muted: #6B7280;
+
+  /* accent (green) */
+  --accent: #0F9D78;
+  --accent-2: #12B58A;
+  --accent-grad: #0F9D78;
+  --accent-hover: #0C8465;
+  --accent-soft: #E6F6F0;
+  --accent-text: #0B7A5C;
+  --accent-fill: #0D8A68;
+  --accent-fill-hover: #0B7658;
+  --on-accent: #FFFFFF;
+  --tab-active-bg: #0D8A68;
+  --tab-active-text: #FFFFFF;
+
+  /* status */
   --success: #16A36A;
   --success-soft: #E7F8F0;
-  --danger: #E05260;
-  --danger-soft: #FCEAEC;
+  --success-text: #0F7A51;
   --warning: #E6A23C;
   --warning-soft: #FDF3E3;
-  --shadow-sm: 0 1px 2px rgba(20, 33, 61, 0.04), 0 1px 1px rgba(20, 33, 61, 0.03);
-  --shadow-md: 0 4px 14px rgba(20, 33, 61, 0.07), 0 1px 3px rgba(20, 33, 61, 0.04);
-  /* --shadow-lg/--shadow-xl are the "overlay" tier — dropdowns, popovers, the
-     Command Palette, modals. Kept deliberately deeper than --shadow-sm/--shadow-md
-     (the "page" tier — cards, sidebar, which stay flat/calm on purpose) so a
-     floating panel always reads as clearly above the page, not just another card. */
-  --shadow-lg: 0 16px 36px rgba(20, 33, 61, 0.14), 0 4px 10px rgba(20, 33, 61, 0.06);
-  --shadow-xl: 0 32px 64px rgba(20, 33, 61, 0.18), 0 8px 18px rgba(20, 33, 61, 0.08);
-  /* Glassmorphism — overlay panels only (see above); cards/sidebar/page chrome
-     never use these. */
-  --surface-glass: color-mix(in srgb, var(--surface) 86%, transparent);
-  /* Nearly-opaque variant for overlays that host dense form content (e.g. the
-     user-management .ui-modal) — glass ambiance without risking legibility. */
-  --surface-glass-subtle: color-mix(in srgb, var(--surface) 95%, transparent);
-  --glass-blur: blur(16px) saturate(1.4);
-  --row-hover: #EFF4FC;
-  --sidebar-width: 248px;
-  --on-accent: #FFFFFF;
-  --sidebar-bg: #FFFFFF;
-  --chart-grid: #EEF2F8;
-  --chart-axis: #64748B;
+  --warning-text: #92400E;
+  --danger: #DC5252;
+  --danger-soft: #FCEBEB;
+  --danger-text: #B13B3B;
+
+  /* charts */
+  --chart-grid: #EEF0F3;
+  --chart-axis: #6B7280;
+  --chart-tip-bg: #FFFFFF;
+  --chart-tip-border: #E5E7EB;
+  --chart-tip-text: #1F2937;
   --product-gam: #2563EB;
   --product-admob: #16A36A;
   --product-adsense: #E6A23C;
-  --chart-tip-bg: #FFFFFF;
-  --chart-tip-border: #E2E8F0;
-  --chart-tip-text: #14213D;
+  --skeleton-base: #E5E7EB;
+  --skeleton-hi: #F3F4F6;
 
-  /* Font sizes — a graduated scale so hierarchy reads in more than two jumps.
-     --fs-display/--fs-kpi are new: the dashboard's headline numbers get their
-     own deliberately bold tier instead of borrowing section-title-adjacent sizes. */
+  /* elevation: subtle only */
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-md: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-lg: 0 8px 24px rgba(16, 24, 40, 0.12);
+  --shadow-xl: 0 16px 40px rgba(16, 24, 40, 0.16);
+  --focus-ring: 0 0 0 3px rgba(15, 157, 120, 0.25);
+  --ease: 160ms cubic-bezier(0.2, 0, 0, 1);
+  --sidebar-width: 248px;
+
+  /* Font sizes */
   --fs-display: 34px;
-  --fs-kpi: 26px;
-  --fs-page-title: 24px;
-  --fs-section-title: 16px;
+  --fs-kpi: 24px;
+  --fs-page-title: 22px;
+  --fs-section-title: 15px;
   --fs-subsection: 13px;
   --fs-label: 12px;
   --fs-body: 13px;
@@ -63,19 +73,11 @@
   --fs-chip: 12px;
   --fs-btn: 13px;
 
-  /* ── Shape system (single source of truth) ──────────────────────
-     Slightly rounded squares, never pills. Hierarchy:
-       badge   6px  badges, chips, tags, kbd, tooltips, counters
-       control 8px  buttons, inputs, selects, tabs, pickers, icon tiles
-       card   10px  cards, panels, tables, menus, popovers, banners
-       dialog 12px  modals, drawers, command palette, large sheets
-     Perfect circles (avatars, status dots, 50%) and thin bars (<=4px) are
-     deliberately left alone. Do not hard-code radii; use these tokens. */
+  /* Shape: 6 badge / 8 control / 10 card / 12 dialog. Never pills. */
   --radius-badge: 6px;
   --radius-control: 8px;
   --radius-card: 10px;
   --radius-dialog: 12px;
-  /* Legacy names kept so older rules resolve onto the same scale */
   --radius-btn: var(--radius-control);
   --radius-input: var(--radius-control);
   --radius-chip: var(--radius-badge);
@@ -86,43 +88,57 @@
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0A1322;
-  --bg-soft: #0A1322;
-  --surface: #111D33;
-  --surface-2: #0E1829;
-  --border: #22304A;
-  --border-strong: #324361;
-  --text: #E8EEF9;
-  --text-secondary: #A9B6CC;
-  --muted: #7C8BA8;
-  --accent: #3B82F6;
-  --accent-grad: #3B82F6;
-  --accent-soft: rgba(59, 130, 246, 0.18);
-  --accent-hover: #60A5FA;
-  --success: #22C55E;
-  --success-soft: rgba(34, 197, 94, 0.14);
-  --danger: #F87171;
-  --danger-soft: rgba(248, 113, 113, 0.14);
+  --bg: #111827;
+  --bg-soft: #111827;
+  --surface: #1F2937;
+  --surface-2: #1A2433;
+  --border: #374151;
+  --border-strong: #4B5563;
+  --sidebar-bg: #172033;
+  --row-hover: #273244;
+
+  --text: #F9FAFB;
+  --text-secondary: #D1D5DB;
+  --muted: #9CA3AF;
+
+  --accent: #34BFA0;
+  --accent-2: #5CD3B8;
+  --accent-grad: #34BFA0;
+  --accent-hover: #5CD3B8;
+  --accent-soft: rgba(52, 191, 160, 0.16);
+  --accent-text: #6EE7C8;
+  --accent-fill: #12906F;
+  --accent-fill-hover: #17A581;
+  --on-accent: #FFFFFF;
+  --tab-active-bg: #12906F;
+  --tab-active-text: #FFFFFF;
+
+  --success: #34D399;
+  --success-soft: rgba(52, 211, 153, 0.14);
+  --success-text: #6EE7B7;
   --warning: #FBBF24;
   --warning-soft: rgba(251, 191, 36, 0.14);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.55);
-  --shadow-xl: 0 32px 64px rgba(0, 0, 0, 0.65);
-  --surface-glass: color-mix(in srgb, var(--surface) 78%, transparent);
-  --surface-glass-subtle: color-mix(in srgb, var(--surface) 92%, transparent);
-  --glass-blur: blur(18px) saturate(1.5);
-  --row-hover: #16233C;
-  --on-accent: #FFFFFF;
-  --sidebar-bg: #0E1829;
-  --chart-grid: #1C293F;
-  --chart-axis: #7C8BA8;
-  --product-gam: #3B82F6;
-  --product-admob: #22C55E;
+  --warning-text: #FCD34D;
+  --danger: #F87171;
+  --danger-soft: rgba(248, 113, 113, 0.14);
+  --danger-text: #FCA5A5;
+
+  --chart-grid: #2D3748;
+  --chart-axis: #9CA3AF;
+  --chart-tip-bg: #1F2937;
+  --chart-tip-border: #374151;
+  --chart-tip-text: #F9FAFB;
+  --product-gam: #60A5FA;
+  --product-admob: #34D399;
   --product-adsense: #FBBF24;
-  --chart-tip-bg: #111D33;
-  --chart-tip-border: #22304A;
-  --chart-tip-text: #E8EEF9;
+  --skeleton-base: #273244;
+  --skeleton-hi: #324056;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-xl: 0 16px 40px rgba(0, 0, 0, 0.55);
+  --focus-ring: 0 0 0 3px rgba(52, 191, 160, 0.3);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -535,7 +551,6 @@ img, svg, video { max-width: 100%; height: auto; }
 }
 .login-screen {
   background:
-    radial-gradient(ellipse 80% 50% at 50% -10%, color-mix(in srgb, var(--accent) 6%, transparent), transparent),
     var(--bg);
 }
 .login-card {
@@ -1507,7 +1522,7 @@ html[data-theme="dark"] .skeleton {
   padding: 14px 0 4px; margin-top: 8px;
   border-top: 1px solid var(--border);
   position: sticky; bottom: 0; z-index: 15;
-  background: linear-gradient(to top, var(--surface) 85%, color-mix(in srgb, var(--surface) 90%, transparent));
+  background: linear-gradient(to top, var(--surface) 85%, var(--surface));
 }
 .filter-actions-foot--mobile { display: none; }
 .filter-card:has(.filter-actions-foot),
@@ -2149,7 +2164,7 @@ html[data-theme="dark"] .skeleton {
 }
 .cmdk-center > * { pointer-events: auto; }
 .cmdk-dialog {
-  width: min(520px, 100%); background: var(--surface-glass); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border-radius: var(--radius-dialog);
+  width: min(520px, 100%); background: var(--surface); border-radius: var(--radius-dialog);
   border: 1px solid var(--border); box-shadow: var(--shadow-lg);
   overflow: hidden;
 }
@@ -2743,8 +2758,7 @@ html[data-theme="dark"] .skeleton {
 .user-name { font-size: 13px; font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; text-align: left; }
 .user-caret { font-size: 10px; color: var(--muted); }
 .user-dropdown {
-  position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); width: auto; background: var(--surface-glass);
-  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+  position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); width: auto; background: var(--surface);
   border: 1px solid var(--border); border-radius: var(--radius-card); box-shadow: var(--shadow-lg);
   padding: 8px; z-index: 200;
 }
@@ -2839,7 +2853,7 @@ html[data-theme="dark"] .skeleton {
 .ui-btn-danger:hover:not(:disabled) { background: var(--danger-text); border-color: var(--danger); box-shadow: 0 2px 8px rgba(220,38,38,0.22); }
 .ui-btn-link { background: transparent; color: var(--accent-text); padding: 4px 6px; border-color: transparent; }
 .ui-btn-spinner {
-  width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.5);
+  width: 14px; height: 14px; border: 2px solid var(--border);
   border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite;
 }
 
@@ -2897,7 +2911,7 @@ select.ui-field-input { border-radius: var(--radius-control); cursor: pointer; }
 }
 .ui-modal-center > * { pointer-events: auto; }
 .ui-modal {
-  background: var(--surface-glass-subtle); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border-radius: var(--radius-dialog); width: 100%;
+  background: var(--surface); border-radius: var(--radius-dialog); width: 100%;
   box-shadow: var(--shadow-lg);
   display: flex; flex-direction: column;
   max-height: min(90vh, calc(100dvh - 48px));
@@ -2959,9 +2973,7 @@ select.ui-field-input { border-radius: var(--radius-control); cursor: pointer; }
 .success-modal-center > * { pointer-events: auto; }
 .success-modal {
   position: relative;
-  background: var(--surface-glass);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  background: var(--surface);
   border-radius: var(--radius-dialog);
   padding: 32px 28px 24px;
   width: min(520px, calc(100vw - 32px));
@@ -3042,9 +3054,7 @@ select.ui-field-input { border-radius: var(--radius-control); cursor: pointer; }
   position: relative;
   width: min(400px, 100%);
   padding: 28px 24px 22px;
-  background: var(--surface-glass);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  background: var(--surface);
   border-radius: var(--radius-dialog);
   box-shadow: var(--shadow-lg);
   text-align: center;
@@ -3279,9 +3289,6 @@ select.ui-field-input { border-radius: var(--radius-control); cursor: pointer; }
 .role-badge.child { background: var(--success-soft); color: var(--success-text); }
 
 .row-actions { display: flex; gap: 14px; justify-content: flex-end; }
-/* Base .link-action visuals now live in styles/pages-premium.css (loaded after this file,
-   same specificity, so it already wins for every property below) — kept only the two
-   declarations here that pages-premium.css does NOT also set. */
 .link-action:hover { text-decoration: underline; }
 .link-action:disabled { color: var(--muted); cursor: not-allowed; text-decoration: none; }
 
@@ -3327,22 +3334,8 @@ select.ui-field-input { border-radius: var(--radius-control); cursor: pointer; }
   display: flex;
   flex-direction: column;
   background:
-    radial-gradient(ellipse 70% 45% at 50% -5%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 60%),
-    radial-gradient(900px 420px at 100% 100%, color-mix(in srgb, var(--accent) 4%, transparent), transparent 55%),
-    linear-gradient(180deg, var(--bg) 0%, var(--bg-soft) 100%);
+    var(--bg);
   position: relative;
-}
-.login-screen::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.35;
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--border) 70%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--border) 70%, transparent) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 20%, transparent 75%);
 }
 html[data-theme="dark"] .login-screen::before { opacity: 0.22; }
 .login-topbar {
@@ -3442,8 +3435,8 @@ html[data-theme="dark"] .login-screen::before { opacity: 0.22; }
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.22);
-  border: 3px solid rgba(255, 255, 255, 0.45);
+  background: var(--surface);
+  border: 3px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3451,7 +3444,6 @@ html[data-theme="dark"] .login-screen::before { opacity: 0.22; }
   font-weight: 700;
   letter-spacing: 0.02em;
   flex-shrink: 0;
-  backdrop-filter: blur(4px);
 }
 .profile-hero-title {
   margin: 0 0 4px;
@@ -3481,8 +3473,8 @@ html[data-theme="dark"] .login-screen::before { opacity: 0.22; }
   font-weight: 600;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  background: rgba(255, 255, 255, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: var(--surface);
+  border: 1px solid var(--border);
 }
 .profile-alert { margin: 16px 28px 0; }
 .profile-card-grid {
@@ -3758,11 +3750,10 @@ html[data-theme="dark"] .login-screen::before { opacity: 0.22; }
     gap: 8px;
     margin: 0 0 12px;
     padding: 8px;
-    background: color-mix(in srgb, var(--surface) 96%, transparent);
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-sm);
-    backdrop-filter: blur(8px);
   }
   .kpi-sticky-item {
     flex: 1; min-width: 0;
@@ -3868,7 +3859,7 @@ html[data-theme="dark"] .login-screen::before { opacity: 0.22; }
   }
   #dash-inventory-filters { scroll-margin-top: 120px; }
   .filter-add-fab .filter-add-icon {
-    background: rgba(255, 255, 255, 0.22);
+    background: var(--surface);
     color: #fff;
   }
   .gam-report-shell .filter-chips-bar {
@@ -4372,9 +4363,7 @@ html[data-theme="dark"] .login-screen::before { opacity: 0.22; }
   z-index: 80;
   width: min(360px, calc(100vw - 32px));
   padding: 14px;
-  background: var(--surface-glass);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-lg);
@@ -4936,45 +4925,60 @@ html[data-theme="dark"] .login-screen::before { opacity: 0.22; }
   min-width: 900px;
 }
 
-/* ROI country tree — tree rows only; table chrome matches report-table / DynamicReportTable */
+/* ROI country tree — first column. Every row is: [chevron] [body], where the body is
+ * line 1 (icon + name + count badge) and an optional line 2 (kind or App/Site earnings).
+ * Nesting indents in whole steps of chevron + gap, so every level lines up. */
+.roi-country-tree-table {
+  --roi-tree-chev: 16px;
+  --roi-tree-gap: 6px;
+  --roi-tree-step: calc(var(--roi-tree-chev) + var(--roi-tree-gap));
+  --roi-tree-icon: 20px;
+}
+.roi-country-tree-table td.roi-tree-label { vertical-align: middle; }
 .roi-country-tree-table .roi-tree-toggle {
   all: unset;
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 8px;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: var(--roi-tree-chev) minmax(0, 1fr);
+  column-gap: var(--roi-tree-gap);
+  align-items: start;
   width: 100%;
-  max-width: 100%;
   cursor: pointer;
   color: inherit;
-  box-sizing: border-box;
-  min-height: 24px;
   text-align: left;
 }
-.roi-country-tree-table .roi-tree-toggle:disabled {
-  cursor: default;
+.roi-country-tree-table .roi-tree-toggle:disabled { cursor: default; }
+.roi-country-tree-table .roi-tree-toggle:focus-visible {
+  outline: 2px solid var(--ax-pri, var(--accent));
+  outline-offset: 2px;
+  border-radius: 4px;
 }
-.roi-country-tree-table .roi-tree-toggle--account { padding-left: 18px; }
-.roi-country-tree-table .roi-tree-toggle--package { padding-left: 36px; }
-.roi-country-tree-table .roi-tree-toggle--date { padding-left: 54px; cursor: default; }
+.roi-country-tree-table .roi-tree-toggle--account { padding-left: var(--roi-tree-step); }
+.roi-country-tree-table .roi-tree-toggle--package { padding-left: calc(var(--roi-tree-step) * 2); }
+.roi-country-tree-table .roi-tree-toggle--date { padding-left: calc(var(--roi-tree-step) * 3); cursor: default; }
 .roi-country-tree-table .roi-tree-chevron {
   display: inline-flex;
-  width: 14px;
-  flex-shrink: 0;
-  font-size: 10px;
-  color: var(--muted, var(--muted));
+  align-items: center;
+  justify-content: center;
+  width: var(--roi-tree-chev);
+  height: 20px; /* same height as line 1, so the arrow centres on the name */
+  color: var(--ax-muted, var(--muted));
   transition: transform 120ms ease;
 }
+.roi-country-tree-table .roi-tree-toggle:hover:not(:disabled) .roi-tree-chevron { color: var(--ax-ink, var(--text)); }
 .roi-country-tree-table .roi-tree-chevron.is-open { transform: rotate(90deg); }
 .roi-country-tree-table .roi-tree-chevron--spacer { visibility: hidden; }
-.roi-country-tree-table .roi-tree-label-main {
-  display: inline-flex;
+.roi-country-tree-table .roi-tree-body {
+  display: grid;
+  row-gap: 2px;
+  min-width: 0;
+}
+.roi-country-tree-table .roi-tree-line {
+  display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
-  max-width: 100%;
-  flex: 1 1 auto;
-  line-height: 1.25;
+  min-height: 20px;
 }
 .roi-tree-entity-icon {
   width: 16px;
@@ -4988,7 +4992,7 @@ html[data-theme="dark"] .login-screen::before { opacity: 0.22; }
   width: 20px;
   height: 15px;
   border-radius: 2px;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 0 0 1px var(--ax-line, rgba(15, 23, 42, 0.08));
 }
 .roi-tree-entity-glyph {
   display: inline-flex;
@@ -5023,12 +5027,14 @@ html[data-theme="dark"] .login-screen::before { opacity: 0.22; }
   flex-shrink: 0;
 }
 .roi-country-tree-table .roi-tree-label-text {
-  font-weight: 600;
-  color: var(--text);
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--ax-ink, var(--text));
 }
 .roi-country-tree-table .roi-tree-row--account .roi-tree-label-text { font-weight: 500; }
 .roi-country-tree-table .roi-tree-row--package .roi-tree-label-text {
@@ -5036,62 +5042,71 @@ html[data-theme="dark"] .login-screen::before { opacity: 0.22; }
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 12px;
 }
-.roi-country-tree-table .roi-tree-badge,
-.roi-country-tree-table .roi-tree-kind {
-  font-size: 11px;
-  color: var(--muted, var(--muted));
-  font-weight: 500;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
+.roi-country-tree-table .roi-tree-row--date .roi-tree-label-text { font-weight: 400; color: var(--ax-ink-2, var(--text-secondary)); }
+/* count badge: pinned to the end of line 1 so it forms one aligned column down the table */
 .roi-country-tree-table .roi-tree-badge {
-  padding: 2px 8px;
-  border-radius: var(--radius-badge);
-  background: var(--bg-soft);
-}
-.roi-country-tree-table .roi-tree-earn-split {
-  flex: 1 0 100%;
-  margin-left: 22px;
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 1px 7px;
+  border: 1px solid var(--ax-line, var(--border));
+  border-radius: var(--ax-r-tag, 6px);
+  background: var(--ax-surface-2, var(--bg-soft));
   font-size: 11px;
-  color: var(--muted, var(--muted));
   font-weight: 500;
-  white-space: normal;
-  line-height: 1.35;
+  line-height: 16px;
+  color: var(--ax-muted, var(--muted));
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
-.roi-country-tree-table .roi-tree-row--site .roi-tree-kind {
-  color: var(--accent-text);
+/* line 2 starts under the name (past the flag), not under the flag */
+.roi-country-tree-table .roi-tree-kind,
+.roi-country-tree-table .roi-tree-earn-split {
+  padding-left: calc(var(--roi-tree-icon) + 8px);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: var(--ax-muted, var(--muted));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
 }
-/* Sticky first column — opaque so scrolled metrics never show through */
+.roi-country-tree-table .roi-tree-row--account .roi-tree-kind { padding-left: 0; }
+.roi-country-tree-table .roi-tree-row--package .roi-tree-line:has(.roi-tree-entity-icon, .roi-tree-entity-glyph) + .roi-tree-kind { padding-left: calc(18px + 8px); }
+.roi-country-tree-table .roi-tree-row--package .roi-tree-line:not(:has(.roi-tree-entity-icon, .roi-tree-entity-glyph)) + .roi-tree-kind { padding-left: 0; }
+.roi-country-tree-table .roi-tree-sep { margin: 0 6px; color: var(--ax-faint, var(--muted)); }
+.roi-country-tree-table .roi-tree-row--site .roi-tree-kind { color: var(--ax-pri-text, var(--accent-text)); }
+/* Total row label lines up with the country names above it (it reuses the row slots) */
+.roi-country-tree-table tfoot td.roi-tree-total { text-align: left !important; }
+.roi-country-tree-table .roi-tree-toggle--static { cursor: default; }
+.roi-country-tree-table .roi-tree-icon-slot { width: var(--roi-tree-icon); flex-shrink: 0; }
+/* First column header reads left like its rows */
+.roi-country-tree-table thead th:first-child { text-align: left !important; }
+.roi-country-tree-table thead th:first-child .th-sort-btn { justify-content: flex-start !important; }
+
+/* Sticky first column — opaque so scrolled metrics never show through; a hairline, not a shadow */
 .roi-country-tree-table.report-table--freeze-first th:first-child,
 .roi-country-tree-table.report-table--freeze-first td:first-child {
-  background: var(--surface, #fff) !important;
+  background: var(--ax-surface, var(--surface, #fff)) !important;
   z-index: 5;
-  min-width: 240px;
+  width: 280px;
+  min-width: 260px;
   max-width: 300px;
-  box-shadow: var(--shadow-lg);
+  box-shadow: inset -1px 0 0 var(--ax-line, var(--border)) !important;
 }
-.roi-country-tree-table.report-table--freeze-first thead th:first-child {
-  z-index: 6;
-  background: var(--bg, var(--surface-2)) !important;
-}
-.roi-country-tree-table.report-table--freeze-first tfoot td:first-child {
-  z-index: 6;
-  background: var(--bg, var(--surface-2)) !important;
-}
-.roi-country-tree-table.report-table--freeze-first .roi-tree-label {
-  background: transparent;
-  overflow: hidden;
-}
+.roi-country-tree-table.report-table--freeze-first thead th:first-child,
+.roi-country-tree-table.report-table--freeze-first tfoot td:first-child { z-index: 6; }
+/* header matches the other header cells; the Total cell matches the other total cells */
+.roi-country-tree-table.report-table--freeze-first thead th:first-child { background: var(--ax-surface, var(--surface)) !important; }
+.roi-country-tree-table.report-table--freeze-first tfoot td:first-child { background: var(--ax-surface-2, var(--surface-2)) !important; }
+.roi-country-tree-table.report-table--freeze-first .roi-tree-label { overflow: hidden; }
 .roi-country-tree-table.report-table--freeze-first td:nth-child(n+2),
 .roi-country-tree-table.report-table--freeze-first th:nth-child(n+2) {
   position: relative;
   z-index: 1;
 }
-.roi-country-tree-table.report-table--freeze-first tr:hover td:first-child {
-  background: var(--row-hover) !important;
-}
-.roi-country-tree-table.report-table--freeze-first tbody tr.roi-tree-row--country td:first-child {
-  background: var(--surface, #fff);
+.roi-country-tree-table.report-table--freeze-first tbody tr:hover td:first-child {
+  background: var(--ax-hover, var(--row-hover)) !important;
 }
 
 /* ROI filter panel (icon rows + stacked sections) */
@@ -6250,7 +6265,7 @@ a { color: var(--accent-text); }
 .pai-find.good { border-left-color: var(--success); }
 .pai-find.info { border-left-color: var(--accent); }
 .pai-find, .pai-act { transition: transform 0.18s ease, box-shadow 0.18s ease; }
-.pai-find:hover, .pai-act:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.pai-find:hover, .pai-act:hover { box-shadow: var(--shadow-md); }
 
 .pai-stages { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--muted); }
 .pai-stages li { display: inline-flex; align-items: center; gap: 7px; transition: color 0.3s; }
@@ -6348,13 +6363,12 @@ a { color: var(--accent-text); }
 
 .ask-drawer { animation: aic-slide-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .ask-launcher { animation: aic-pop-in 0.4s ease both, aic-halo 2.4s ease-out 1s 2; transition: transform 0.18s ease, background 0.15s; }
-.ask-launcher:hover { transform: translateY(-2px); }
 .ask-msg { animation: aic-rise 0.3s ease both; }
 .ask-suggest button { animation: aic-rise 0.35s ease both; transition: transform 0.15s, border-color 0.15s, background 0.15s; }
 .ask-suggest button:nth-child(2) { animation-delay: 70ms; }
 .ask-suggest button:nth-child(3) { animation-delay: 140ms; }
 .ask-suggest button:nth-child(4) { animation-delay: 210ms; }
-.ask-suggest button:hover { transform: translateX(3px); background: var(--accent-soft); }
+.ask-suggest button:hover { background: var(--accent-soft); }
 .ask-wait::after { content: ''; display: inline-block; width: 1.2em; animation: aic-dots 1.2s steps(1) infinite; }
 .ask-steps li { animation: aic-rise 0.25s ease both; }
 
@@ -6507,8 +6521,6 @@ a { color: var(--accent-text); }
 .rep-page { --rep-gam: var(--accent); --rep-admob: var(--warning); --rep-adsense: var(--success); }
 .rep-doc { display: flex; flex-direction: column; gap: 16px; margin-top: 4px; transition: opacity 0.2s; }
 .rep-doc.is-stale { opacity: 0.55; }
-
-/* hero: headline, summary and a one-line tally */
 .rep-hero {
   display: flex; flex-direction: column; gap: 16px; padding: 26px 28px;
   border-radius: var(--radius-card); border: 1px solid var(--border);
@@ -7044,29 +7056,19 @@ a { color: var(--accent-text); }
 
 /* ── Dashboard "Command Center" redesign — new, page-local classes only. ── */
 .dashboard-page .dash-kpi-row { margin-bottom: 0; }
-/* Bento: hero tile (Revenue, first card) spans the full left column height;
-   the other three fill a 2x2-ish block on the right. Exactly 4 cards always
-   render here (see DashboardFinanceKpis.js), so the fixed areas are safe. */
 .dashboard-page .dash-kpi-row--primary {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: repeat(2, auto);
 }
-.dashboard-page .dash-kpi-row--primary > :first-child { grid-column: 1 / 2; grid-row: 1 / 3; }
 .dashboard-page .dash-kpi-row--primary > :nth-child(2) { grid-column: 2 / 4; grid-row: 1; }
 .dashboard-page .dash-kpi-row--primary > :nth-child(3) { grid-column: 2 / 3; grid-row: 2; }
 .dashboard-page .dash-kpi-row--primary > :nth-child(4) { grid-column: 3 / 4; grid-row: 2; }
-.dashboard-page .dash-kpi-row--primary > :first-child { padding: 20px 20px 16px; }
-.dashboard-page .dash-kpi-row--primary > :first-child .gam-overview-metric-value { font-size: var(--fs-display); font-weight: 800 !important; }
-.dashboard-page .dash-kpi-row--primary > :first-child .kpi-icon-badge { width: 40px; height: 40px; }
 .dashboard-page .kpi-tile--unavailable { opacity: 0.6; }
 .dashboard-page .gam-overview-metric-value.is-negative { color: var(--danger-text); }
 .dashboard-page .gam-overview-foot { display: flex; gap: 16px; }
 @media (max-width: 900px) {
   .dashboard-page .dash-kpi-row--primary { grid-template-columns: repeat(2, 1fr); grid-template-rows: none; }
   .dashboard-page .dash-kpi-row--primary > * { grid-column: auto; grid-row: auto; }
-  .dashboard-page .dash-kpi-row--primary > :first-child { padding: 16px 16px 12px; }
-  .dashboard-page .dash-kpi-row--primary > :first-child .gam-overview-metric-value { font-size: 24px; }
-  .dashboard-page .dash-kpi-row--primary > :first-child .kpi-icon-badge { width: 32px; height: 32px; }
 }
 @media (max-width: 480px) {
   .dashboard-page .dash-kpi-row--primary { grid-template-columns: 1fr; }

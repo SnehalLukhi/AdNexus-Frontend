@@ -1,6 +1,3 @@
-/* Clean Premium — page-level layer for Dashboard, Reporting, ROI, Presets, Admin, AdMob, AdSense, Profile, Help, My Ads.
-   Loaded after design-refresh.css. Presentation only: unifies surfaces, headings, tabs, KPI tiles, tables and toolbars. */
-
 /* ── One surface language for every card/panel ── */
 .dash-card, .rep-card, .roi-kpi-board, .roi-filter-section, .presets-date-card, .presets-clarify-card,
 .admin-panel, .admin-net-card, .profile-panel, .ads-section-card, .ads-form-card, .ads-mcc-card,
@@ -50,7 +47,7 @@
   border: 0; background: transparent; border-radius: var(--radius-control); color: var(--muted);
   transition: background 160ms, color 160ms, box-shadow 160ms;
 }
-.admin-tab:hover, .presets-page-tab:hover { color: var(--text); background: color-mix(in srgb, var(--surface) 60%, transparent); }
+.admin-tab:hover, .presets-page-tab:hover { color: var(--text); background: var(--surface); }
 .admin-tab.active, .presets-page-tab.active, .presets-page-tab.is-active, .presets-page-tab[aria-selected="true"] {
   color: var(--accent-text); background: var(--surface); box-shadow: var(--shadow-sm);
 }
@@ -86,12 +83,6 @@
   .dash-card-value { font-size: 22px; }
   .dash-card { padding: 14px; }
 }
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   CLEAN PREMIUM LIGHT — visible shell + Dashboard redesign
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-/* ── Dashboard: header as a hero card ── */
 .app-main .page-head {
   position: relative; overflow: hidden; margin-bottom: 18px; padding: 22px 26px 20px 30px;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); box-shadow: var(--shadow-sm);
@@ -140,7 +131,7 @@
 .dash-date-range { color: var(--muted); font-size: 13px; }
 .dash-preset-row, .dashboard-page .preset-pills { background: var(--bg-soft); padding: 4px; border-radius: var(--radius-card); width: fit-content; max-width: 100%; gap: 2px; }
 .dashboard-page .preset-pill { border: 0; background: transparent; padding: 7px 14px; border-radius: var(--radius-control); font-weight: 600; color: var(--text-secondary); transition: background var(--ease), color var(--ease); }
-.dashboard-page .preset-pill:hover:not(.active) { background: color-mix(in srgb, var(--surface) 75%, transparent); color: var(--text); }
+.dashboard-page .preset-pill:hover:not(.active) { background: var(--surface); color: var(--text); }
 .dashboard-page .preset-pill.active { background: var(--accent); color: var(--on-accent); box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 38%, transparent); }
 .btn-generate { background: var(--accent); border-radius: var(--radius-control); height: 38px; padding: 0 18px; font-weight: 650; box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 32%, transparent); }
 .btn-generate:hover { background: var(--accent-hover); }

@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import clsx from 'clsx';
-import Modal from '../ui/Modal';
+import Modal, { ModalSection } from '../ui/Modal';
 import Button from '../ui/Button';
 import { TextField, SelectField } from '../ui/Field';
 import MultiSelect from '../ui/MultiSelect';
@@ -335,10 +334,13 @@ export default function UserFormModal({
 
   const footer = (
     <>
-      <Button variant="primary" onClick={submit} loading={saving}>Save</Button>
       <Button variant="secondary" onClick={onClose} disabled={saving}>Cancel</Button>
+      <Button variant="primary" onClick={submit} loading={saving}>Save</Button>
     </>
   );
+
+  const domainUser = !subAdmin && !editingAdmin && role !== 'admin';
+  const optional = <span className="ax-optional"> · optional</span>;
 
   return (
     <Modal
@@ -347,156 +349,156 @@ export default function UserFormModal({
       title={isEdit ? 'Edit User & Permissions' : 'Add New User'}
       footer={footer}
       width={640}
-      className="ui-modal--user-form"
+      className="ax-modal--form"
     >
-      <div className="user-form-modal-content">
       {displayError && <div ref={errorRef} className="login-error">{displayError}</div>}
 
-      <section className="uf-section">
-      <header className="uf-section-head"><span className="uf-step">1</span><div><h4>Account details</h4><p>Who is this person and how do they sign in?</p></div></header>
-      <TextField label="Name" value={displayName} onChange={setDisplayName} placeholder="Full name" autoFocus />
-      <TextField label="Username" value={username} onChange={setUsername} placeholder="Enter username" />
-      <p className="form-note" style={{ marginTop: -8 }}>Optional — taken from the name or email if left blank.</p>
-      <TextField label="Email" type="email" value={email} onChange={setEmail} placeholder="user@example.com" />
-      </section>
-      <section className="uf-section">
-      <header className="uf-section-head"><span className="uf-step">2</span><div><h4>Access level</h4><p>Choose the role and which networks they can see.</p></div></header>
-      {showNetworkPicker && (
-        <div className="ui-field" style={{ marginBottom: 14 }}>
-          <span className="ui-field-label">Network permissions</span>
-          <MultiSelect
-            options={networkOptions}
-            value={allowedClientIds}
-            onChange={(next) => {
-              if (isAllSelection(next)) {
-                setAllowedClientIds(linkedNetworks.map((n) => n.id));
-                return;
-              }
-              setAllowedClientIds((Array.isArray(next) ? next : []).map(String).filter(Boolean));
-            }}
-            placeholder="Select networks…"
-            showSelectAll={linkedNetworks.length > 1}
-            selectAllLabel="All networks"
-          />
-          <p className="form-note" style={{ marginTop: 6 }}>
-            Domain user can open Dashboard / Reporting for the selected networks only.
-          </p>
-        </div>
-      )}
-      {!subAdmin && !editingAdmin && role !== 'admin' && (
-        <div className="ui-field" style={{ marginBottom: 14 }}>
-          <span className="ui-field-label">Partners</span>
-          <MultiSelect
-            options={partnerOptions}
-            value={partnerIds}
-            onChange={(next) => setPartnerIds((Array.isArray(next) ? next : []).map(String).filter(Boolean))}
-            placeholder={partnerOptions.length ? 'Select partners…' : 'No partners yet — add one below'}
-            showSelectAll={partnerOptions.length > 1}
-            selectAllLabel="All partners"
-          />
-          <div className="uf-add-partner">
-            <input
-              className="ui-field-input"
-              value={newPartner}
-              onChange={(e) => setNewPartner(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddPartner(); } }}
-              placeholder="New partner name"
-              aria-label="New partner name"
-            />
-            <Button variant="secondary" onClick={handleAddPartner} disabled={!newPartner.trim()}>+ Add Partner</Button>
+      <ModalSection title="Account">
+        <div className="ax-fgrid">
+          <div className="is-wide">
+            <TextField label="Name" value={displayName} onChange={setDisplayName} placeholder="Full name" autoFocus />
           </div>
-          <p className="form-note" style={{ marginTop: 6 }}>
-            A user can belong to several partners. Preview only: partner scoping is stored in this browser and not enforced by the server.
-          </p>
-        </div>
-      )}
-      {!subAdmin && !editingAdmin && role !== 'admin' && (
-        <div className="ui-field" style={{ marginBottom: 14 }}>
-          <span className="ui-field-label">App Stack</span>
-          <MultiSelect
-            options={appStackOptions}
-            value={allowedAppIds}
-            onChange={(next) => setAllowedAppIds((Array.isArray(next) ? next : []).map(String).filter(Boolean))}
-            placeholder={scopeCatalogLoading ? 'Loading apps…' : 'Select apps / packages…'}
-            showSelectAll={appStackOptions.length > 1}
-            selectAllLabel="All apps"
+          <TextField
+            label={<>Username{optional}</>}
+            value={username}
+            onChange={setUsername}
+            placeholder="From name or email"
           />
+          <TextField label="Email" type="email" value={email} onChange={setEmail} placeholder="user@example.com" />
         </div>
-      )}
-      </section>
-      <section className="uf-section">
-      <header className="uf-section-head"><span className="uf-step">3</span><div><h4>Password</h4><p>{isEdit ? 'Leave blank to keep the current password.' : 'Set a password the user will sign in with.'}</p></div></header>
-      <TextField
-        label="Password"
-        type="password"
-        value={password}
-        onChange={setPassword}
-        placeholder={isEdit ? 'Leave blank to keep current' : 'Enter password'}
-        autoComplete="new-password"
-      />
-      <TextField
-        label="Confirm Password"
-        type="password"
-        value={confirmPassword}
-        onChange={setConfirmPassword}
-        placeholder={isEdit ? 'Confirm new password' : 'Re-enter password'}
-        autoComplete="new-password"
-      />
-      <p className="form-note" style={{ marginTop: -8 }}>{isEdit ? 'Any password is accepted.' : 'Any password is accepted. Leave blank to generate one.'}</p>
-      </section>
-      <section className="uf-section">
-      <header className="uf-section-head"><span className="uf-step">4</span><div><h4>Role &amp; permissions</h4><p>Decide what this user is allowed to open.</p></div></header>
-      {subAdmin ? null : editingAdmin ? (
-        <>
-          <TextField label="Role" value="Admin" readOnly />
-          <div className="form-note">Admin role cannot be changed to Domain User.</div>
-        </>
-      ) : (
-        <SelectField label="Role" value={role} onChange={setRole} options={ROLE_OPTIONS} />
-      )}
-      {!subAdmin && role !== 'admin' && (
-        <label className={clsx('sub-admin-toggle', canManageUsers && 'is-on')}>
-          <input
-            type="checkbox"
-            checked={canManageUsers}
-            onChange={(e) => setCanManageUsers(e.target.checked)}
-          />
-          <span className="sub-admin-toggle-text">
-            <span className="sub-admin-toggle-title">Sub-admin</span>
-            <span className="sub-admin-toggle-note">Can add and manage their own users for the sites assigned below.</span>
-          </span>
-        </label>
-      )}
+      </ModalSection>
 
-      {role === 'admin' ? (
-        <div className="form-note">Admin users have full access to all pages, reports, and user management.</div>
-      ) : (
-        <PermissionsPanel
-          flags={flags}
-          onFlagChange={onFlagChange}
-          allowedDomains={allowedDomains}
-          onDomainsChange={setAllowedDomains}
-          allowedSites={allowedSites}
-          onSitesChange={setAllowedSites}
-          allowedAppIds={allowedAppIds}
-          onAppIdsChange={setAllowedAppIds}
-          allowedAdUnits={allowedAdUnits}
-          onAdUnitsChange={setAllowedAdUnits}
-          allowedAdsAccountIds={allowedAdsAccountIds}
-          onAdsAccountsChange={setAllowedAdsAccountIds}
-          showDateRange={false}
-          scopeFilter="none"
-          domains={effectiveDomains}
-          domainsLoading={scopeDomainsLoading || domainsLoading}
-          catalogLoading={scopeCatalogLoading || catalogLoading}
-          catalogRows={scopeCatalogRows}
-          catalogLists={effectiveLists}
-          adsAccountOptions={adsAccountOptions}
-          adsAccountsLoading={adsAccountsLoading}
-        />
-      )}
-      </section>
-      </div>
+      <ModalSection title="Password">
+        <div className="ax-fgrid">
+          <TextField
+            label="Password"
+            type="password"
+            value={password}
+            onChange={setPassword}
+            placeholder={isEdit ? 'Keep current' : 'Auto-generate'}
+            autoComplete="new-password"
+          />
+          <TextField
+            label="Confirm password"
+            type="password"
+            value={confirmPassword}
+            onChange={setConfirmPassword}
+            placeholder={isEdit ? 'Confirm new password' : 'Re-enter password'}
+            autoComplete="new-password"
+          />
+        </div>
+        <p className="ax-hint">
+          {isEdit ? 'Leave blank to keep the current password.' : 'Leave blank and one is generated for you.'}
+        </p>
+      </ModalSection>
+
+      <ModalSection title="Access">
+        {subAdmin ? null : editingAdmin ? (
+          <TextField label="Role" value="Admin" readOnly title="Admin role cannot be changed to Domain User." />
+        ) : (
+          <SelectField label="Role" value={role} onChange={setRole} options={ROLE_OPTIONS} />
+        )}
+        {!subAdmin && role !== 'admin' && (
+          <label className="ax-check">
+            <input
+              type="checkbox"
+              checked={canManageUsers}
+              onChange={(e) => setCanManageUsers(e.target.checked)}
+            />
+            <span className="ax-check-text">
+              <span className="ax-check-title">Sub-admin</span>
+              <span className="ax-check-note">Can add and manage their own users for the sites assigned below.</span>
+            </span>
+          </label>
+        )}
+        {showNetworkPicker && (
+          <div className="ui-field">
+            <span className="ui-field-label">Network permissions</span>
+            <MultiSelect
+              options={networkOptions}
+              value={allowedClientIds}
+              onChange={(next) => {
+                if (isAllSelection(next)) {
+                  setAllowedClientIds(linkedNetworks.map((n) => n.id));
+                  return;
+                }
+                setAllowedClientIds((Array.isArray(next) ? next : []).map(String).filter(Boolean));
+              }}
+              placeholder="Select networks…"
+              showSelectAll={linkedNetworks.length > 1}
+              selectAllLabel="All networks"
+            />
+          </div>
+        )}
+        {domainUser && (
+          <div className="ui-field">
+            <span className="ui-field-label">Partners</span>
+            <MultiSelect
+              options={partnerOptions}
+              value={partnerIds}
+              onChange={(next) => setPartnerIds((Array.isArray(next) ? next : []).map(String).filter(Boolean))}
+              placeholder={partnerOptions.length ? 'Select partners…' : 'No partners yet'}
+              showSelectAll={partnerOptions.length > 1}
+              selectAllLabel="All partners"
+            />
+            <div className="ax-inline">
+              <input
+                className="ui-field-input"
+                value={newPartner}
+                onChange={(e) => setNewPartner(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddPartner(); } }}
+                placeholder="New partner name"
+                aria-label="New partner name"
+              />
+              <Button variant="secondary" onClick={handleAddPartner} disabled={!newPartner.trim()}>Add partner</Button>
+            </div>
+            <p className="ax-hint">Partners are saved in this browser only.</p>
+          </div>
+        )}
+        {domainUser && (
+          <div className="ui-field">
+            <span className="ui-field-label">App Stack</span>
+            <MultiSelect
+              options={appStackOptions}
+              value={allowedAppIds}
+              onChange={(next) => setAllowedAppIds((Array.isArray(next) ? next : []).map(String).filter(Boolean))}
+              placeholder={scopeCatalogLoading ? 'Loading apps…' : 'Select apps / packages…'}
+              showSelectAll={appStackOptions.length > 1}
+              selectAllLabel="All apps"
+            />
+          </div>
+        )}
+      </ModalSection>
+
+      <ModalSection title="Permissions">
+        {role === 'admin' ? (
+          <p className="ax-hint">Admins have full access to every page, report and user.</p>
+        ) : (
+          <PermissionsPanel
+            flags={flags}
+            onFlagChange={onFlagChange}
+            allowedDomains={allowedDomains}
+            onDomainsChange={setAllowedDomains}
+            allowedSites={allowedSites}
+            onSitesChange={setAllowedSites}
+            allowedAppIds={allowedAppIds}
+            onAppIdsChange={setAllowedAppIds}
+            allowedAdUnits={allowedAdUnits}
+            onAdUnitsChange={setAllowedAdUnits}
+            allowedAdsAccountIds={allowedAdsAccountIds}
+            onAdsAccountsChange={setAllowedAdsAccountIds}
+            showDateRange={false}
+            scopeFilter="none"
+            domains={effectiveDomains}
+            domainsLoading={scopeDomainsLoading || domainsLoading}
+            catalogLoading={scopeCatalogLoading || catalogLoading}
+            catalogRows={scopeCatalogRows}
+            catalogLists={effectiveLists}
+            adsAccountOptions={adsAccountOptions}
+            adsAccountsLoading={adsAccountsLoading}
+          />
+        )}
+      </ModalSection>
     </Modal>
   );
 }

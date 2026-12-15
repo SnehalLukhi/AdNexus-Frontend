@@ -11,7 +11,6 @@ import ChartHeader from './ChartHeader';
 export function ProductSection({ label, children }) {
   return (
     <section className="dash-group" aria-label={label}>
-      <h3 className="dash-group-label">{label}</h3>
       {children}
     </section>
   );
