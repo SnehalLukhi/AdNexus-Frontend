@@ -26,7 +26,7 @@ html[data-theme="light"] {
   --ax-pri-soft: #EEF0FF;
   --ax-pri-text: #3730A3;
   --ax-on-pri: #FFFFFF;
-  --ax-focus: 0 0 0 3px rgba(79, 70, 229, 0.22);
+  --ax-focus: 0 0 0 3px rgba(37, 99, 235, 0.22);
 
   --ax-pos: #067647;
   --ax-pos-soft: #E7F6EE;
@@ -35,7 +35,7 @@ html[data-theme="light"] {
   --ax-warn: #B54708;
   --ax-warn-soft: #FEF4E6;
 
-  --ax-s1: #4F46E5;
+  --ax-s1: #2563EB;
   --ax-s2: #0EA5E9;
   --ax-s3: #94A3B8;
   --ax-s4: #D97706;
@@ -66,7 +66,7 @@ html[data-theme] {
   --text-secondary: var(--ax-ink-2);
   --muted: var(--ax-muted);
   --accent: var(--ax-pri);
-  --accent-2: #6366F1;
+  --accent-2: #3B82F6;
   --accent-grad: var(--ax-pri);
   --accent-hover: var(--ax-pri-fill-hover);
   --accent-soft: var(--ax-pri-soft);
@@ -90,7 +90,7 @@ html[data-theme] {
   --chart-tip-bg: var(--ax-surface);
   --chart-tip-border: var(--ax-line);
   --chart-tip-text: var(--ax-ink);
-  --product-gam: #4F46E5;
+  --product-gam: #2563EB;
   --product-admob: #0EA5E9;
   --product-adsense: #D97706;
   --skeleton-base: #E9ECF1;

@@ -40,7 +40,7 @@ import {
   X,
   ShieldAlert,
 } from '../ui/Icon';
-import { ChevronDown, Search } from 'lucide-react';
+import { ChevronDown, ChevronRight, Search } from 'lucide-react';
 
 // Sidebar sections: related pages sit together, each under a short caption.
 const NAV_GROUPS = [
@@ -572,6 +572,20 @@ export default function Layout() {
   const MANAGE_PAGES = ['admin', 'team', 'domain-user', 'help'];
   const firstManageIdx = navItems.findIndex((i) => MANAGE_PAGES.includes(i.page));
 
+  // Breadcrumb for the header: section › current page (› id for detail pages like /apps/APP-1003).
+  const crumbs = (() => {
+    const path = location.pathname;
+    const hit = [...navItems]
+      .sort((x, y) => String(y.to).length - String(x.to).length)
+      .find((i) => path === i.to || path.startsWith(`${i.to}/`));
+    if (!hit) return [];
+    const section = MANAGE_PAGES.includes(hit.page) ? 'Manage' : 'Overview';
+    const out = [{ label: section }, { label: hit.label, to: path === hit.to ? null : hit.to }];
+    const rest = path.slice(hit.to.length).split('/').filter(Boolean);
+    if (rest.length && rest[0] !== 'sheet') out.push({ label: decodeURIComponent(rest[0]).toUpperCase() });
+    return out;
+  })();
+
   return (
     <div className={`ax-app${focusMode ? ' is-rail' : ''}${menuOpen ? ' is-drawer-open' : ''}`}>
       {authError && (
@@ -724,6 +738,20 @@ export default function Layout() {
               <Menu size={18} strokeWidth={1.75} />
             </button>
             <span className="ax-top-brand"><BrandMark size={22} className="ax-logo" /></span>
+            <nav className="ax-crumbs" aria-label="Breadcrumb">
+              {crumbs.map((c, idx) => {
+                const last = idx === crumbs.length - 1;
+                return (
+                  <React.Fragment key={`${c.label}-${idx}`}>
+                    {idx > 0 && <ChevronRight size={14} strokeWidth={1.75} aria-hidden />}
+                    {c.to && !last
+                      ? <NavLink to={c.to} className="ax-crumb">{c.label}</NavLink>
+                      : <span className={`ax-crumb${last ? ' is-current' : ''}`} aria-current={last ? 'page' : undefined}>{c.label}</span>}
+                  </React.Fragment>
+                );
+              })}
+            </nav>
+            <span className="ax-top-sp" />
             <button
               type="button"
               className="ax-search"
@@ -733,7 +761,6 @@ export default function Layout() {
               <span className="ax-search-label">Search pages and presets…</span>
               <kbd className="ax-kbd">Ctrl K</kbd>
             </button>
-            <span className="ax-top-sp" />
             <span className={`ax-sync ${syncTone}`} title={freshnessTitle}>
               <span className="ax-sync-dot" aria-hidden />
               <span className="ax-sync-text">{syncText}</span>

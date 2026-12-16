@@ -19,5 +19,5 @@ export default function useDashTheme() {
 export function dashChartColors(dark) {
   return dark
     ? { revenue: '#818CF8', spend: '#64748B', grid: '#1F2530', axis: '#7C8596', cursor: '#323A48' }
-    : { revenue: '#4F46E5', spend: '#94A3B8', grid: '#EDEFF3', axis: '#667085', cursor: '#CDD2DA' };
+    : { revenue: '#2563EB', spend: '#94A3B8', grid: '#EEF0F3', axis: '#64748B', cursor: '#D1D5DB' };
 }

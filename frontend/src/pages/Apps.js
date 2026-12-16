@@ -11,6 +11,8 @@ import {
   fmtInr, fmtUsd, fmtPct, fmtRatio,
 } from '../components/apps/AppsShared';
 import AppsDateBar, { useAppsRange, appDetailPath } from '../components/apps/AppsDateBar';
+import { useAuth } from '../store/useAuth';
+import { filterAppsForUser } from '../utils/permissions';
 import { getAllApps, getRangeInfo, APP_STATUSES, APP_SIGNALS, addUserApp, getPartnerNames, getDeveloperNames, getDesignerNames } from '../mocks/appsData';
 import './Apps.css';
 import './AppReport.css';
@@ -43,7 +45,9 @@ export default function Apps() {
   const [range, setRange] = useAppsRange();
   const rangeInfo = getRangeInfo(range);
   const [listVer, setListVer] = useState(0);
-  const all = useMemo(() => getAllApps(range), [range, listVer]);
+  const { user } = useAuth();
+  // only the apps the admin assigned to this user (admins see all); totals and KPIs are computed from this list
+  const all = useMemo(() => filterAppsForUser(user, getAllApps(range)), [range, listVer, user]);
   const [addOpen, setAddOpen] = useState(false);
   const [form, setForm] = useState({ name: '', pkg: '', category: '', partner: '', developer: '', designer: '' });
   const setF = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -304,8 +308,16 @@ export default function Apps() {
                 aria-label={`Open ${r.name}`}
               >
                 <td className="left apps-cell-app">
-                  <span className="apps-name">{r.name}</span>
-                  <span className="apps-sub apps-pkg">{r.packageName}</span>
+                  <span className="apps-name"><span className="apps-idnum" title={`App ID ${r.id}`}>{String(r.id).replace('APP-', '')}</span>{r.name}</span>
+                  <a
+                    className="apps-sub apps-pkg apps-store-link"
+                    href={`https://play.google.com/store/apps/details?id=${encodeURIComponent(r.packageName)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Open on Google Play"
+                    onClick={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => e.stopPropagation()}
+                  >{r.packageName} ↗</a>
                 </td>
                 <td className="left" data-label="Status"><StatusBadge status={r.status} /></td>
                 <td className="num" data-label="Expense ₹">{fmtInr(r.expense)}</td>

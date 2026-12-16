@@ -7,7 +7,7 @@ import './chartMotion';
 
 /* Design-system series: indigo first, then sky, amber, slate. Green/red stay reserved for gains and losses. */
 export const CHART_COLORS = [
-  '#6366F1',
+  '#2563EB',
   '#0EA5E9',
   '#F59E0B',
   '#94A3B8',
@@ -16,7 +16,7 @@ export const CHART_COLORS = [
 ];
 
 export const CHART_SERIES = {
-  primary: '#6366F1',
+  primary: '#2563EB',
   secondary: '#0EA5E9',
   accent: '#F59E0B',
   danger: '#E11D48',

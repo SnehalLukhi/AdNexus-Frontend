@@ -11,50 +11,55 @@
 /* ── 1. Tokens ───────────────────────────────────────────── */
 :root,
 html[data-theme="light"] {
-  --ax-canvas: #F8F9FB;
+  --ax-canvas: #F4F6F9;
+  --ax-side: #FFFFFF;
   --ax-surface: #FFFFFF;
-  --ax-surface-2: #F4F5F8;
-  --ax-hover: #F2F4F7;
-  --ax-line: #E9ECF1;
-  --ax-line-2: #D8DCE4;
+  --ax-surface-2: #F9FAFB;
+  --ax-hover: #F3F4F6;
+  --ax-line: #E5E7EB;
+  --ax-line-2: #D1D5DB;
 
-  --ax-ink: #0F1729;
-  --ax-ink-2: #44506A;
-  --ax-muted: #667085;
-  --ax-faint: #9AA3B2;
+  --ax-ink: #0F172A;
+  --ax-ink-2: #475569;
+  --ax-muted: #64748B;
+  --ax-faint: #94A3B8;
 
-  --ax-pri: #4F46E5;
-  --ax-pri-fill: #4F46E5;
-  --ax-pri-fill-hover: #4338CA;
-  --ax-pri-soft: #EEF0FF;
-  --ax-pri-text: #3D35C7;
-  --ax-focus: 0 0 0 3px rgba(79, 70, 229, 0.20);
+  --ax-pri: #2563EB;
+  --ax-pri-fill: #2563EB;
+  --ax-pri-fill-hover: #1D4ED8;
+  --ax-pri-soft: #EFF6FF;
+  --ax-pri-text: #1E40AF;
+  --ax-focus: 0 0 0 3px rgba(37, 99, 235, 0.22);
 
-  --ax-r-tag: 6px;
-  --ax-r-ctl: 8px;
-  --ax-r-card: 10px;
+  --ax-r-tag: 4px;
+  --ax-r-ctl: 6px;
+  --ax-r-card: 12px;
   --ax-r-pop: 12px;
 
-  --ax-shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04);
-  --ax-shadow-lift: 0 2px 8px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
-  --ax-pop: 0 12px 32px rgba(16, 24, 40, 0.12), 0 2px 6px rgba(16, 24, 40, 0.06);
-  --ax-ctl-h: 36px;
-  --ax-gap: 24px;
-  --ax-ease: 140ms cubic-bezier(0.2, 0, 0, 1);
+  --ax-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.06);
+  --ax-shadow-lift: 0 2px 4px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.09);
+  --ax-pop: 0 10px 28px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06);
+  --ax-ctl-h: 32px;
+  --ax-gap: 20px;
+  --ax-row-h: 40px;
+  --ax-row-h-compact: 32px;
+  --ax-side-w: 216px;
+  --ax-top-h: 48px;
+  --ax-ease: 120ms cubic-bezier(0.2, 0, 0, 1);
 }
 html[data-theme="dark"] {
   --ax-shadow-card: none;
   --ax-shadow-lift: none;
-  --ax-ctl-h: 36px;
-  --ax-gap: 24px;
-  --ax-r-card: 10px;
-  --ax-r-ctl: 8px;
+  --ax-ctl-h: 32px;
+  --ax-gap: 20px;
+  --ax-r-card: 8px;
+  --ax-r-ctl: 6px;
 }
 :root,
 html[data-theme] {
-  --radius-card: 10px;
-  --radius-control: 8px;
-  --radius-badge: 6px;
+  --radius-card: 12px;
+  --radius-control: 6px;
+  --radius-badge: 4px;
 }
 
 /* ── 2. Base type & page ─────────────────────────────────── */
@@ -75,7 +80,7 @@ body {
 ::-webkit-scrollbar-track { background: transparent; }
 
 .ax-main { padding: 32px 40px 48px; }
-.ax-page { gap: var(--ax-gap); max-width: 1480px; }
+.ax-page { gap: var(--ax-gap); max-width: 1360px; }
 .ax-main .pg-group { gap: 16px; }
 .ax-pagebar { min-height: 44px; gap: 12px 24px; }
 .ax-h1 { font-size: 26px; font-weight: 650; letter-spacing: -0.025em; line-height: 1.2; }
@@ -84,32 +89,64 @@ body {
 .ax-main :is(h2, h3, h4) { letter-spacing: -0.012em; }
 .ax-main .pg-group-label { font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ax-muted); }
 
-/* ── 3. Navigation ───────────────────────────────────────── */
-.ax-side { padding: 18px 12px 12px; gap: 16px; background: var(--ax-surface); border-right-color: var(--ax-line); }
-.ax-brand-name { font-size: 16px; font-weight: 700; letter-spacing: -0.025em; }
-.ax-ws { border-radius: 10px; padding: 9px 10px; border-color: var(--ax-line); box-shadow: var(--ax-shadow-card); }
-.ax-nav { gap: 2px; }
+/* ── 3. Shell: 216px sidebar + 48px header with breadcrumbs ── */
+.ax-frame { grid-template-columns: var(--ax-side-w) minmax(0, 1fr); }
+.ax-app.is-rail .ax-frame { grid-template-columns: 64px minmax(0, 1fr); }
+@media (max-width: 1080px) and (min-width: 768px) {
+  .ax-frame, .ax-app.is-rail .ax-frame { grid-template-columns: 64px minmax(0, 1fr); }
+  .ax-side-head { justify-content: center; padding: 2px 0; }
+  .ax-nav-link { justify-content: center; padding: 0; }
+  .ax-top { padding: 0 16px; }
+}
+@media (max-width: 767px) {
+  .ax-frame, .ax-app.is-rail .ax-frame { grid-template-columns: minmax(0, 1fr); }
+  .ax-top { height: 48px; padding: 0 10px; gap: 8px; }
+  .ax-crumbs { flex: 1; }
+  .ax-crumbs .ax-crumb:not(.is-current), .ax-crumbs > svg { display: none; }
+  .ax-top-brand { display: none; }
+  .ax-search { width: 32px; flex: none; padding: 0; justify-content: center; }
+  .ax-search .ax-search-label { display: none; }
+}
+.ax-side { padding: 12px 8px; gap: 12px; background: var(--ax-side); border-right: 1px solid var(--ax-line); }
+.ax-side-head { padding: 2px 8px; }
+.ax-brand-name { font-size: 14px; font-weight: 600; letter-spacing: -0.015em; }
+.ax-ws { border-radius: var(--ax-r-ctl); padding: 6px 8px; border-color: var(--ax-line); box-shadow: none; background: var(--ax-surface); }
+.ax-ws:hover { border-color: var(--ax-line-2); }
+.ax-nav { gap: 1px; }
 .ax-nav-link {
-  min-height: 38px;
-  padding: 0 12px;
-  border-radius: 8px;
-  font-size: 14px;
+  min-height: 32px;
+  height: 32px;
+  padding: 0 8px;
+  gap: 10px;
+  border-radius: var(--ax-r-ctl);
+  font-size: 13.5px;
   font-weight: 500;
   letter-spacing: -0.006em;
   color: var(--ax-ink-2);
 }
-.ax-nav-link svg { width: 18px; height: 18px; color: var(--ax-faint); transition: color var(--ax-ease); }
+.ax-nav-link svg { width: 16px; height: 16px; color: var(--ax-faint); transition: color var(--ax-ease); }
 .ax-nav-link:hover { background: var(--ax-hover); color: var(--ax-ink); }
 .ax-nav-link:hover svg { color: var(--ax-ink-2); }
-.ax-nav-link.is-active { background: var(--ax-pri-soft); color: var(--ax-pri-text); font-weight: 600; }
+.ax-nav-link.is-active { background: var(--ax-pri-soft); color: var(--ax-pri-text); font-weight: 500; }
 .ax-nav-link.is-active svg { color: var(--ax-pri); }
-.ax-nav-sep { margin: 10px 8px; }
-.ax-side-foot { padding-top: 12px; }
-.ax-user { border-radius: 8px; }
+.ax-nav-sep { margin: 8px 8px; }
+.ax-side-foot { padding-top: 10px; border-top: 1px solid var(--ax-line); }
+.ax-user { border-radius: var(--ax-r-ctl); }
 
-.ax-top { height: 60px; padding: 0 40px; gap: 12px; background: var(--ax-surface); border-bottom: 1px solid var(--ax-line); }
-.ax-search { height: 36px; border-radius: 8px; background: var(--ax-canvas); border-color: var(--ax-line); width: min(420px, 100%); }
-.ax-search:hover { background: var(--ax-surface); border-color: var(--ax-line-2); }
+.ax-top {
+  position: sticky; top: 0; z-index: 5;
+  height: var(--ax-top-h); padding: 0 24px; gap: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid var(--ax-line);
+}
+.ax-crumbs { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 13.5px; color: var(--ax-muted); white-space: nowrap; }
+.ax-crumbs svg { width: 14px; height: 14px; color: var(--ax-faint); flex: none; }
+.ax-crumb { color: var(--ax-muted); }
+.ax-crumb.is-current { color: var(--ax-ink); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.ax-search { height: 30px; border-radius: var(--ax-r-ctl); background: var(--ax-surface); border-color: var(--ax-line); width: 260px; max-width: 100%; font-size: 13px; }
+.ax-search:hover { border-color: var(--ax-line-2); }
+.ax-sync-dot { width: 6px; height: 6px; }
+.ax-main { background: var(--ax-canvas); }
 
 /* ── 4. Surfaces ─────────────────────────────────────────── */
 .ax-main :is(.ax-card, .ax-notice, .ax-empty, .ar-card, .filter-card, .admin-panel, .chart-card, .profile-panel,
@@ -351,3 +388,173 @@ html .ax-main .ax-tablebar > .ax-tablebar-count { flex: none; }
 @media (max-width: 640px) {
   html .ax-main .ax-tablebar > .table-search { flex: 1 1 100%; width: 100%; margin-left: 0 !important; }
 }
+
+/* app number (ID) before the app name, and the package name as a Google Play link */
+html :is(.ax-main, .ax-modal, .ui-modal-overlay) .apps-idnum {
+  display: inline-block;
+  min-width: 38px;
+  margin-right: 8px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--ax-pri-soft);
+  color: var(--ax-pri-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+html .ax-main .apps-store-link { display: block; color: var(--ax-muted) !important; text-decoration: none; }
+html .ax-main .apps-store-link:hover { color: var(--ax-pri-text) !important; text-decoration: underline; }
+
+/* ═════════════ STEP 2 — shared components (buttons, inputs, filters, tables, dropdowns, status) ═════════════
+ * Matches the approved mockup: 32px controls, 6px radius, blue accent, hairline-only tables, dot + text status. */
+
+/* ── Buttons ── */
+.ax-btn, .ui-btn, .ax-main .btn { height: var(--ax-ctl-h); padding: 0 12px; font-size: 13px; border-radius: var(--ax-r-ctl); gap: 6px; box-shadow: none; }
+.ax-btn { background: var(--ax-surface); border: 1px solid var(--ax-line-2); color: var(--ax-ink); }
+.ax-btn:hover:not(:disabled) { background: var(--ax-surface-2); border-color: var(--ax-faint); }
+.ax-btn svg { color: var(--ax-muted); }
+.ax-btn.is-primary, .ui-btn-primary { background: var(--ax-pri-fill); border-color: var(--ax-pri-fill); color: #fff; box-shadow: none; }
+.ax-btn.is-primary:hover:not(:disabled), .ui-btn-primary:hover:not(:disabled) { background: var(--ax-pri-fill-hover); border-color: var(--ax-pri-fill-hover); }
+.ax-btn.is-primary svg { color: #fff; }
+.ax-btn.is-ghost, .ui-btn-ghost { background: transparent; border-color: transparent; color: var(--ax-ink-2); }
+.ax-btn.is-ghost:hover:not(:disabled) { background: var(--ax-hover); border-color: transparent; color: var(--ax-ink); }
+.ax-btn:disabled, .ui-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+/* success-green action buttons from older sheets (e.g. "Refresh today") become the single blue primary */
+html .ax-main :is(.ar-refresh, .ar-btn-primary, .btn-success, .btn-primary):not(:disabled) { background: var(--ax-pri-fill) !important; border-color: var(--ax-pri-fill) !important; color: #fff !important; box-shadow: none !important; }
+html .ax-main :is(.ar-refresh, .ar-btn-primary, .btn-success, .btn-primary):hover:not(:disabled) { background: var(--ax-pri-fill-hover) !important; border-color: var(--ax-pri-fill-hover) !important; }
+
+/* ── Inputs & dropdowns ── */
+.ax-main :is(.filter-field input, .filter-field select, .ui-field-input, .ab-select, .ab-search, .rp-filter-field input, .rp-filter-field select),
+.ax-main input:is([type="text"], [type="search"], [type="date"], [type="number"], [type="email"], [type="password"]),
+.ax-main select:not(.ax-select),
+.ui-modal-overlay :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  min-height: var(--ax-ctl-h);
+  height: var(--ax-ctl-h);
+  padding-inline: 10px;
+  font-size: 13px;
+  border-radius: var(--ax-r-ctl) !important;
+  border: 1px solid var(--ax-line-2) !important;
+  background-color: var(--ax-surface) !important;
+  color: var(--ax-ink);
+}
+.ax-main textarea, .ui-modal-overlay textarea { height: auto; min-height: 72px; border-radius: var(--ax-r-ctl) !important; border: 1px solid var(--ax-line-2) !important; }
+.ax-main :is(input, select, textarea):focus, .ui-modal-overlay :is(input, select, textarea):focus {
+  border-color: var(--ax-pri) !important;
+  box-shadow: var(--ax-focus) !important;
+  outline: none;
+}
+.ax-main .ax-select { height: var(--ax-ctl-h); font-size: 13px; border-radius: var(--ax-r-ctl) !important; border: 1px solid var(--ax-line-2); background-color: var(--ax-surface); }
+.ax-main .table-search, .ax-main .table-search input { height: var(--ax-ctl-h); border-radius: var(--ax-r-ctl) !important; }
+.ax-main .table-search { border: 1px solid var(--ax-line-2); background: var(--ax-surface); }
+.ax-main .table-search input { border: 0 !important; box-shadow: none !important; }
+.ax-main .table-search:focus-within { border-color: var(--ax-pri); box-shadow: var(--ax-focus); }
+.ax-pop { border-radius: var(--ax-r-pop); border: 1px solid var(--ax-line); box-shadow: var(--ax-pop); background: var(--ax-surface); }
+.ax-pop :is([role="menuitem"], .ax-pop-item, .ax-menu-item) { min-height: 30px; border-radius: 4px; font-size: 13px; }
+.ax-pop :is([role="menuitem"], .ax-pop-item, .ax-menu-item):hover { background: var(--ax-hover); }
+
+/* ── Filters / segmented / date bar: compact pill track ── */
+.ax-datebar, .apps-segment, .ax-main :is(.preset-pills, .ab-tabs, .rs-tabs, .presets-page-tabs, .gs-tabs-list) {
+  border-radius: var(--ax-r-ctl) !important;
+  background: var(--ax-surface);
+  border: 1px solid var(--ax-line) !important;
+  padding: 2px;
+  gap: 1px;
+}
+.ax-datebar { height: var(--ax-ctl-h); }
+.ax-datebar.is-compact { background: transparent; border: 0 !important; padding: 0; }
+.ax-seg, .apps-segment button { height: 26px; padding: 0 10px; font-size: 13px; font-weight: 500; border-radius: 4px; color: var(--ax-ink-2); }
+.ax-seg:hover:not(.is-on), .apps-segment button:hover:not(.is-active) { background: var(--ax-hover); color: var(--ax-ink); }
+.ax-seg.is-on, .apps-segment button.is-active { background: var(--ax-hover); color: var(--ax-ink); font-weight: 500; box-shadow: 0 0 0 1px var(--ax-line) inset; }
+.ax-main :is(.filter-chip, .ax-chip, .fc-chip) { height: 26px; border-radius: var(--ax-r-ctl); font-size: 12.5px; background: var(--ax-surface-2); border: 1px solid var(--ax-line); }
+
+/* ── Tables: 40px rows (32px compact), hairlines only, muted headers, numbers right ── */
+.ax-main :is(.table-wrap, .ab-table-scroll, .rich-table-wrap, .rs-table-wrap, .ar-table-wrap) {
+  border: 1px solid var(--ax-line) !important;
+  border-radius: var(--ax-r-card) !important;
+  box-shadow: var(--ax-shadow-card) !important;
+  background: var(--ax-surface);
+}
+.ax-main :is(.data-table, .report-table, .ab-table, .ar-table, .rs-table, .rich-table) thead th,
+.ax-modal :is(.data-table, .report-table) thead th {
+  height: 36px;
+  padding: 0 var(--ax-t-pad-x) !important;
+  background: var(--ax-surface) !important;
+  color: var(--ax-muted) !important;
+  font: 500 12px/1.3 var(--ax-font) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  border-bottom: 1px solid var(--ax-line) !important;
+}
+.ax-main :is(.data-table, .report-table, .ab-table, .ar-table, .rs-table, .rich-table) tbody td,
+.ax-modal :is(.data-table, .report-table) tbody td {
+  height: var(--ax-row-h);
+  padding: 6px var(--ax-t-pad-x) !important;
+  border-bottom: 1px solid var(--ax-line) !important;
+  font-size: 13px !important;
+  line-height: 1.4;
+}
+.ax-main :is(.report-table--compact, .apps-table--compact, .admin-table--compact, .rs-table--compact) tbody td {
+  height: var(--ax-row-h-compact);
+  padding-top: 3px !important;
+  padding-bottom: 3px !important;
+  font-size: 12.5px !important;
+}
+/* compact: collapse the second line (package / sub text) so rows really reach 32px */
+html body .ax-main :is(.apps-table--compact, .admin-table--compact) :is(.apps-sub, .apps-pkg, .apps-store-link) { display: none !important; }
+.ax-main :is(.data-table, .report-table, .ab-table, .ar-table, .rs-table) tbody tr:hover td { background: var(--ax-surface-2) !important; }
+.ax-main :is(.data-table, .report-table, .ab-table, .ar-table, .rs-table, .apps-table) :is(td.num, th.num, td.right, th.right) { text-align: right; font-variant-numeric: tabular-nums; }
+.ax-main :is(.data-table, .report-table, .apps-table) tbody tr:is(.total-row, .apps-total-row, .is-total, .report-total-row) td,
+.ax-main :is(.data-table, .report-table, .ab-table, .ar-table, .rs-table) tfoot :is(td, th) {
+  height: var(--ax-row-h);
+  background: var(--ax-surface-2) !important;
+  border-top: 0 !important;
+  border-bottom: 1px solid var(--ax-line-2) !important;
+  font-weight: 600 !important;
+}
+.ax-main .apps-name { font-weight: 500; }
+.ax-main .data-table th.is-sortable:hover { color: var(--ax-ink) !important; }
+.ax-main .apps-table .sort-ind { color: var(--ax-pri); }
+/* pagination: quiet */
+.ax-main :is(.pager, .table-pager, .apps-pager) :is(button, .btn) { height: var(--ax-ctl-h); border-radius: var(--ax-r-ctl); font-size: 13px; }
+
+/* ── Status & signal: small dot + text, no filled pill (selector is long on purpose: table.css badge rules use !important) ── */
+html body .ax-main :is(td, .report-mobile-list, .apps-mobile-list, .apps-page, .ar-card) .apps-badge,
+html body .ui-modal-overlay .apps-badge {
+  display: inline-flex !important; align-items: center; gap: 6px;
+  height: auto; padding: 0 !important; border: 0 !important; border-radius: 0 !important;
+  background: transparent !important; color: var(--ax-ink-2) !important;
+  font: 500 13px/1.4 var(--ax-font) !important;
+}
+html body .ax-main .apps-badge::before, html body .ui-modal-overlay .apps-badge::before {
+  content: '' !important; display: inline-block !important;
+  width: 6px; height: 6px; border-radius: 50%; background: var(--ax-faint); flex: none;
+}
+html body .ax-main .apps-badge--status-active::before, html body .ax-main .apps-badge--signal-scale::before { background: #16A34A; }
+html body .ax-main .apps-badge--status-paused::before, html body .ax-main .apps-badge--signal-watch::before { background: #D97706; }
+html body .ax-main .apps-badge--status-inactive::before, html body .ax-main .apps-badge--signal-no-ad-spend::before { background: var(--ax-faint); }
+html body .ax-main .apps-badge--signal-optimize::before { background: var(--ax-pri); }
+html body .ax-main .apps-badge--signal-pause::before { background: #DC2626; }
+html .ax-main .adx-badge { background: var(--ax-surface-2) !important; color: var(--ax-ink-2) !important; border: 1px solid var(--ax-line); border-radius: 4px !important; font-size: 12px; padding: 1px 6px; }
+html .ax-main .role-badge, html .ax-main .perm-badge { border-radius: 4px !important; font-size: 11.5px; font-weight: 500; }
+
+/* phones: tables render as stacked cards — no row hairlines/heights inside the card cells */
+@media (max-width: 767px) {
+  .ax-main .apps-table tbody td { height: auto; border-bottom: 0 !important; padding: 4px 0 !important; }
+}
+
+/* ── Raised cards: white surfaces float on a soft grey canvas (approved by the user) ── */
+.ax-main { background: var(--ax-canvas); }
+.ax-top { background: rgba(255, 255, 255, 0.96); }
+html .ax-main :is(.ax-card, .ar-card, .filter-card, .admin-panel, .chart-card, .profile-panel, .gam-overview-card, .rs-card, .ax-notice, .ax-empty) {
+  background: var(--ax-surface);
+  border: 1px solid var(--ax-line);
+  border-radius: var(--ax-r-card);
+  box-shadow: var(--ax-shadow-card);
+}
+/* joined KPI strips keep one surface, now raised like the other cards */
+html .ax-main .gam-overview-metrics { box-shadow: var(--ax-shadow-card) !important; border-radius: var(--ax-r-card) !important; }
+.ax-kpis { box-shadow: var(--ax-shadow-card); }
+/* inputs inside cards stay flat; filter/segment tracks stay on white */
+.ax-datebar, .apps-segment { background: var(--ax-surface); }

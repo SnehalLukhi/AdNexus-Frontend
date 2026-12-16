@@ -1,13 +1,15 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Download } from 'lucide-react';
-import { PageBar, FiltersMenu, FilterGroup } from '../components/ax/PageBar';
+import { Download, Rows3, Rows4 } from 'lucide-react';
+import { PageBar, ActionsMenu, FiltersMenu, FilterGroup } from '../components/ax/PageBar';
 import TableSearchBar from '../components/ui/TableSearchBar';
 import Button from '../components/ui/Button';
 import {
   StatusBadge, fmtInr, fmtUsd, fmtPct, fmtRatio, fmtNum,
 } from '../components/apps/AppsShared';
 import AppsDateBar, { useAppsRange, appDetailPath } from '../components/apps/AppsDateBar';
+import { useAuth } from '../store/useAuth';
+import { filterAppsForUser } from '../utils/permissions';
 import { getAllApps, getRangeInfo, APP_STATUSES } from '../mocks/appsData';
 import './Apps.css';
 import './AppReport.css';
@@ -54,7 +56,9 @@ export default function AppReportPage() {
   const navigate = useNavigate();
   const [range, setRange] = useAppsRange();
   const rangeInfo = getRangeInfo(range);
-  const all = useMemo(() => getAllApps(range), [range]);
+  const { user } = useAuth();
+  const [density, setDensity] = useState('comfortable');
+  const all = useMemo(() => filterAppsForUser(user, getAllApps(range)), [range, user]);
 
   const [group, setGroup] = useState('app');
   const [search, setSearch] = useState('');
@@ -80,6 +84,7 @@ export default function AppReportPage() {
       key: g.key,
       label: g.label,
       sub: group === 'app' ? g.items[0].packageName : null,
+      appNo: group === 'app' ? String(g.items[0].id).replace('APP-', '') : null,
       slug: group === 'app' ? g.items[0].slug : null,
       status: group === 'app' ? g.items[0].status : null,
       count: g.items.length,
@@ -137,6 +142,13 @@ export default function AppReportPage() {
           </FilterGroup>
         </FiltersMenu>
         <Button variant="ghost" onClick={download}><Download size={14} aria-hidden /> CSV</Button>
+        <ActionsMenu
+          items={[
+            density === 'comfortable'
+              ? { label: 'Compact rows', icon: Rows4, onSelect: () => setDensity('compact') }
+              : { label: 'Comfortable rows', icon: Rows3, onSelect: () => setDensity('comfortable') },
+          ]}
+        />
       </PageBar>
 
       <section className="pg-group" aria-label="Report table">
@@ -150,7 +162,7 @@ export default function AppReportPage() {
           <span className="ax-tablebar-count">{rows.length} {rows.length === 1 ? 'row' : 'rows'}</span>
         </div>
         <div className="table-wrap apps-table-wrap">
-          <table className="data-table apps-table apps-table--comfortable" ref={tableRef}>
+          <table className={`data-table apps-table apps-table--${density}`} ref={tableRef}>
             <thead ref={theadRef}>
               <tr>
                 {cols.map((c) => (
@@ -190,8 +202,18 @@ export default function AppReportPage() {
                   onKeyDown={r.slug ? (e) => { if (e.key === 'Enter') navigate(appDetailPath(r.slug, range)); } : undefined}
                 >
                   <td className="left apps-cell-app">
-                    <span className="apps-name">{r.label}</span>
-                    {r.sub ? <span className="apps-sub apps-pkg">{r.sub}</span> : null}
+                    <span className="apps-name">{r.appNo ? <span className="apps-idnum" title={`App ID ${r.key}`}>{r.appNo}</span> : null}{r.label}</span>
+                    {r.sub ? (
+                      <a
+                        className="apps-sub apps-pkg apps-store-link"
+                        href={`https://play.google.com/store/apps/details?id=${encodeURIComponent(r.sub)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Open on Google Play"
+                        onClick={(e) => e.stopPropagation()}
+                        onKeyDown={(e) => e.stopPropagation()}
+                      >{r.sub} ↗</a>
+                    ) : null}
                   </td>
                   {group === 'app'
                     ? <td className="left" data-label="Status"><StatusBadge status={r.status} /></td>

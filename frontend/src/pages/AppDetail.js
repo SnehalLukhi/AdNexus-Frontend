@@ -16,6 +16,9 @@ import {
 } from '../components/apps/AppReportTabs';
 import { getAllApps, getAppDetail, getRangeInfo } from '../mocks/appsData';
 import { getAppLedger, getAppReport } from '../mocks/appReport';
+import { useAuth } from '../store/useAuth';
+import { isAppAllowed, filterAppsForUser } from '../utils/permissions';
+import AccessRestricted from '../components/ui/AccessRestricted';
 import './Apps.css';
 import './AppReport.css';
 import './AppDetailUx.css';
@@ -52,7 +55,8 @@ export default function AppDetail() {
   const detail = useMemo(() => getAppDetail(appId, range), [appId, range]);
   const ledger = useMemo(() => getAppLedger(appId), [appId]);
   const report = useMemo(() => getAppReport(appId, range), [appId, range]);
-  const allApps = useMemo(() => getAllApps(range), [range]);
+  const { user } = useAuth();
+  const allApps = useMemo(() => filterAppsForUser(user, getAllApps(range)), [range, user]);
 
   const [granPick, setGranPick] = useState(null);
   // Long report tables start collapsed so the page is not overwhelming; "On this page" opens them.
@@ -77,6 +81,11 @@ export default function AppDetail() {
     setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
   };
   const toTop = () => topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // direct URL: an app that is not assigned to this user looks the same as a missing one
+  if (detail && !isAppAllowed(user, detail)) {
+    return <AccessRestricted />;
+  }
 
   if (!detail || !ledger || !report) {
     return (

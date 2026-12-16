@@ -56,6 +56,54 @@ export function getAssignedAppIds(user) {
   return Array.isArray(allowed) ? allowed : [];
 }
 
+// ─── Apps / Sites / App report / App detail scope ───────────────────────────
+// Same rule as Dashboard and Reporting: a domain user only sees what the admin explicitly assigned in
+// Edit User (allowedAppIds / allowedSites / allowedDomains). The partner name NEVER grants extra apps.
+// Admins see everything. NOTE: this is a UI restriction only — the API must enforce the same scope.
+const normKey = (v) => String(v ?? '').trim().toLowerCase();
+const hostOf = (v) => normKey(v).replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/^www\./, '');
+
+export function hasAssignedApps(user) {
+  if (isAdmin(user)) return true;
+  return getAssignedAppIds(user).length > 0;
+}
+
+/** Websites are assigned either as exact sites or as a whole domain (which covers its sub-domains). */
+export function hasAssignedWebsites(user) {
+  if (isAdmin(user)) return true;
+  return getAssignedSites(user).length > 0 || getAssignedDomains(user).length > 0;
+}
+
+/** `app` is a row / detail object with a packageName (or the package name string itself). */
+export function isAppAllowed(user, app) {
+  if (isAdmin(user)) return true;
+  const pkg = normKey(typeof app === 'string' ? app : app?.packageName);
+  if (!pkg) return false;
+  return getAssignedAppIds(user).some((a) => normKey(a) === pkg);
+}
+
+/** `site` is a row object with a domain (or the host string itself). */
+export function isSiteAllowed(user, site) {
+  if (isAdmin(user)) return true;
+  const host = hostOf(typeof site === 'string' ? site : site?.domain);
+  if (!host) return false;
+  if (getAssignedSites(user).some((s) => hostOf(s) === host)) return true;
+  return getAssignedDomains(user).some((d) => {
+    const root = hostOf(d);
+    return root && (host === root || host.endsWith(`.${root}`));
+  });
+}
+
+export function filterAppsForUser(user, apps) {
+  const list = Array.isArray(apps) ? apps : [];
+  return isAdmin(user) ? list : list.filter((a) => isAppAllowed(user, a));
+}
+
+export function filterSitesForUser(user, sites) {
+  const list = Array.isArray(sites) ? sites : [];
+  return isAdmin(user) ? list : list.filter((s) => isSiteAllowed(user, s));
+}
+
 export function getAssignedAdUnits(user) {
   if (isAdmin(user)) return null;
   const allowed = user?.permissions?.allowedAdUnits;
@@ -264,6 +312,9 @@ export function canAccessPage(user, page) {
   if (page === 'admob-roi' || page === 'adsense-roi') return false;
   if (String(page).startsWith('admob-')) return hasAdmobAccess(user) && productPageAllowed(user, 'admob', page);
   if (String(page).startsWith('adsense-')) return hasAdsenseAccess(user) && productPageAllowed(user, 'adsense', page);
+  // Apps module pages: the Dashboard page flag AND explicitly assigned apps / websites.
+  if (page === 'apps') return hasPermission(user, 'canAccessDashboard') && hasAssignedApps(user);
+  if (page === 'websites') return hasPermission(user, 'canAccessDashboard') && hasAssignedWebsites(user);
   const map = {
     dashboard: 'canAccessDashboard',
     reporting: 'canAccessReporting',

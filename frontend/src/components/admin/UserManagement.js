@@ -68,7 +68,7 @@ function PartnerAppsTable({ apps }) {
             return (
               <tr key={e.key}>
                 <td>
-                  <div className="um-app-name">{e.label}</div>
+                  <div className="um-app-name">{r ? <span className="apps-idnum" title={`App ID ${r.id}`}>{String(r.id).replace('APP-', '')}</span> : null}{e.label}</div>
                   {e.label !== e.pkg && <div className="reporting-sub">{e.pkg}</div>}
                 </td>
                 {r ? (
@@ -611,7 +611,11 @@ export default function UserManagement({
                         title="View all apps"
                         onClick={() => setAppsViewUser(u)}
                       >
-                        {apps.slice(0, 2).map((a) => <span key={a.key} className="um-chip">{a.label}</span>)}
+                        {apps.slice(0, 2).map((a) => (
+                          <span key={a.key} className="um-chip" title={a.row ? `App ID ${a.row.id}` : a.pkg}>
+                            {a.row ? `${String(a.row.id).replace('APP-', '')} · ` : ''}{a.label}
+                          </span>
+                        ))}
                         {apps.length > 2 && <span className="um-chip">+{apps.length - 2}</span>}
                       </button>
                     );

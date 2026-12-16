@@ -3,6 +3,7 @@ import { PageBar, ActionsMenu, FiltersMenu, FilterGroup } from '../components/ax
 import { Rows3, Rows4 } from 'lucide-react';
 import Button from '../components/ui/Button';
 import Modal from '../components/ui/Modal';
+import CountUp from '../components/ui/CountUp';
 import TableSearchBar from '../components/ui/TableSearchBar';
 import AppsDateBar, { useAppsRange } from '../components/apps/AppsDateBar';
 import {
@@ -11,6 +12,8 @@ import {
 import {
   SiteSignalBadge, AdxBadge, fmtInr, fmtUsd, fmtRatio, fmtSignedInr,
 } from '../components/websites/WebsitesShared';
+import { useAuth } from '../store/useAuth';
+import { filterSitesForUser } from '../utils/permissions';
 import './Apps.css';
 import './Websites.css';
 
@@ -33,7 +36,9 @@ export default function Websites() {
   const [range, setRange] = useAppsRange();
   const rangeInfo = getRangeInfo(range);
   const [ver, setVer] = useState(0);
-  const all = useMemo(() => getAllSites(range), [range, ver]);
+  const { user } = useAuth();
+  // only the sites the admin assigned to this user (admins see all); totals are computed from this list
+  const all = useMemo(() => filterSitesForUser(user, getAllSites(range)), [range, ver, user]);
   const [addOpen, setAddOpen] = useState(false);
   const emptyForm = { domain: '', partner: '', adx: ADX_NETWORKS[0], appId: '' };
   const [form, setForm] = useState(emptyForm);
@@ -163,22 +168,22 @@ export default function Websites() {
       <div className="gam-overview-card product-kpi-overview apps-kpi-strip" style={{ marginTop: 14 }}>
         <div className="gam-overview-metrics">
           <div className="gam-overview-metric kpi-tile">
-            <span className="gam-overview-metric-value">{all.length}</span>
+            <span className="gam-overview-metric-value"><CountUp>{all.length}</CountUp></span>
             <span className="gam-overview-metric-label">Sites</span>
             <span className="gam-overview-metric-hint">{notInAppListCount} not in App List</span>
           </div>
           <div className="gam-overview-metric kpi-tile">
-            <span className="gam-overview-metric-value">{fmtInr(totals.revenueInr)}</span>
+            <span className="gam-overview-metric-value"><CountUp>{fmtInr(totals.revenueInr)}</CountUp></span>
             <span className="gam-overview-metric-label">Web revenue</span>
             <span className="gam-overview-metric-hint">{fmtUsd(totals.revenueUsd)}</span>
           </div>
           <div className="gam-overview-metric kpi-tile">
-            <span className="gam-overview-metric-value">{fmtInr(totals.adSpendInr)}</span>
+            <span className="gam-overview-metric-value"><CountUp>{fmtInr(totals.adSpendInr)}</CountUp></span>
             <span className="gam-overview-metric-label">Ad spend on sites</span>
             <span className="gam-overview-metric-hint">Google Ads campaigns → site</span>
           </div>
           <div className="gam-overview-metric kpi-tile">
-            <span className={`gam-overview-metric-value ${totals.profitInr < 0 ? 'is-negative' : ''}`}>{fmtSignedInr(totals.profitInr)}</span>
+            <span className={`gam-overview-metric-value ${totals.profitInr < 0 ? 'is-negative' : ''}`}><CountUp>{fmtSignedInr(totals.profitInr)}</CountUp></span>
             <span className="gam-overview-metric-label">Profit</span>
             <span className="gam-overview-metric-hint">ROAS {fmtRatio(totalRoas)}</span>
           </div>
