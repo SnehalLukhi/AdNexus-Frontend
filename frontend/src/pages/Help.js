@@ -37,7 +37,6 @@ export default function Help() {
     const links = [];
     if (canPage('dashboard')) links.push({ to: '/dashboard', label: 'Open Dashboard' });
     if (canPage('reporting')) links.push({ to: '/reporting', label: 'Open Reporting' });
-    if (canPage('roi')) links.push({ to: '/roi', label: 'Open ROI' });
     if (canPage('my-ads')) links.push({ to: '/my-ads', label: 'Open Google Ads' });
     if (canPage('presets')) links.push({ to: '/presets', label: 'Open Presets' });
     if (isAdmin) links.push({ to: '/admin', label: 'Open Admin' });

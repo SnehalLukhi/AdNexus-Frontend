@@ -58,9 +58,6 @@ export default function CommandPalette() {
     if (canPage('reporting')) {
       list.push({ id: 'rep', label: 'Reporting', hint: 'Build a report', to: '/reporting' });
     }
-    if (canPage('roi')) {
-      list.push({ id: 'roi', label: 'ROI', hint: 'Spend vs earn', to: '/roi' });
-    }
     if (canPage('my-ads')) {
       list.push({ id: 'my-ads', label: 'Google Ads', hint: 'Connect Ads accounts', to: '/my-ads' });
     }
@@ -107,16 +104,6 @@ export default function CommandPalette() {
           label: f.name,
           hint: 'Saved filter · Reporting',
           to: `/reporting?view=${encodeURIComponent(f.id)}`,
-        });
-      });
-    }
-    if (canPage('roi')) {
-      getReportPresets(PRESET_PAGES.roi, user?.id).slice(0, 4).forEach((f) => {
-        list.push({
-          id: `rp-roi-${f.id}`,
-          label: f.name,
-          hint: 'Preset · ROI',
-          to: hrefForPreset(PRESET_PAGES.roi, f.snapshot),
         });
       });
     }

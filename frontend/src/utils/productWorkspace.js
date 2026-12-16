@@ -80,9 +80,8 @@ export function isTemporarilyHiddenPage(page) {
     || (!PRESETS_ENABLED && PRESETS_PAGES.includes(page));
 }
 
-export const PRODUCT_LIST = ADSENSE_ENABLED
-  ? [PRODUCTS.gam, PRODUCTS.admob, PRODUCTS.adsense]
-  : [PRODUCTS.gam, PRODUCTS.admob];
+// AdMob and AdSense are hidden from the product switcher; only Google Ad Manager is offered.
+export const PRODUCT_LIST = [PRODUCTS.gam];
 
 const STORAGE_KEY = 'adnexus.activeProduct';
 
@@ -131,7 +130,6 @@ export function getProduct(productId) {
 export const GAM_NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', page: 'dashboard' },
   { to: '/reporting', label: 'Reporting', page: 'reporting' },
-  { to: '/roi', label: 'ROI', page: 'roi' },
   // Local mock mode (REACT_APP_MOCK=true) or temporary preview mode only.
   ...(MOCK_MODULES_ENABLED ? [
     { to: '/apps', label: 'Apps', page: 'apps' },

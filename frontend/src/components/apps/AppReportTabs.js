@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, Cell, ComposedChart, Line, LineChart,
 } from 'recharts';
@@ -187,13 +187,24 @@ const strSeed = (str) => [...String(str)].reduce((h, ch) => (h * 31 + ch.charCod
 const money = (n) => (n ? fmtInr(n) : '₹0');
 const dash = <span className="ar-dash">—</span>;
 
+// Added campaigns and on/off toggles are kept in the browser (localStorage) until a backend exists.
+function useStored(key, initial) {
+  const [val, setVal] = useState(() => {
+    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : initial; } catch { return initial; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch { /* storage full/blocked */ }
+  }, [key, val]);
+  return [val, setVal];
+}
+
 export function CampaignsTab({ campaigns, appName, detail, rangeInfo }) {
   // drafts / status toggles live in component state only (session) — nothing is saved anywhere
-  const [drafts, setDrafts] = useState([]);
+  const [drafts, setDrafts] = useStored(`adnexus.campaignDrafts:${detail?.id}`, []);
   const [showForm, setShowForm] = useState(false);
   const [chartDays, setChartDays] = useState(14);
   const [account, setAccount] = useState('all');
-  const [paused, setPaused] = useState({});
+  const [paused, setPaused] = useStored(`adnexus.campaignPaused:${detail?.id}`, {});
   const [spin, setSpin] = useState(false);
   const [form, setForm] = useState({
     name: '', platform: PLATFORMS[0], country: COUNTRIES[0], budget: '',
@@ -270,7 +281,7 @@ export function CampaignsTab({ campaigns, appName, detail, rangeInfo }) {
     if (!Number.isFinite(budget) || budget <= 0) { setErr('Enter a daily budget greater than 0.'); return; }
     setErr('');
     setDrafts((d) => [...d, {
-      id: `draft-${d.length + 1}`, name: form.name.trim(), platform: form.platform, country: form.country, budget,
+      id: `draft-${Date.now()}`, name: form.name.trim(), platform: form.platform, country: form.country, budget,
     }]);
     setForm({
       name: '', platform: PLATFORMS[0], country: COUNTRIES[0], budget: '',
@@ -301,7 +312,7 @@ export function CampaignsTab({ campaigns, appName, detail, rangeInfo }) {
       </section>
 
       {showForm && (
-        <Section icon={Hammer} help="Fill in the form to add a draft campaign (not saved anywhere)." title={`Build a campaign for ${appName}`}>
+        <Section icon={Hammer} help="Fill in the form to add a campaign (saved in this browser)." title={`Build a campaign for ${appName}`}>
           <form className="ar-form" onSubmit={add}>
             <label>Campaign name<input type="text" value={form.name} onChange={set('name')} placeholder="e.g. Holiday push · US" /></label>
             <label>Platform
@@ -314,7 +325,7 @@ export function CampaignsTab({ campaigns, appName, detail, rangeInfo }) {
             <button type="submit" className="ar-refresh">Add draft campaign</button>
           </form>
           {err ? <p className="ar-note ar-neg">{err}</p> : null}
-          <p className="ar-note">Drafts are kept in this page only (mock) — nothing is sent to Google Ads or Meta.</p>
+          <p className="ar-note">Added campaigns are saved in this browser only (mock) — nothing is sent to Google Ads or Meta.</p>
         </Section>
       )}
 
@@ -414,7 +425,7 @@ export function CampaignsTab({ campaigns, appName, detail, rangeInfo }) {
             </tbody>
           </table>
         </div>
-        <p className="ar-note">Google Ads columns are Google's own numbers. Real money = this app's AdMob + AdX + in-app revenue, shared among its campaigns by spend. Drafts are kept on this page only (mock).</p>
+        <p className="ar-note">Google Ads columns are Google's own numbers. Real money = this app's AdMob + AdX + in-app revenue, shared among its campaigns by spend. Added campaigns are saved in this browser only (mock) — nothing is sent to Google Ads.</p>
       </SectionCard>
 
       <SectionCard
