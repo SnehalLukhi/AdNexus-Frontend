@@ -91,9 +91,6 @@ export default function Websites() {
   }), { revenueUsd: 0, revenueInr: 0, adSpendInr: 0, profitInr: 0 }), [all]);
   const totalRoas = totals.adSpendInr ? (totals.adSpendInr + totals.profitInr) / totals.adSpendInr : null;
 
-  const quietSites = useMemo(() => all.filter((s) => s.wentQuiet)
-    .sort((a, b) => b.revenueInr - a.revenueInr), [all]);
-
   const filtersActive = search || adx !== 'all' || listFilter !== 'all';
   const clearFilters = () => { setSearch(''); setAdx('all'); setListFilter('all'); setPage(1); };
 
@@ -191,19 +188,6 @@ export default function Websites() {
       </div>
 
       </section>
-
-      {quietSites.length > 0 && (
-        <div className="ax-notice is-warn sites-quiet" role="status" aria-label="Needs attention">
-          <span>
-            <strong>{quietSites.length} {quietSites.length === 1 ? 'site' : 'sites'} went quiet</strong>
-            <span className="ax-notice-sub"> · no revenue in the last 7 days: </span>
-            {quietSites.slice(0, 4).map((x, i) => (
-              <React.Fragment key={x.id}>{i > 0 ? ', ' : ''}{x.domain}</React.Fragment>
-            ))}
-            {quietSites.length > 4 ? ` +${quietSites.length - 4}` : ''}
-          </span>
-        </div>
-      )}
 
       <section className="pg-group" aria-label="All sites">
       <div className="ax-tablebar">

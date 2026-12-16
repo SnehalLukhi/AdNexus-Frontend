@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import PageHeader from '../components/ui/PageHeader';
 import {
-  AB_NAV, AB_SECTION_INFO, AB_FRESHNESS, AB_HIGHLIGHTS, AB_NICHES, AB_NEW_APPS, AB_NEW_APPS_TOTAL,
+  AB_NAV, AB_SECTION_INFO, AB_HIGHLIGHTS, AB_NICHES, AB_NEW_APPS, AB_NEW_APPS_TOTAL,
   AB_VIDEOS, AB_PULSE_TABS, AB_PULSE_KPIS, AB_LAUNCHES, AB_BURST, AB_NEW_THIS_WEEK, AB_LAUNCH_FEED,
   AB_BUILD_KPIS, AB_BUILD_TABS, AB_BUILD_NICHES, AB_MY_APPS,
   AV_QUICK, AV_KPIS, AV_TOPICS, AV_COUNTRIES, AV_ADS,
@@ -88,7 +88,6 @@ function RdBoard({ q, onIdea, ideas, onNiche, niche }) {
   const vids = AB_VIDEOS.filter((v) => !q || `${v.title} ${v.app}`.toLowerCase().includes(q));
   return (
     <>
-      <p className="ab-note"><strong>How fresh is this?</strong>{AB_FRESHNESS.replace('How fresh is this?', '')}</p>
       <div className="ab-highlights">
         {AB_HIGHLIGHTS.map((h) => (
           <div key={h.k} className="ab-highlight">

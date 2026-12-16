@@ -558,3 +558,35 @@ html .ax-main .gam-overview-metrics { box-shadow: var(--ax-shadow-card) !importa
 .ax-kpis { box-shadow: var(--ax-shadow-card); }
 /* inputs inside cards stay flat; filter/segment tracks stay on white */
 .ax-datebar, .apps-segment { background: var(--ax-surface); }
+
+/* ── KPI tiles: four separate raised cards with a gap (not one joined strip) ── */
+html .ax-main .gam-overview-card.product-kpi-overview,
+html .ax-main .gam-overview-card.apps-kpi-strip { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+html .ax-main .gam-overview-metrics,
+html .ax-main .product-kpi-overview .gam-overview-metrics,
+html .ax-main .apps-kpi-strip .gam-overview-metrics {
+  gap: 16px !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+}
+html .ax-main .gam-overview-metrics > .gam-overview-metric,
+html .ax-main .product-kpi-overview .gam-overview-metrics > .gam-overview-metric,
+html .ax-main .apps-kpi-strip .gam-overview-metrics > .gam-overview-metric,
+html .ax-main .product-kpi-overview .gam-overview-metrics > :not(:first-child),
+html .ax-main .apps-kpi-strip .gam-overview-metrics > :not(:first-child) {
+  background: var(--ax-surface) !important;
+  border: 1px solid var(--ax-line) !important;
+  border-radius: var(--ax-r-card) !important;
+  box-shadow: var(--ax-shadow-card) !important;
+  padding: 18px 20px !important;
+}
+html .ax-main .gam-overview-metrics > .gam-overview-metric::before,
+html .ax-main .gam-overview-metrics > .gam-overview-metric::after { display: none !important; }
+/* Dashboard-style KPI row */
+.ax-kpis { gap: 16px; background: transparent; border: 0; box-shadow: none; overflow: visible; border-radius: 0; }
+.ax-kpis > .ax-kpi { background: var(--ax-surface); border: 1px solid var(--ax-line); border-radius: var(--ax-r-card); box-shadow: var(--ax-shadow-card); padding: 18px 20px; }
+.ax-kpis > .ax-kpi + .ax-kpi::before { display: none; }
+@media (max-width: 1080px) { .ax-kpis > .ax-kpi:nth-child(n + 3) { border-top: 1px solid var(--ax-line); } }
