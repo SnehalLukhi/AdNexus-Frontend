@@ -133,6 +133,7 @@ export const GAM_NAV_ITEMS = [
   // Local mock mode (REACT_APP_MOCK=true) or temporary preview mode only.
   ...(MOCK_MODULES_ENABLED ? [
     { to: '/apps', label: 'Apps', page: 'apps' },
+    { to: '/app-report', label: 'App report', page: 'apps' },
     { to: '/websites', label: 'Sites', page: 'websites' },
     { to: '/app-building', label: 'App Building', page: 'app-building', adminOnly: true },
   ] : []),
@@ -143,7 +144,6 @@ export const GAM_NAV_ITEMS = [
   { to: '/admin', label: 'Admin', page: 'admin', adminOnly: true },
   { to: '/team', label: 'Team', page: 'team', managerOnly: true },
   { to: '/domain-user', label: 'My Profile', page: 'domain-user' },
-  { to: '/help', label: 'Help', page: 'help', always: true },
 ];
 
 export const ADMOB_NAV_ITEMS = [
@@ -154,7 +154,6 @@ export const ADMOB_NAV_ITEMS = [
   { to: '/ai-forecast', label: 'Forecast', page: 'ai-forecast', always: true },
   { to: '/ai-report', label: 'Weekly report', page: 'ai-report', adminOnly: true, requiresAi: true },
   { to: '/admin', label: 'Admin', page: 'admin', adminOnly: true },
-  { to: '/help', label: 'Help', page: 'help', always: true },
 ];
 
 export const ADSENSE_NAV_ITEMS = [
@@ -165,7 +164,6 @@ export const ADSENSE_NAV_ITEMS = [
   { to: '/ai-forecast', label: 'Forecast', page: 'ai-forecast', always: true },
   { to: '/ai-report', label: 'Weekly report', page: 'ai-report', adminOnly: true, requiresAi: true },
   { to: '/admin', label: 'Admin', page: 'admin', adminOnly: true },
-  { to: '/help', label: 'Help', page: 'help', always: true },
 ];
 
 function navItemsForProductAll(productId) {

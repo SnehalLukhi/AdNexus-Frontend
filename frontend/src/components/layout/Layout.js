@@ -751,7 +751,7 @@ export default function Layout() {
                 transition={{ duration: 0.12 }}
                 style={{ minHeight: '100%' }}
               >
-                {noAccess && location.pathname !== '/help' ? (
+                {noAccess ? (
                   <div className="no-access-wrap">
                     <div className="no-access-card">
                       <div className="no-access-icon" aria-hidden>
@@ -762,9 +762,6 @@ export default function Layout() {
                         {noInventoryAssigned
                           ? NO_DOMAINS_MSG
                           : "You don't have permission to access this resource. Please contact your administrator."}
-                      </p>
-                      <p className="no-access-msg" style={{ marginTop: 12 }}>
-                        See <NavLink to="/help">Help</NavLink> for what to ask your admin and how filters work.
                       </p>
                     </div>
                   </div>

@@ -12,7 +12,6 @@ import TeamUsers from './pages/TeamUsers';
 import UserManagerRoute from './components/routing/UserManagerRoute';
 import DomainUser from './pages/DomainUser';
 import MyAds from './pages/MyAds';
-import Help from './pages/Help';
 import GoogleSheets from './pages/GoogleSheets';
 import AiReport from './pages/AiReport';
 import AiForecast from './pages/AiForecast';
@@ -27,6 +26,7 @@ import AdSenseReporting from './pages/adsense/AdSenseReporting';
 import AdSenseRoi from './pages/adsense/AdSenseRoi';
 import PublisherPresets from './pages/PublisherPresets';
 import Apps from './pages/Apps';
+import AppReportPage from './pages/AppReportPage';
 import AppDetail from './pages/AppDetail';
 import Websites from './pages/Websites';
 import { MOCK_MODULES_ENABLED } from './mocks/mockApi';
@@ -186,6 +186,7 @@ function AppRoutes() {
         {MOCK_MODULES_ENABLED && (
           <>
             <Route path="/apps" element={<PermissionRoute page="apps"><Apps /></PermissionRoute>} />
+            <Route path="/app-report" element={<PermissionRoute page="apps"><AppReportPage /></PermissionRoute>} />
             <Route path="/apps/:appId" element={<PermissionRoute page="apps"><AppDetail /></PermissionRoute>} />
           </>
         )}
@@ -200,7 +201,7 @@ function AppRoutes() {
         <Route path="/team" element={<UserManagerRoute><TeamUsers /></UserManagerRoute>} />
         <Route path="/my-ads" element={<PermissionRoute page="my-ads"><MyAds /></PermissionRoute>} />
         <Route path="/domain-user" element={<PermissionRoute page="domain-user"><DomainUser /></PermissionRoute>} />
-        <Route path="/help" element={<Help />} />
+        <Route path="/help" element={<Navigate to="/dashboard" replace />} />
         <Route path="/google-sheets" element={<GoogleSheets />} />
         <Route path="/ai-report" element={<AdminRoute><AiReport /></AdminRoute>} />
         {/* Forecast is temporarily hidden (FORECAST_ENABLED in utils/productWorkspace.js); "/" sends users home. */}
