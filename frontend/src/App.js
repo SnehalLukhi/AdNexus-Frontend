@@ -74,6 +74,7 @@ import './styles/system/dashboard.css';
 import './styles/system/bridge.css';
 import './styles/system/table.css';
 import './styles/system/modal.css';
+import './styles/system/modern.css';
 
 /**
  * Public homepage. Logged-out visitors (and Google's OAuth verification crawler) see the About page,

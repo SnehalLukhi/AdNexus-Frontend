@@ -634,7 +634,7 @@ export default function Layout() {
                   className={({ isActive }) => `ax-nav-link${isActive ? ' is-active' : ''}`}
                   onClick={() => setMenuOpen(false)}
                 >
-                  <NavIcon page={item.page} size={17} />
+                  <NavIcon page={item.icon || item.page} size={17} />
                   <span className="ax-nav-label">{item.label}</span>
                 </NavLink>
               );

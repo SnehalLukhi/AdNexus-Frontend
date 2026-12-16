@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Download } from 'lucide-react';
 import { PageBar, FiltersMenu, FilterGroup } from '../components/ax/PageBar';
@@ -23,7 +23,8 @@ const GROUPS = [
 
 const COLUMNS = [
   { id: 'label', label: '', left: true },
-  { id: 'count', label: 'Apps', num: true },
+  { id: 'status', label: 'Status', left: true, onlyApp: true },
+  { id: 'count', label: 'Apps', num: true, notApp: true },
   { id: 'expense', label: 'Ad spend ₹', num: true },
   { id: 'gst', label: 'GST ₹', num: true },
   { id: 'revenueInr', label: 'Revenue ₹', num: true },
@@ -104,6 +105,14 @@ export default function AppReportPage() {
   }), [filtered]);
 
   const groupLabel = GROUPS.find((g) => g.id === group).label;
+  const cols = COLUMNS.filter((c) => (group === 'app' ? !c.notApp : !c.onlyApp));
+  const theadRef = useRef(null);
+  const tableRef = useRef(null);
+  // the Total row sticks right under the sticky header, so measure the header's height (same as the Apps table)
+  useLayoutEffect(() => {
+    const h = theadRef.current?.offsetHeight;
+    if (h && tableRef.current) tableRef.current.style.setProperty('--apps-head-h', `${h}px`);
+  });
   const onSort = (key) => setSort((s) => (s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'desc' }));
   const download = () => {
     const blob = new Blob([toCsv(rows, groupLabel)], { type: 'text/csv;charset=utf-8' });
@@ -141,10 +150,10 @@ export default function AppReportPage() {
           <span className="ax-tablebar-count">{rows.length} {rows.length === 1 ? 'row' : 'rows'}</span>
         </div>
         <div className="table-wrap apps-table-wrap">
-          <table className="data-table apps-table apps-table--comfortable">
-            <thead>
+          <table className="data-table apps-table apps-table--comfortable" ref={tableRef}>
+            <thead ref={theadRef}>
               <tr>
-                {COLUMNS.map((c) => (
+                {cols.map((c) => (
                   <th
                     key={c.id}
                     className={`is-sortable${c.num ? ' num' : ''}${c.left ? ' left' : ''}`}
@@ -159,18 +168,18 @@ export default function AppReportPage() {
             </thead>
             <tbody>
               <tr className="apps-total-row">
-                <td className="left"><strong>Total</strong></td>
-                <td className="num">{fmtNum(total.count)}</td>
-                <td className="num">{fmtInr(total.expense)}</td>
-                <td className="num">{fmtInr(total.gst)}</td>
-                <td className="num">{fmtInr(total.revenueInr)}</td>
-                <td className="num">{fmtUsd(total.revenueUsd)}</td>
-                <td className={`num ${total.profit < 0 ? 'apps-neg' : 'apps-pos'}`}>{fmtInr(total.profit)}</td>
-                <td className="num">{fmtPct(total.margin)}</td>
-                <td className="num">{fmtRatio(total.roas)}</td>
+                <td className="left" data-label={groupLabel}><strong>Total</strong> <span className="apps-sub apps-sub--inline">{fmtNum(total.count)} {total.count === 1 ? 'app' : 'apps'}</span></td>
+                {group === 'app' ? <td className="left apps-total-blank" /> : <td className="num" data-label="Apps">{fmtNum(total.count)}</td>}
+                <td className="num" data-label="Ad spend ₹">{fmtInr(total.expense)}</td>
+                <td className="num" data-label="GST ₹">{fmtInr(total.gst)}</td>
+                <td className="num" data-label="Revenue ₹">{fmtInr(total.revenueInr)}</td>
+                <td className="num" data-label="Revenue $">{fmtUsd(total.revenueUsd)}</td>
+                <td className={`num ${total.profit < 0 ? 'apps-neg' : 'apps-pos'}`} data-label="Net profit ₹">{fmtInr(total.profit)}</td>
+                <td className={`num ${total.margin < 0 ? 'apps-neg' : ''}`} data-label="Margin">{fmtPct(total.margin)}</td>
+                <td className="num" data-label="ROAS">{fmtRatio(total.roas)}</td>
               </tr>
               {rows.length === 0 ? (
-                <tr><td colSpan={COLUMNS.length} className="apps-empty"><p className="apps-empty-title">No data for these filters</p></td></tr>
+                <tr><td colSpan={cols.length} className="apps-empty"><p className="apps-empty-title">No data for these filters</p></td></tr>
               ) : rows.map((r) => (
                 <tr
                   key={r.key}
@@ -183,16 +192,17 @@ export default function AppReportPage() {
                   <td className="left apps-cell-app">
                     <span className="apps-name">{r.label}</span>
                     {r.sub ? <span className="apps-sub apps-pkg">{r.sub}</span> : null}
-                    {r.status ? <> <StatusBadge status={r.status} /></> : null}
                   </td>
-                  <td className="num">{fmtNum(r.count)}</td>
-                  <td className="num">{fmtInr(r.expense)}</td>
-                  <td className="num">{fmtInr(r.gst)}</td>
-                  <td className="num">{fmtInr(r.revenueInr)}</td>
-                  <td className="num">{fmtUsd(r.revenueUsd)}</td>
-                  <td className={`num ${r.profit < 0 ? 'apps-neg' : 'apps-pos'}`}>{fmtInr(r.profit)}</td>
-                  <td className={`num ${r.margin < 0 ? 'apps-neg' : ''}`}>{fmtPct(r.margin)}</td>
-                  <td className="num">{fmtRatio(r.roas)}</td>
+                  {group === 'app'
+                    ? <td className="left" data-label="Status"><StatusBadge status={r.status} /></td>
+                    : <td className="num" data-label="Apps">{fmtNum(r.count)}</td>}
+                  <td className="num" data-label="Ad spend ₹">{fmtInr(r.expense)}</td>
+                  <td className="num" data-label="GST ₹">{fmtInr(r.gst)}</td>
+                  <td className="num" data-label="Revenue ₹">{fmtInr(r.revenueInr)}</td>
+                  <td className="num" data-label="Revenue $">{fmtUsd(r.revenueUsd)}</td>
+                  <td className={`num ${r.profit < 0 ? 'apps-neg' : 'apps-pos'}`} data-label="Net profit ₹">{fmtInr(r.profit)}</td>
+                  <td className={`num ${r.margin < 0 ? 'apps-neg' : ''}`} data-label="Margin">{fmtPct(r.margin)}</td>
+                  <td className="num" data-label="ROAS">{fmtRatio(r.roas)}</td>
                 </tr>
               ))}
             </tbody>

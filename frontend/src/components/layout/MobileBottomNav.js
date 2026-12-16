@@ -20,7 +20,7 @@ export default function MobileBottomNav({ items, onMore, moreActive }) {
           className={({ isActive }) => `ax-bottom-item${isActive ? ' is-active' : ''}`}
         >
           <span className="ax-bottom-icon" aria-hidden>
-            <NavIcon page={item.page} size={20} />
+            <NavIcon page={item.icon || item.page} size={20} />
           </span>
           <span className="ax-bottom-label">{item.label}</span>
         </NavLink>

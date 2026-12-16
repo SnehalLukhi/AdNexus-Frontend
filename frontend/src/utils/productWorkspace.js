@@ -133,7 +133,7 @@ export const GAM_NAV_ITEMS = [
   // Local mock mode (REACT_APP_MOCK=true) or temporary preview mode only.
   ...(MOCK_MODULES_ENABLED ? [
     { to: '/apps', label: 'Apps', page: 'apps' },
-    { to: '/app-report', label: 'App report', page: 'apps' },
+    { to: '/app-report', label: 'App report', page: 'apps', icon: 'reporting' },
     { to: '/websites', label: 'Sites', page: 'websites' },
     { to: '/app-building', label: 'App Building', page: 'app-building', adminOnly: true },
   ] : []),

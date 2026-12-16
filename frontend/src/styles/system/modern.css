@@ -1,0 +1,353 @@
+/* AdNexus — premium SaaS refinement layer. Loaded LAST.
+ * Visual only: no markup, logic, API or data changes. It re-tunes tokens and the shared .ax-* / legacy classes.
+ *
+ * Principles
+ *  - One neutral scale (cool slate) + one accent (indigo). Green/red only for gains/losses.
+ *  - Depth from a hairline + a whisper of shadow, never both heavy. Radius 10 on surfaces, 8 on controls.
+ *  - Fewer boxes: KPI row is one joined surface, table headers are quiet, rows are divided by hairlines only.
+ *  - 36px controls, 8px rhythm, tabular numbers, calm transitions (120–160ms, colour/shadow only).
+ *  - No glass, blur, gradients or glow. */
+
+/* ── 1. Tokens ───────────────────────────────────────────── */
+:root,
+html[data-theme="light"] {
+  --ax-canvas: #F8F9FB;
+  --ax-surface: #FFFFFF;
+  --ax-surface-2: #F4F5F8;
+  --ax-hover: #F2F4F7;
+  --ax-line: #E9ECF1;
+  --ax-line-2: #D8DCE4;
+
+  --ax-ink: #0F1729;
+  --ax-ink-2: #44506A;
+  --ax-muted: #667085;
+  --ax-faint: #9AA3B2;
+
+  --ax-pri: #4F46E5;
+  --ax-pri-fill: #4F46E5;
+  --ax-pri-fill-hover: #4338CA;
+  --ax-pri-soft: #EEF0FF;
+  --ax-pri-text: #3D35C7;
+  --ax-focus: 0 0 0 3px rgba(79, 70, 229, 0.20);
+
+  --ax-r-tag: 6px;
+  --ax-r-ctl: 8px;
+  --ax-r-card: 10px;
+  --ax-r-pop: 12px;
+
+  --ax-shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --ax-shadow-lift: 0 2px 8px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --ax-pop: 0 12px 32px rgba(16, 24, 40, 0.12), 0 2px 6px rgba(16, 24, 40, 0.06);
+  --ax-ctl-h: 36px;
+  --ax-gap: 24px;
+  --ax-ease: 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+html[data-theme="dark"] {
+  --ax-shadow-card: none;
+  --ax-shadow-lift: none;
+  --ax-ctl-h: 36px;
+  --ax-gap: 24px;
+  --ax-r-card: 10px;
+  --ax-r-ctl: 8px;
+}
+:root,
+html[data-theme] {
+  --radius-card: 10px;
+  --radius-control: 8px;
+  --radius-badge: 6px;
+}
+
+/* ── 2. Base type & page ─────────────────────────────────── */
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.006em;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: var(--ax-pri-soft); color: var(--ax-pri-text); }
+:where(a, button, input, select, textarea, [tabindex]):focus-visible { outline: none; box-shadow: var(--ax-focus); }
+
+* { scrollbar-width: thin; scrollbar-color: var(--ax-line-2) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--ax-line-2); border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--ax-faint); background-clip: content-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+.ax-main { padding: 32px 40px 48px; }
+.ax-page { gap: var(--ax-gap); max-width: 1480px; }
+.ax-main .pg-group { gap: 16px; }
+.ax-pagebar { min-height: 44px; gap: 12px 24px; }
+.ax-h1 { font-size: 26px; font-weight: 650; letter-spacing: -0.025em; line-height: 1.2; }
+.ax-pagebar-meta { font-size: 13px; color: var(--ax-muted); }
+.ax-pagebar-controls { gap: 8px; }
+.ax-main :is(h2, h3, h4) { letter-spacing: -0.012em; }
+.ax-main .pg-group-label { font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ax-muted); }
+
+/* ── 3. Navigation ───────────────────────────────────────── */
+.ax-side { padding: 18px 12px 12px; gap: 16px; background: var(--ax-surface); border-right-color: var(--ax-line); }
+.ax-brand-name { font-size: 16px; font-weight: 700; letter-spacing: -0.025em; }
+.ax-ws { border-radius: 10px; padding: 9px 10px; border-color: var(--ax-line); box-shadow: var(--ax-shadow-card); }
+.ax-nav { gap: 2px; }
+.ax-nav-link {
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.006em;
+  color: var(--ax-ink-2);
+}
+.ax-nav-link svg { width: 18px; height: 18px; color: var(--ax-faint); transition: color var(--ax-ease); }
+.ax-nav-link:hover { background: var(--ax-hover); color: var(--ax-ink); }
+.ax-nav-link:hover svg { color: var(--ax-ink-2); }
+.ax-nav-link.is-active { background: var(--ax-pri-soft); color: var(--ax-pri-text); font-weight: 600; }
+.ax-nav-link.is-active svg { color: var(--ax-pri); }
+.ax-nav-sep { margin: 10px 8px; }
+.ax-side-foot { padding-top: 12px; }
+.ax-user { border-radius: 8px; }
+
+.ax-top { height: 60px; padding: 0 40px; gap: 12px; background: var(--ax-surface); border-bottom: 1px solid var(--ax-line); }
+.ax-search { height: 36px; border-radius: 8px; background: var(--ax-canvas); border-color: var(--ax-line); width: min(420px, 100%); }
+.ax-search:hover { background: var(--ax-surface); border-color: var(--ax-line-2); }
+
+/* ── 4. Surfaces ─────────────────────────────────────────── */
+.ax-main :is(.ax-card, .ax-notice, .ax-empty, .ar-card, .filter-card, .admin-panel, .chart-card, .profile-panel,
+  .gam-overview-card, .roi-kpi-board, .rs-card) {
+  border-color: var(--ax-line);
+  border-radius: var(--ax-r-card);
+  box-shadow: var(--ax-shadow-card);
+}
+.ax-card { padding: 20px 24px; gap: 16px; }
+.ax-card-title { font-size: 15px; font-weight: 600; letter-spacing: -0.012em; }
+.ax-card-meta { font-size: 12.5px; }
+.ar-card { padding: 20px 24px; }
+.ar-card-head h3, .ar-sec-title { font-size: 15px; font-weight: 600; }
+.ar-eyebrow, .ab-eyebrow { font-size: 11.5px; font-weight: 600; letter-spacing: 0.05em; color: var(--ax-muted); }
+
+/* KPI row: ONE joined surface with hairline dividers instead of four separate boxes */
+.ax-kpis {
+  gap: 0;
+  background: var(--ax-surface);
+  border: 1px solid var(--ax-line);
+  border-radius: var(--ax-r-card);
+  box-shadow: var(--ax-shadow-card);
+  overflow: hidden;
+}
+.ax-kpis > .ax-kpi {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 20px 24px;
+  gap: 6px;
+  position: relative;
+}
+.ax-kpis > .ax-kpi + .ax-kpi::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 18px;
+  bottom: 18px;
+  width: 1px;
+  background: var(--ax-line);
+}
+.ax-kpi-label { font-size: 13px; font-weight: 500; color: var(--ax-muted); }
+.ax-kpi-value { font-size: 28px; font-weight: 650; letter-spacing: -0.03em; }
+.ax-kpi-delta { font-size: 12.5px; }
+@media (max-width: 1080px) {
+  .ax-kpis > .ax-kpi:nth-child(odd)::before { display: none; }
+  .ax-kpis > .ax-kpi:nth-child(n + 3) { border-top: 1px solid var(--ax-line); }
+}
+@media (max-width: 480px) {
+  .ax-kpis > .ax-kpi::before { display: none; }
+  .ax-kpis > .ax-kpi + .ax-kpi { border-top: 1px solid var(--ax-line); }
+}
+
+/* ── 5. Controls ─────────────────────────────────────────── */
+.ax-btn, .ui-btn {
+  height: var(--ax-ctl-h);
+  border-radius: var(--ax-r-ctl);
+  font-weight: 500;
+  letter-spacing: -0.006em;
+  transition: background var(--ax-ease), border-color var(--ax-ease), color var(--ax-ease), box-shadow var(--ax-ease);
+}
+.ax-btn { padding: 0 14px; border-color: var(--ax-line-2); box-shadow: var(--ax-shadow-card); }
+.ax-btn:hover:not(:disabled) { border-color: var(--ax-faint); }
+.ax-btn.is-primary, .ui-btn-primary { box-shadow: 0 1px 2px rgba(16, 24, 40, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+.ax-btn.is-ghost { box-shadow: none; border-color: transparent; }
+.ax-btn.is-icon { width: var(--ax-ctl-h); }
+.ax-iconbtn { width: var(--ax-ctl-h); height: var(--ax-ctl-h); border-radius: var(--ax-r-ctl); }
+
+.ax-main .ax-select { height: var(--ax-ctl-h); border-radius: var(--ax-r-ctl) !important; }
+.ax-main :is(.filter-field input, .filter-field select, .ui-field-input, .ab-select, .ab-search, .rp-filter-field input, .rp-filter-field select),
+.ax-main input:is([type="text"], [type="search"], [type="date"], [type="number"], [type="email"], [type="password"]),
+.ax-main textarea,
+.ax-main select:not(.ax-select),
+.ui-modal-overlay :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  min-height: var(--ax-ctl-h);
+  padding-inline: 12px;
+  transition: border-color var(--ax-ease), box-shadow var(--ax-ease);
+}
+.ax-main textarea, .ui-modal-overlay textarea { padding-block: 8px; line-height: 1.5; }
+.ax-main :is(input, textarea)::placeholder { color: var(--ax-faint); }
+.ax-main :is(input, select, textarea):hover:not(:focus):not(:disabled) { border-color: var(--ax-faint) !important; }
+.ax-main :is(input, select, textarea):disabled { background: var(--ax-surface-2) !important; color: var(--ax-faint) !important; cursor: not-allowed; }
+.ax-main :is(.filter-field label, .ui-field-label, .rp-filter-field label, .ar-form label) { font-size: 12.5px; font-weight: 500; }
+.ax-main .ar-form { gap: 16px; }
+.ax-main input[type="checkbox"], .ax-main input[type="radio"] { accent-color: var(--ax-pri); }
+
+/* segmented controls & tabs: one pill-track look */
+.ax-datebar, .apps-segment, .ax-main :is(.preset-pills, .ab-tabs, .rs-tabs, .presets-page-tabs, .gs-tabs-list) {
+  border-radius: 9px !important;
+  background: var(--ax-surface-2);
+  border-color: transparent;
+}
+.ax-datebar { height: var(--ax-ctl-h); padding: 3px; }
+.ax-datebar.is-compact { background: transparent; padding: 0; border-radius: 0 !important; }
+.ax-seg { height: 30px; border-radius: 6px; }
+.ax-seg.is-on, .apps-segment button.is-active { background: var(--ax-surface); color: var(--ax-ink); box-shadow: 0 0 0 1px var(--ax-line), var(--ax-shadow-card); font-weight: 600; }
+.apps-segment { padding: 3px; }
+.apps-segment button { height: 30px; border-radius: 6px; font-weight: 500; transition: background var(--ax-ease), color var(--ax-ease); }
+
+/* detail-page tabs: quiet underline style */
+.ar-tabs { gap: 2px; margin-top: 20px; padding: 0; border-top: 0; border-bottom: 1px solid var(--ax-line); }
+.ar-tabs button {
+  height: 40px;
+  padding: 0 14px;
+  margin-bottom: -1px;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ax-muted);
+  font-weight: 500;
+  transition: color var(--ax-ease), border-color var(--ax-ease);
+}
+.ar-tabs button:hover:not(.is-active) { background: transparent; color: var(--ax-ink); }
+.ar-tabs button.is-active { background: transparent; color: var(--ax-pri-text); border-bottom-color: var(--ax-pri); font-weight: 600; box-shadow: none; }
+
+/* ── 6. Tables: calm, data first ─────────────────────────── */
+.ax-main :is(.table-wrap, .ab-table-scroll, .rich-table-wrap, .rs-table-wrap, .ar-table-wrap) {
+  border-color: var(--ax-line) !important;
+  border-radius: var(--ax-r-card) !important;
+  box-shadow: var(--ax-shadow-card) !important;
+}
+.ax-main :is(.data-table, .report-table, .ab-table, .ar-table, .rs-table, .rich-table) thead th,
+.ax-modal :is(.data-table, .report-table) thead th {
+  background: var(--ax-surface) !important;
+  color: var(--ax-muted) !important;
+  font: 500 12px/1.3 var(--ax-font) !important;
+  border-bottom: 1px solid var(--ax-line-2) !important;
+  white-space: nowrap;
+}
+.ax-main :is(.data-table, .report-table, .ab-table, .ar-table, .rs-table, .rich-table) thead th.is-sortable { transition: color var(--ax-ease); }
+.ax-main :is(.data-table, .report-table, .ab-table, .ar-table, .rs-table) thead th.is-sortable:hover { color: var(--ax-ink) !important; }
+.ax-main :is(.data-table, .report-table, .ab-table, .ar-table, .rs-table, .rich-table) tbody td {
+  padding-block: 12px !important;
+  border-bottom: 1px solid var(--ax-line) !important;
+}
+.ax-main :is(.data-table, .report-table, .ab-table, .ar-table, .rs-table) tbody tr { transition: background var(--ax-ease); }
+.ax-main :is(.data-table, .report-table, .ab-table, .ar-table, .rs-table) tbody tr:hover td { background: var(--ax-hover) !important; }
+.ax-main :is(.apps-table, .data-table) tbody tr[role="link"] { cursor: pointer; }
+.ax-main :is(.data-table, .report-table, .ar-table, .ab-table) :is(td.num, th.num) { text-align: right; font-variant-numeric: tabular-nums; }
+.ax-main :is(.data-table, .report-table, .ar-table, .ab-table) :is(td.left, th.left) { text-align: left; }
+/* totals read as a summary band */
+.ax-main :is(.data-table, .report-table, .apps-table) tbody tr:is(.total-row, .apps-total-row, .is-total) td,
+.ax-main :is(.data-table, .report-table, .ar-table, .ab-table, .rs-table) tfoot :is(td, th) {
+  background: var(--ax-surface-2) !important;
+}
+.ax-main .apps-name { font-weight: 600; color: var(--ax-ink); letter-spacing: -0.01em; }
+.ax-main :is(.apps-sub, .apps-pkg, .ar-sub) { font-size: 12px; color: var(--ax-muted); }
+.ax-main .ax-tablebar { gap: 12px; margin-bottom: 2px; }
+
+/* ── 7. Overlays ─────────────────────────────────────────── */
+.ax-pop { border-radius: var(--ax-r-pop); border-color: var(--ax-line); }
+.ax-pop-item { min-height: 36px; border-radius: 6px; transition: background var(--ax-ease); }
+.ax-modal-overlay, .ui-modal-overlay { backdrop-filter: none; }
+.ax-modal, .ui-modal { border-radius: 12px; box-shadow: var(--ax-pop); }
+.ax-sync { font-weight: 500; }
+
+/* ── 8. Responsive ───────────────────────────────────────── */
+@media (max-width: 1280px) {
+  .ax-main { padding: 28px 28px 40px; }
+  .ax-top { padding: 0 28px; }
+}
+@media (max-width: 1080px) {
+  .ax-main { padding: 24px 20px 36px; }
+  .ax-top { padding: 0 20px; }
+}
+@media (max-width: 767px) {
+  .ax-main { padding: 16px 14px calc(80px + env(safe-area-inset-bottom, 0px)); }
+  .ax-top { height: 56px; padding: 0 12px; }
+  .ax-page { gap: 16px; }
+  .ax-h1 { font-size: 22px; }
+  .ax-card, .ar-card { padding: 16px; }
+  .ax-kpis > .ax-kpi { padding: 14px 16px; }
+  .ax-kpi-value { font-size: 22px; }
+  .ax-datebar, .apps-segment { max-width: 100%; overflow-x: auto; }
+  .ar-tabs { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+  .ar-tabs button { flex: none; }
+  .ax-main :is(.table-wrap, .ab-table-scroll, .rs-table-wrap, .ar-table-wrap) { -webkit-overflow-scrolling: touch; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ax-btn, .ui-btn, .ax-nav-link, .ax-pop-item, .apps-segment button, .ar-tabs button,
+  .ax-main :is(.data-table, .report-table, .ab-table, .ar-table, .rs-table) tbody tr { transition: none; }
+}
+
+/* ── Legacy overrides (older sheets use !important with higher specificity, so this layer matches them) ── */
+
+/* KPI strips (Apps, Sites, product pages): ONE joined surface with hairline dividers, like the Dashboard row */
+html .ax-main .gam-overview-metrics,
+html .ax-main .product-kpi-overview .gam-overview-metrics,
+html .ax-main .apps-kpi-strip .gam-overview-metrics {
+  gap: 1px !important;
+  background: var(--ax-line) !important;
+  border: 1px solid var(--ax-line) !important;
+  border-radius: var(--ax-r-card) !important;
+  box-shadow: var(--ax-shadow-card) !important;
+  overflow: hidden;
+}
+html .ax-main .gam-overview-metrics > .gam-overview-metric,
+html .ax-main .product-kpi-overview .gam-overview-metrics > .gam-overview-metric,
+html .ax-main .apps-kpi-strip .gam-overview-metrics > .gam-overview-metric,
+html .ax-main .product-kpi-overview .gam-overview-metrics > :not(:first-child),
+html .ax-main .apps-kpi-strip .gam-overview-metrics > :not(:first-child) {
+  padding: 18px 22px !important;
+  background: var(--ax-surface) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+html .ax-main .gam-overview-metrics > .gam-overview-metric :is(.gam-overview-metric-label, .gam-overview-metric-hint) { color: var(--ax-muted) !important; }
+html .ax-main .gam-overview-metrics > .gam-overview-metric .gam-overview-metric-value { color: var(--ax-ink) !important; }
+html .ax-main .gam-overview-metrics > .gam-overview-metric .gam-overview-metric-value.is-negative { color: var(--ax-neg) !important; }
+
+/* detail-page tabs: quiet underline tabs (older sheets paint the active tab as a solid block) */
+html .ax-main .ar-tabs { gap: 2px; margin-top: 20px; padding: 0; border-top: 0; border-bottom: 1px solid var(--ax-line); }
+html .ax-main .ar-tabs button {
+  height: 40px;
+  margin-bottom: -1px;
+  border-radius: 0 !important;
+  border-bottom: 2px solid transparent;
+  background: transparent !important;
+  color: var(--ax-muted) !important;
+  font-weight: 500;
+  box-shadow: none !important;
+}
+html .ax-main .ar-tabs button:hover:not(.is-active) { background: transparent !important; color: var(--ax-ink) !important; }
+html .ax-main .ar-tabs button.is-active {
+  background: transparent !important;
+  color: var(--ax-pri-text) !important;
+  border-bottom-color: var(--ax-pri);
+  font-weight: 600;
+  box-shadow: none !important;
+}
+
+/* table toolbar: search sits on the right (next to the row count); any filter/segment stays on the left */
+html .ax-main .ax-tablebar { justify-content: flex-start; }
+html .ax-main .ax-tablebar > .table-search { margin-left: auto !important; flex: 0 1 300px; width: 300px; max-width: 100%; }
+html .ax-main .ax-tablebar > .apps-segment { flex: none; max-width: none; }
+html .ax-main .ax-tablebar > .ax-tablebar-count { flex: none; }
+@media (max-width: 640px) {
+  html .ax-main .ax-tablebar > .table-search { flex: 1 1 100%; width: 100%; margin-left: 0 !important; }
+}
